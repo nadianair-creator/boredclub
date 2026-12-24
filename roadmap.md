@@ -1,4 +1,7 @@
 # Current work
+- [x] Match Videos to a YouTube-style dark layout with Bored Club branding.
+- [x] Arrange Videos and playlists in a scrolling menu beside search.
+- [x] Add a vertical swipe-through YouTube Shorts player.
 - [x] Check official access to Brawl Stars and Paper.io and add safe ways to play.
 - [x] Restyle Bored Club with a dark gaming theme and check all pages on desktop and phone.
 - [x] Game library: 600 unique shareable games with search, categories, pages and in-page play; checked on desktop and phone.
