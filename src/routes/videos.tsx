@@ -86,7 +86,7 @@ function VideosPage() {
         {shorts && <section id="video-results" className="shorts-section" aria-label="YouTube Shorts"><h3>YouTube Shorts</h3><p className="panel-hint">Swipe up or down, or use the arrows. Videos start muted here when YouTube allows playback; use the player controls for sound. If YouTube asks you to sign in or blocks a video, try the next Short. These are YouTube search results for Shorts; some may be regular videos.</p><button className="soft-button" onClick={() => { void queryClient.invalidateQueries({ queryKey: ['youtube-search', videoQuery.trim()] }); }}>Reload Shorts</button>{results.length > 0 ? <ShortsPlayer key={videoQuery} videos={results} /> : <p role="status" className="panel-hint">YouTube returned no playable results for this search. Try different search words.</p>}</section>}
         {!shorts && playing && (
           <section className="player" aria-label="Now playing">
-            <div className="player-frame"><iframe key={playing} src={`https://www.youtube-nocookie.com/embed/${playing}`} title={known ? known.title : 'YouTube video'} referrerPolicy="origin" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowFullScreen /></div>
+            <div className="player-frame"><InlineShortVideo key={playing} video={known ? { ...known, tag: 'YouTube' } : { id: playing, title: 'YouTube video', by: '', tag: 'YouTube' }} autoplay={false} /></div>
             <p className="player-caption">{known ? <><strong>{known.title}</strong> · {known.by}</> : 'Your selected video.'} <span>Some videos can only be watched on YouTube itself.</span></p>
             <a className="soft-button" href={`https://www.youtube.com/watch?v=${playing}`} target="_blank" rel="noopener noreferrer">Watch on YouTube <ArrowUpRight size={16} /></a>
             {playlist && known && <button className="dark-button" disabled={addMutation.isPending} onClick={() => addMutation.mutate({ data: { code: playlist.code, id: known.id, title: known.title.slice(0, 200), by: known.by.slice(0, 120) } })}><Plus size={16} /> Save to playlist</button>}
@@ -114,6 +114,8 @@ function VideosPage() {
 function ShortsPlayer({ videos }: { videos: VideoPick[] }) {
   const feed = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
+  const [playbackStatus, setPlaybackStatus] = useState('Connecting to YouTube…');
+  const [retry, setRetry] = useState(0);
   const [playEnabled, setPlayEnabled] = useState(false);
   useEffect(() => { setPlayEnabled(!window.matchMedia('(prefers-reduced-motion: reduce)').matches); }, []);
   const move = (direction: number) => {
@@ -121,8 +123,8 @@ function ShortsPlayer({ videos }: { videos: VideoPick[] }) {
     if (element) element.scrollTo({ top: Math.max(0, Math.min(videos.length - 1, active + direction)) * element.clientHeight, behavior: 'auto' });
   };
   return <div className="shorts-layout"><div ref={feed} className="shorts-feed" tabIndex={0} aria-label="Scroll through Shorts" onScroll={e => { const element = e.currentTarget; setActive(Math.max(0, Math.min(videos.length - 1, Math.round(element.scrollTop / element.clientHeight)))); }} onKeyDown={e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); move(e.key === 'ArrowDown' ? 1 : -1); } }}>
-    {videos.map((video, index) => <article className="shorts-slide" key={video.id} aria-label={`Short ${index + 1}: ${video.title}`}><div className="shorts-screen">{active === index && playEnabled ? <InlineShortVideo video={video} /> : <div className="shorts-preview"><img src={`https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`} alt={video.title} width={480} height={360} loading="lazy" referrerPolicy="no-referrer" /><p className="panel-hint">{active === index ? 'Playback paused. Press Play Short to watch here.' : 'Scroll here to load this video'}</p></div>}</div><div className="shorts-caption"><strong>{video.title}</strong><small>{video.by}</small></div></article>)}
-  </div><div className="shorts-controls"><button className="soft-button" onClick={() => setPlayEnabled(enabled => !enabled)}>{playEnabled ? 'Pause Short' : 'Play Short'}</button><button className="soft-button" aria-label="Previous Short" disabled={active === 0} onClick={() => move(-1)}><ChevronUp /></button><span role="status" aria-label="Short position">{active + 1} / {videos.length}</span><button className="soft-button" aria-label="Next Short" disabled={active === videos.length - 1} onClick={() => move(1)}><ChevronDown /></button><span className="panel-hint">Swipe on the edge<br />to change videos</span></div></div>;
+    {videos.map((video, index) => <article className="shorts-slide" key={video.id} aria-label={`Short ${index + 1}: ${video.title}`}><div className="shorts-screen">{active === index && playEnabled ? <InlineShortVideo key={`${index}:${retry}`} video={video} compact onStatus={setPlaybackStatus} /> : <div className="shorts-preview"><img src={`https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`} alt={video.title} width={480} height={360} loading="lazy" referrerPolicy="no-referrer" /><p className="panel-hint">{active === index ? 'Playback paused. Press Play Short to watch here.' : 'Scroll here to load this video'}</p></div>}</div></article>)}
+  </div><div className="shorts-controls"><div className="shorts-caption"><strong>{videos[active]?.title}</strong><small>{videos[active]?.by}</small></div><p role="status" aria-label="Playback status" className="shorts-playback-status">{playEnabled ? playbackStatus : 'Playback paused. Press Play Short to watch here.'}</p><button className="soft-button" onClick={() => setRetry(value => value + 1)}>Retry player</button><button className="soft-button" onClick={() => setPlayEnabled(enabled => !enabled)}>{playEnabled ? 'Pause Short' : 'Play Short'}</button><button className="soft-button" aria-label="Previous Short" disabled={active === 0} onClick={() => move(-1)}><ChevronUp /></button><span role="status" aria-label="Short position">{active + 1} / {videos.length}</span><button className="soft-button" aria-label="Next Short" disabled={active === videos.length - 1} onClick={() => move(1)}><ChevronDown /></button><span className="panel-hint">Swipe on the edge<br />to change videos</span></div></div>;
 }
 
 type YouTubePlayer = { destroy: () => void; mute: () => void; playVideo: () => void };
@@ -142,20 +144,21 @@ function loadPlayerApi(): Promise<YouTubeApi> {
   });
   return playerApiPromise;
 }
-function InlineShortVideo({ video }: { video: VideoPick }) {
+function InlineShortVideo({ video, autoplay = true, compact = false, onStatus }: { video: VideoPick; autoplay?: boolean; compact?: boolean; onStatus?: (status: string) => void }) {
   const frame = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState('Connecting to YouTube…');
   const [attempt, setAttempt] = useState(0);
   const [origin, setOrigin] = useState('');
+  useEffect(() => { onStatus?.(status); }, [status, onStatus]);
   useEffect(() => { setOrigin(window.location.origin); }, []);
   useEffect(() => {
     if (!origin) return;
     let disposed = false;
     let player: YouTubePlayer | undefined;
-    const timer = window.setTimeout(() => { if (!disposed) setStatus('Playback has not started. If YouTube shows a sign-in message, this video cannot play here. Retry or try the next Short.'); }, 15000);
+    const timer = window.setTimeout(() => { if (!disposed && autoplay) setStatus('Playback has not started. If YouTube shows a sign-in message, this video cannot play here. Retry or try the next Short.'); }, 15000);
     setStatus('Connecting to YouTube…');
     const iframe = document.createElement('iframe');
-    iframe.src = `https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1&mute=1&playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(origin)}`;
+    iframe.src = `https://www.youtube-nocookie.com/embed/${video.id}?autoplay=${autoplay ? 1 : 0}&mute=${autoplay ? 1 : 0}&playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(origin)}`;
     iframe.title = video.title;
     iframe.referrerPolicy = 'strict-origin-when-cross-origin';
     iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
@@ -164,13 +167,13 @@ function InlineShortVideo({ video }: { video: VideoPick }) {
     void loadPlayerApi().then(api => {
       if (disposed || !frame.current) return;
       player = new api.Player(iframe, { events: {
-        onReady: event => { if (!disposed) { event.target.mute(); event.target.playVideo(); } },
-        onStateChange: event => { if (!disposed && event.data === 1) { window.clearTimeout(timer); setStatus('Playing here · muted'); } },
-        onError: event => { if (!disposed) { window.clearTimeout(timer); setStatus(youtubePlaybackError(event.data)); } },
+        onReady: event => { if (!disposed) { if (autoplay) { event.target.mute(); event.target.playVideo(); } else { window.clearTimeout(timer); setStatus('Press play inside the video to watch here.'); } } },
+        onStateChange: event => { if (!disposed && event.data === 1) { window.clearTimeout(timer); setStatus(autoplay ? 'Playing here · muted' : 'Playing here'); } },
+        onError: event => { if (!disposed) { window.clearTimeout(timer); setStatus(autoplay ? youtubePlaybackError(event.data) : youtubePlaybackError(event.data).replaceAll('Short', 'video')); } },
         onAutoplayBlocked: () => { if (!disposed) { window.clearTimeout(timer); setStatus('Your browser paused autoplay. Press play inside the video to watch here.'); } },
       } });
     }).catch(() => { if (!disposed) { window.clearTimeout(timer); setStatus('The YouTube player could not load. Retry the player.'); } });
     return () => { disposed = true; window.clearTimeout(timer); player?.destroy(); };
-  }, [origin, attempt, video.id, video.title]);
-  return <div className="inline-short-player"><div ref={frame} className="inline-short-frame" /><p role="status" className="panel-hint">{status}</p><button className="soft-button" onClick={() => setAttempt(value => value + 1)}>Retry player</button></div>;
+  }, [origin, attempt, video.id, video.title, autoplay]);
+  return <div className="inline-short-player"><div ref={frame} className="inline-short-frame" />{!compact && <><p role="status" className="panel-hint">{status}</p><button className="soft-button" onClick={() => setAttempt(value => value + 1)}>Retry player</button></>}</div>;
 }
