@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { isCorrectAnswer, isMatchingPair, shuffledCards, ticTacToeWinner, computerMove, rpsResult, isScrambleSolved, scrambleWord, guessHint, type Mark } from '@/lib/activities';
-import { parseYouTubeId } from '@/lib/videos';
+import { parseYouTubeId, searchVideos, youtubeSearchUrl, videos } from '@/lib/videos';
 import { isRoomCode, newRoomCode, normalizeRoomCode, messageInput } from '@/lib/chat';
 describe('Memory rules', () => {
   it('matches two distinct cards only when their symbols agree', () => {
@@ -67,6 +67,19 @@ describe('Word scramble and number guessing', () => {
   });
 });
 describe('YouTube links', () => {
+  it('finds starter videos by title, creator, and category without pasted links', () => {
+    expect(searchVideos('  KEYBOARD cat ')).toEqual([videos[1]]);
+    expect(searchVideos('Blender')).toEqual([videos[0]]);
+    expect(searchVideos('music')).toHaveLength(3);
+    expect(searchVideos('a video not in the starter picks')).toEqual([]);
+    expect(searchVideos('  ')).toHaveLength(videos.length);
+  });
+  it('sends the exact typed search as an encoded YouTube query', () => {
+    const url = new URL(youtubeSearchUrl(' cats & dogs? '));
+    expect(url.origin).toBe('https://www.youtube.com');
+    expect(url.pathname).toBe('/results');
+    expect(url.searchParams.get('search_query')).toBe('cats & dogs?');
+  });
   it('reads the video from common link shapes and rejects other sites', () => {
     expect(parseYouTubeId('https://www.youtube.com/watch?v=aqz-KE-bpKQ&t=10s')).toBe('aqz-KE-bpKQ');
     expect(parseYouTubeId('https://youtu.be/aqz-KE-bpKQ?si=abc')).toBe('aqz-KE-bpKQ');

@@ -8,6 +8,14 @@ export const videos = [
   { id: '9bZkp7q19f0', title: 'Gangnam Style', by: 'PSY', tag: 'Music' },
   { id: 'jNQXAC9IVRw', title: 'Me at the zoo', by: 'jawed', tag: 'Internet history' },
 ] as const;
+/** Search the starter picks by title, creator, or category. */
+export function searchVideos(query: string) {
+  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  return videos.filter(video => terms.every(term => `${video.title} ${video.by} ${video.tag}`.toLowerCase().includes(term)));
+}
+export function youtubeSearchUrl(query: string) {
+  return `https://www.youtube.com/results?search_query=${encodeURIComponent(query.trim())}`;
+}
 const idPattern = /^[A-Za-z0-9_-]{11}$/;
 export function isYouTubeId(value: string) { return idPattern.test(value); }
 /** Finds the video id in a YouTube link (watch, youtu.be, shorts, embed) or a bare id. */

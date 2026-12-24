@@ -60,11 +60,23 @@ function Breathe() {
   const phase = seconds % 12 < 4 ? 'Breathe in' : seconds % 12 < 8 ? 'Hold gently' : 'Breathe out';
   return <div className="breathing-panel"><div className={`breathing-orb ${running ? 'is-breathing' : ''}`}><span>{seconds === 60 ? 'Nicely done' : running ? phase : 'Find your calm'}</span></div><p className="panel-hint">{seconds === 60 ? 'One small minute, just for you.' : `${60-seconds} seconds of a little peace. Breathe comfortably.`}</p><button className="dark-button" onClick={() => { if (seconds === 60) setSeconds(0); setRunning(!running); }}>{running ? <Pause size={17} /> : <Play size={17} />}{running ? 'Pause' : seconds === 60 ? 'Start again' : 'Start breathing'}</button></div>;
 }
-const challenges = ['Find five things around you that are the same color. Bonus points for yellow.', 'Make up a 30-second dance to your favorite song. No audience needed.', 'Draw a creature using your non-dominant hand. Give it a ridiculous name.', 'Build the tallest tower you can from things on your desk.', 'Invent a new sandwich and give it a name worthy of a restaurant.', 'Look out the window and make up a story about the first thing you see.'];
+const adventurePlaces = ['Living room', 'Bedroom', 'Kitchen', 'Garden or balcony', 'Somewhere else'];
 function Challenge() {
-  const [index, setIndex] = useState(0);
+  const [place, setPlace] = useState('');
+  const [customPlace, setCustomPlace] = useState('');
+  const [observation, setObservation] = useState('');
   const [done, setDone] = useState(false);
-  return <><div className="challenge-note"><span>YOUR MISSION, SHOULD YOU ACCEPT IT</span><h3>{challenges[index]}</h3></div><button className="dark-button" onClick={() => setDone(true)} disabled={done}><Check size={18}/>{done ? 'Adventure complete!' : 'I did it!'}</button>{done && <p role="status">Look at you, making your own fun. ✨</p>}<button className="soft-button" onClick={() => { setIndex((index+1)%challenges.length); setDone(false); }}>Another adventure <ArrowRight size={16} /></button></>;
+  const location = place === 'Somewhere else' ? customPlace.trim() : place;
+  return <form className="adventure-form" onSubmit={e => { e.preventDefault(); if (location && observation.trim()) setDone(true); }}>
+    <div className="challenge-note"><span>YOUR NEXT LITTLE ADVENTURE</span><h3>Look around. What do you see?</h3><p className="panel-hint">Choose a part of your house or wherever you’re staying. You can stay right where you are.</p></div>
+    <fieldset className="adventure-places" disabled={done}><legend>1. Choose your place</legend><div className="adventure-place-grid">{adventurePlaces.map(option => <button key={option} type="button" className={`choice ${place === option ? 'selected' : ''}`} aria-pressed={place === option} onClick={() => setPlace(option)}>{option}{place === option && <Check size={16} />}</button>)}</div></fieldset>
+    {place === 'Somewhere else' && <label className="adventure-field">Where are you staying or looking around?<input className="text-field" value={customPlace} onChange={e => setCustomPlace(e.target.value)} disabled={done} required placeholder="For example, a hotel room or a friend’s house" /></label>}
+    <label className="adventure-field">2. Type exactly what you see<textarea className="text-field" rows={5} value={observation} onChange={e => setObservation(e.target.value)} disabled={done} required placeholder="Look at the objects, colours and little details around you…" aria-describedby="adventure-privacy" /></label>
+    <p id="adventure-privacy" className="panel-hint">No right or wrong answers. Your words stay in this activity and aren’t sent to anyone. Don’t include your address or private details.</p>
+    <button className="dark-button" type="submit" disabled={done || !location || !observation.trim()}><Check size={18} />{done ? 'Adventure complete!' : 'Finish my adventure'}</button>
+    {done && <p role="status" className="panel-hint">Adventure complete! You noticed a little more of your world. ✨</p>}
+    <button className="soft-button" type="button" onClick={() => { setPlace(''); setCustomPlace(''); setObservation(''); setDone(false); }}>Another adventure <ArrowRight size={16} /></button>
+  </form>;
 }
 
 function TicTacToe() {

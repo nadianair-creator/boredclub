@@ -4,7 +4,7 @@ export const activities = [
   { id: 'rather', title: 'Would you rather?', description: 'Two choices. One very tough decision.', category: 'Explore', time: '1–3 min', tone: 'mint', label: 'LET’S GET WEIRD', art: 'choices' },
   { id: 'trivia', title: 'Quick-fire trivia', description: 'A tiny quiz for your curious side.', category: 'Play', time: '2–4 min', tone: 'yellow', label: 'BRAIN SNACK', art: 'trivia' },
   { id: 'breathe', title: 'Take a breather', description: 'Less scrolling. More exhaling.', category: 'Chill', time: '1 min', tone: 'blue', label: 'YOUR LITTLE RESET', art: 'breathe' },
-  { id: 'challenge', title: 'Tiny adventures', description: 'Small challenges. Unexpected fun.', category: 'Explore', time: '5–10 min', tone: 'pink', label: 'OFF-SCREEN MAGIC', art: 'challenge' },
+  { id: 'challenge', title: 'Tiny adventures', description: 'Pick a place. Describe what you see.', category: 'Explore', time: '5–10 min', tone: 'pink', label: 'OFF-SCREEN MAGIC', art: 'challenge' },
   { id: 'tictactoe', title: 'Tic-tac-toe', description: 'You versus a slightly smug robot.', category: 'Play', time: '1–2 min', tone: 'blue', label: 'CLASSIC', art: '⭕' },
   { id: 'rps', title: 'Rock, paper, scissors', description: 'Best of forever. No take-backs.', category: 'Play', time: '1 min', tone: 'peach', label: 'QUICK ONE', art: '✌️' },
   { id: 'scramble', title: 'Word scramble', description: 'Untangle the letters. Feel clever.', category: 'Play', time: '2–4 min', tone: 'mint', label: 'WORD NERDS', art: '🔤' },
