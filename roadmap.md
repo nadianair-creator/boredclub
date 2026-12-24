@@ -1,4 +1,5 @@
 # Current work
+- [x] Remove custom Shorts retry, pause/play, and arrow buttons. Scroll forwards/backwards and full-frame layout checked on desktop and phone; regular video controls unchanged.
 - [x] Make the Short fill the entire 9:16 viewing area; status, captions, and retry controls sit outside it. Desktop and phone dimensions checked.
 - [x] Replace blank Shorts with previews when paused, playback status, and Reload/Retry controls; browser checks passed.
 - [ ] Actual Shorts playback is blocked by YouTube’s anti-bot sign-in gate in the test browser; cannot bypass it.

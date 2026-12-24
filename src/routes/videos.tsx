@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createFileRoute, Link, useHydrated, type ErrorComponentProps } from '@tanstack/react-router';
 import { useServerFn } from '@tanstack/react-start';
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
-import { Play, Search, ArrowUpRight, Plus, ListMusic, ChevronUp, ChevronDown } from 'lucide-react';
+import { Play, Search, ArrowUpRight, Plus, ListMusic } from 'lucide-react';
 import { SiteHeader, SiteFooter } from '@/components/site-header';
 import { videos, searchVideos, isYouTubeId } from '@/lib/videos';
 import { youtubeQueryOptions, playlistQueryOptions } from '@/lib/video-queries';
@@ -83,7 +83,7 @@ function VideosPage() {
           {notice && <p role="status" className="panel-hint">{notice}</p>}
           {mutationError && <p role="alert" className="form-error">{mutationError.message}</p>}
         </section>}
-        {shorts && <section id="video-results" className="shorts-section" aria-label="YouTube Shorts"><h3>YouTube Shorts</h3><p className="panel-hint">Swipe up or down, or use the arrows. Videos start muted here when YouTube allows playback; use the player controls for sound. If YouTube asks you to sign in or blocks a video, try the next Short. These are YouTube search results for Shorts; some may be regular videos.</p><button className="soft-button" onClick={() => { void queryClient.invalidateQueries({ queryKey: ['youtube-search', videoQuery.trim()] }); }}>Reload Shorts</button>{results.length > 0 ? <ShortsPlayer key={videoQuery} videos={results} /> : <p role="status" className="panel-hint">YouTube returned no playable results for this search. Try different search words.</p>}</section>}
+        {shorts && <section id="video-results" className="shorts-section" aria-label="YouTube Shorts"><h3>YouTube Shorts</h3><p className="panel-hint">Scroll up or down to change videos. Videos start muted here when YouTube allows playback; use the player controls for sound. If YouTube asks you to sign in or blocks a video, try the next Short. These are YouTube search results for Shorts; some may be regular videos.</p><button className="soft-button" onClick={() => { void queryClient.invalidateQueries({ queryKey: ['youtube-search', videoQuery.trim()] }); }}>Reload Shorts</button>{results.length > 0 ? <ShortsPlayer key={videoQuery} videos={results} /> : <p role="status" className="panel-hint">YouTube returned no playable results for this search. Try different search words.</p>}</section>}
         {!shorts && playing && (
           <section className="player" aria-label="Now playing">
             <div className="player-frame"><InlineShortVideo key={playing} video={known ? { ...known, tag: 'YouTube' } : { id: playing, title: 'YouTube video', by: '', tag: 'YouTube' }} autoplay={false} /></div>
@@ -115,16 +115,15 @@ function ShortsPlayer({ videos }: { videos: VideoPick[] }) {
   const feed = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
   const [playbackStatus, setPlaybackStatus] = useState('Connecting to YouTube…');
-  const [retry, setRetry] = useState(0);
-  const [playEnabled, setPlayEnabled] = useState(false);
-  useEffect(() => { setPlayEnabled(!window.matchMedia('(prefers-reduced-motion: reduce)').matches); }, []);
+  const [autoplay, setAutoplay] = useState(false);
+  useEffect(() => { setAutoplay(!window.matchMedia('(prefers-reduced-motion: reduce)').matches); }, []);
   const move = (direction: number) => {
     const element = feed.current;
     if (element) element.scrollTo({ top: Math.max(0, Math.min(videos.length - 1, active + direction)) * element.clientHeight, behavior: 'auto' });
   };
   return <div className="shorts-layout"><div ref={feed} className="shorts-feed" tabIndex={0} aria-label="Scroll through Shorts" onScroll={e => { const element = e.currentTarget; setActive(Math.max(0, Math.min(videos.length - 1, Math.round(element.scrollTop / element.clientHeight)))); }} onKeyDown={e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); move(e.key === 'ArrowDown' ? 1 : -1); } }}>
-    {videos.map((video, index) => <article className="shorts-slide" key={video.id} aria-label={`Short ${index + 1}: ${video.title}`}><div className="shorts-screen">{active === index && playEnabled ? <InlineShortVideo key={`${index}:${retry}`} video={video} compact onStatus={setPlaybackStatus} /> : <div className="shorts-preview"><img src={`https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`} alt={video.title} width={480} height={360} loading="lazy" referrerPolicy="no-referrer" /><p className="panel-hint">{active === index ? 'Playback paused. Press Play Short to watch here.' : 'Scroll here to load this video'}</p></div>}</div></article>)}
-  </div><div className="shorts-controls"><div className="shorts-caption"><strong>{videos[active]?.title}</strong><small>{videos[active]?.by}</small></div><p role="status" aria-label="Playback status" className="shorts-playback-status">{playEnabled ? playbackStatus : 'Playback paused. Press Play Short to watch here.'}</p><button className="soft-button" onClick={() => setRetry(value => value + 1)}>Retry player</button><button className="soft-button" onClick={() => setPlayEnabled(enabled => !enabled)}>{playEnabled ? 'Pause Short' : 'Play Short'}</button><button className="soft-button" aria-label="Previous Short" disabled={active === 0} onClick={() => move(-1)}><ChevronUp /></button><span role="status" aria-label="Short position">{active + 1} / {videos.length}</span><button className="soft-button" aria-label="Next Short" disabled={active === videos.length - 1} onClick={() => move(1)}><ChevronDown /></button><span className="panel-hint">Swipe on the edge<br />to change videos</span></div></div>;
+    {videos.map((video, index) => <article className="shorts-slide" key={video.id} aria-label={`Short ${index + 1}: ${video.title}`}><div className="shorts-screen">{active === index ? <InlineShortVideo video={video} autoplay={autoplay} compact onStatus={setPlaybackStatus} /> : <div className="shorts-preview"><img src={`https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`} alt={video.title} width={480} height={360} loading="lazy" referrerPolicy="no-referrer" /><p className="panel-hint">Scroll here to load this video</p></div>}</div></article>)}
+  </div><div className="shorts-controls"><div className="shorts-caption"><strong>{videos[active]?.title}</strong><small>{videos[active]?.by}</small></div><p role="status" aria-label="Playback status" className="shorts-playback-status">{playbackStatus}</p><span role="status" aria-label="Short position">{active + 1} / {videos.length}</span><span className="panel-hint">Scroll up or down<br />to change videos</span></div></div>;
 }
 
 type YouTubePlayer = { destroy: () => void; mute: () => void; playVideo: () => void };
@@ -149,7 +148,7 @@ function InlineShortVideo({ video, autoplay = true, compact = false, onStatus }:
   const [status, setStatus] = useState('Connecting to YouTube…');
   const [attempt, setAttempt] = useState(0);
   const [origin, setOrigin] = useState('');
-  useEffect(() => { onStatus?.(status); }, [status, onStatus]);
+  useEffect(() => { onStatus?.(compact ? status.replace('Retry or try the next Short.', 'Scroll to another Short.').replace('Retry the player or try the next Short.', 'Scroll to another Short.').replace('Retry the player.', 'Scroll to another Short.') : status); }, [status, onStatus, compact]);
   useEffect(() => { setOrigin(window.location.origin); }, []);
   useEffect(() => {
     if (!origin) return;
