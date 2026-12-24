@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { readYouTubeResults, youtubeSearchInput } from '@/lib/youtube';
+import { readYouTubeResults, youtubeSearchInput, youtubePlaybackError } from '@/lib/youtube';
 import { fetchYouTubeVideos } from '@/lib/youtube.server';
 import { playlistCodeInput, playlistNameInput, playlistVideoInput } from '@/lib/playlists';
 
@@ -46,5 +46,13 @@ describe('Personal playlists', () => {
     expect(playlistVideoInput.safeParse({ ...video, code: '' }).success).toBe(false);
     expect(playlistVideoInput.safeParse({ ...video, id: '../bad-id' }).success).toBe(false);
     expect(playlistCodeInput.safeParse({ code: 'short' }).success).toBe(false);
+  });
+});
+describe('Inline playback failures', () => {
+  it('keeps unavailable videos inside the app with a next-Short instruction', () => {
+    expect(youtubePlaybackError(100)).toBe('This video is unavailable or private. Try the next Short.');
+  });
+  it('does not claim an owner-blocked embed can play', () => {
+    for (const code of [101, 150]) expect(youtubePlaybackError(code)).toBe('YouTube blocked playback here. This video may require sign-in or restrict embedding. Try the next Short.');
   });
 });

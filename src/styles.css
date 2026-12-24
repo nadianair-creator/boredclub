@@ -203,3 +203,10 @@ h2 { letter-spacing: -1px; }
 .youtube-page .video-results-heading { font-size:16px; }
 @media(max-width:1000px) { .youtube-page .page-main { padding-left:0; } .youtube-sidebar { position:static; width:100%; flex-direction:row; margin-bottom:20px; } .youtube-sidebar p { display:none; } .youtube-page .video-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:700px) { .youtube-page { padding:0 20px; } .youtube-page .video-grid { grid-template-columns:minmax(0,1fr); } .youtube-page .video-toolbar .text-field { flex-basis:0; } .youtube-page .video-toolbar .dark-button { font-size:11px; padding:12px; min-width:0; gap:5px; } .youtube-sidebar a { padding:10px; font-size:12px; } }
+
+.inline-short-player { display:flex; flex-direction:column; height:100%; width:100%; min-height:0; gap:8px; }
+.inline-short-frame { flex:1; min-height:200px; }
+.inline-short-player>.panel-hint { font-size:11px; }
+.inline-short-player>.soft-button { align-self:start; font-size:11px; padding:6px 10px; }
+.shorts-preview img { max-width:100%; height:auto; display:block; }
+.shorts-preview p { margin-top:12px; }

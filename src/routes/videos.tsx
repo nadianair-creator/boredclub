@@ -6,7 +6,7 @@ import { Play, Search, ArrowUpRight, Plus, ListMusic, ChevronUp, ChevronDown } f
 import { SiteHeader, SiteFooter } from '@/components/site-header';
 import { videos, searchVideos, isYouTubeId } from '@/lib/videos';
 import { youtubeQueryOptions, playlistQueryOptions } from '@/lib/video-queries';
-import type { VideoPick } from '@/lib/youtube';
+import { youtubePlaybackError, type VideoPick } from '@/lib/youtube';
 import { createPlaylist, addPlaylistVideo, removePlaylistVideo } from '@/lib/playlists.functions';
 
 export const Route = createFileRoute('/videos')({
@@ -16,7 +16,7 @@ export const Route = createFileRoute('/videos')({
   pendingComponent: () => <div className="site-shell"><SiteHeader active="videos" /><main className="page-main"><p role="status">Loading videos and playlists…</p></main></div>,
   errorComponent: ({ error }: ErrorComponentProps) => <div className="site-shell"><SiteHeader active="videos" /><main className="page-main"><p role="alert">{error instanceof Error ? error.message : 'Could not load videos.'}</p><Link to="/videos" search={{}} className="soft-button">Back to Videos</Link></main></div>,
   notFoundComponent: () => <p>Videos not found.</p>,
-  head: () => ({ meta: [{ title: 'Videos & Playlists — Bored Club' }, { name: 'description', content: 'Search YouTube videos inside Bored Club and create your own playlists.' }, { property: 'og:title', content: 'Videos & Playlists — Bored Club' }, { property: 'og:description', content: 'Find videos to watch and save them to your own playlists.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' }, { name: 'referrer', content: 'no-referrer' }] }),
+  head: () => ({ meta: [{ title: 'Videos & Playlists — Bored Club' }, { name: 'description', content: 'Search YouTube videos inside Bored Club and create your own playlists.' }, { property: 'og:title', content: 'Videos & Playlists — Bored Club' }, { property: 'og:description', content: 'Find videos to watch and save them to your own playlists.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' }, { name: 'referrer', content: 'strict-origin-when-cross-origin' }] }),
   component: VideosPage,
 });
 
@@ -83,7 +83,7 @@ function VideosPage() {
           {notice && <p role="status" className="panel-hint">{notice}</p>}
           {mutationError && <p role="alert" className="form-error">{mutationError.message}</p>}
         </section>}
-        {shorts && <section id="video-results" className="shorts-section" aria-label="YouTube Shorts"><h3>YouTube Shorts</h3><p className="panel-hint">Swipe up or down, or use the arrows. Videos start muted here when YouTube allows playback; use the player controls for sound. If YouTube asks you to sign in or blocks a video, try the next Short. These are YouTube search results for Shorts; some may be regular videos.</p>{results.length > 0 ? <ShortsPlayer key={videoQuery} videos={results} /> : <p role="status" className="panel-hint">No Shorts available right now. Try different search words or return to YouTube videos.</p>}</section>}
+        {shorts && <section id="video-results" className="shorts-section" aria-label="YouTube Shorts"><h3>YouTube Shorts</h3><p className="panel-hint">Swipe up or down, or use the arrows. Videos start muted here when YouTube allows playback; use the player controls for sound. If YouTube asks you to sign in or blocks a video, try the next Short. These are YouTube search results for Shorts; some may be regular videos.</p><button className="soft-button" onClick={() => { void queryClient.invalidateQueries({ queryKey: ['youtube-search', videoQuery.trim()] }); }}>Reload Shorts</button>{results.length > 0 ? <ShortsPlayer key={videoQuery} videos={results} /> : <p role="status" className="panel-hint">YouTube returned no playable results for this search. Try different search words.</p>}</section>}
         {!shorts && playing && (
           <section className="player" aria-label="Now playing">
             <div className="player-frame"><iframe key={playing} src={`https://www.youtube-nocookie.com/embed/${playing}`} title={known ? known.title : 'YouTube video'} referrerPolicy="origin" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowFullScreen /></div>
@@ -121,6 +121,56 @@ function ShortsPlayer({ videos }: { videos: VideoPick[] }) {
     if (element) element.scrollTo({ top: Math.max(0, Math.min(videos.length - 1, active + direction)) * element.clientHeight, behavior: 'auto' });
   };
   return <div className="shorts-layout"><div ref={feed} className="shorts-feed" tabIndex={0} aria-label="Scroll through Shorts" onScroll={e => { const element = e.currentTarget; setActive(Math.max(0, Math.min(videos.length - 1, Math.round(element.scrollTop / element.clientHeight)))); }} onKeyDown={e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); move(e.key === 'ArrowDown' ? 1 : -1); } }}>
-    {videos.map((video, index) => <article className="shorts-slide" key={video.id} aria-label={`Short ${index + 1}: ${video.title}`}><div className="shorts-screen">{active === index && playEnabled ? <iframe src={`https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1&mute=1&playsinline=1&rel=0`} title={video.title} referrerPolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen /> : <span className="panel-hint">{active === index ? 'Playback paused. Press Play Short to watch here.' : 'Scroll here to load this video'}</span>}</div><div className="shorts-caption"><strong>{video.title}</strong><small>{video.by}</small></div></article>)}
-  </div><div className="shorts-controls"><button className="soft-button" onClick={() => setPlayEnabled(enabled => !enabled)}>{playEnabled ? 'Pause Short' : 'Play Short'}</button><button className="soft-button" aria-label="Previous Short" disabled={active === 0} onClick={() => move(-1)}><ChevronUp /></button><span role="status">{active + 1} / {videos.length}</span><button className="soft-button" aria-label="Next Short" disabled={active === videos.length - 1} onClick={() => move(1)}><ChevronDown /></button><span className="panel-hint">Swipe on the edge<br />to change videos</span></div></div>;
+    {videos.map((video, index) => <article className="shorts-slide" key={video.id} aria-label={`Short ${index + 1}: ${video.title}`}><div className="shorts-screen">{active === index && playEnabled ? <InlineShortVideo video={video} /> : <div className="shorts-preview"><img src={`https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`} alt={video.title} width={480} height={360} loading="lazy" referrerPolicy="no-referrer" /><p className="panel-hint">{active === index ? 'Playback paused. Press Play Short to watch here.' : 'Scroll here to load this video'}</p></div>}</div><div className="shorts-caption"><strong>{video.title}</strong><small>{video.by}</small></div></article>)}
+  </div><div className="shorts-controls"><button className="soft-button" onClick={() => setPlayEnabled(enabled => !enabled)}>{playEnabled ? 'Pause Short' : 'Play Short'}</button><button className="soft-button" aria-label="Previous Short" disabled={active === 0} onClick={() => move(-1)}><ChevronUp /></button><span role="status" aria-label="Short position">{active + 1} / {videos.length}</span><button className="soft-button" aria-label="Next Short" disabled={active === videos.length - 1} onClick={() => move(1)}><ChevronDown /></button><span className="panel-hint">Swipe on the edge<br />to change videos</span></div></div>;
+}
+
+type YouTubePlayer = { destroy: () => void; mute: () => void; playVideo: () => void };
+type YouTubeApi = { Player: new (element: HTMLIFrameElement, options: { events: { onReady: (event: { target: YouTubePlayer }) => void; onStateChange: (event: { data: number }) => void; onError: (event: { data: number }) => void; onAutoplayBlocked: () => void } }) => YouTubePlayer };
+type PlayerWindow = Window & { YT?: YouTubeApi; onYouTubeIframeAPIReady?: () => void };
+let playerApiPromise: Promise<YouTubeApi> | undefined;
+function loadPlayerApi(): Promise<YouTubeApi> {
+  const host = window as PlayerWindow;
+  if (host.YT?.Player) return Promise.resolve(host.YT);
+  if (!playerApiPromise) playerApiPromise = new Promise((resolve, reject) => {
+    const previous = host.onYouTubeIframeAPIReady;
+    host.onYouTubeIframeAPIReady = () => { previous?.(); if (host.YT) resolve(host.YT); };
+    const script = document.createElement('script');
+    script.src = 'https://www.youtube.com/iframe_api';
+    script.onerror = () => { playerApiPromise = undefined; reject(new Error('Player unavailable')); };
+    document.head.append(script);
+  });
+  return playerApiPromise;
+}
+function InlineShortVideo({ video }: { video: VideoPick }) {
+  const frame = useRef<HTMLDivElement>(null);
+  const [status, setStatus] = useState('Connecting to YouTube…');
+  const [attempt, setAttempt] = useState(0);
+  const [origin, setOrigin] = useState('');
+  useEffect(() => { setOrigin(window.location.origin); }, []);
+  useEffect(() => {
+    if (!origin) return;
+    let disposed = false;
+    let player: YouTubePlayer | undefined;
+    const timer = window.setTimeout(() => { if (!disposed) setStatus('Playback has not started. If YouTube shows a sign-in message, this video cannot play here. Retry or try the next Short.'); }, 15000);
+    setStatus('Connecting to YouTube…');
+    const iframe = document.createElement('iframe');
+    iframe.src = `https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1&mute=1&playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(origin)}`;
+    iframe.title = video.title;
+    iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+    iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    iframe.allowFullscreen = true;
+    frame.current?.replaceChildren(iframe);
+    void loadPlayerApi().then(api => {
+      if (disposed || !frame.current) return;
+      player = new api.Player(iframe, { events: {
+        onReady: event => { if (!disposed) { event.target.mute(); event.target.playVideo(); } },
+        onStateChange: event => { if (!disposed && event.data === 1) { window.clearTimeout(timer); setStatus('Playing here · muted'); } },
+        onError: event => { if (!disposed) { window.clearTimeout(timer); setStatus(youtubePlaybackError(event.data)); } },
+        onAutoplayBlocked: () => { if (!disposed) { window.clearTimeout(timer); setStatus('Your browser paused autoplay. Press play inside the video to watch here.'); } },
+      } });
+    }).catch(() => { if (!disposed) { window.clearTimeout(timer); setStatus('The YouTube player could not load. Retry the player.'); } });
+    return () => { disposed = true; window.clearTimeout(timer); player?.destroy(); };
+  }, [origin, attempt, video.id, video.title]);
+  return <div className="inline-short-player"><div ref={frame} className="inline-short-frame" /><p role="status" className="panel-hint">{status}</p><button className="soft-button" onClick={() => setAttempt(value => value + 1)}>Retry player</button></div>;
 }

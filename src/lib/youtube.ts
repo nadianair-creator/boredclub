@@ -13,3 +13,9 @@ export function readYouTubeResults(value: unknown): VideoPick[] {
     id: item.id.videoId, title: item.snippet.title, by: item.snippet.channelTitle, tag: 'YouTube',
   }));
 }
+export function youtubePlaybackError(code: number): string {
+  if (code === 100) return 'This video is unavailable or private. Try the next Short.';
+  if (code === 101 || code === 150) return 'YouTube blocked playback here. This video may require sign-in or restrict embedding. Try the next Short.';
+  if (code === 153) return 'YouTube could not verify this player. Retry the player or try the next Short.';
+  return 'YouTube could not play this video here. It may require sign-in or be blocked. Try the next Short.';
+}

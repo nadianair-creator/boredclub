@@ -1,4 +1,6 @@
 # Current work
+- [x] Replace blank Shorts with previews when paused, playback status, and Reload/Retry controls; browser checks passed.
+- [ ] Actual Shorts playback is blocked by YouTube’s anti-bot sign-in gate in the test browser; cannot bypass it.
 - [x] Enable muted inline Shorts playback with pause/play; navigation checked. Actual playback check reached YouTube’s anti-bot sign-in gate, which the app cannot bypass.
 - [x] Match Videos to a YouTube-style dark layout with Bored Club branding.
 - [x] Arrange Videos and playlists in a scrolling menu beside search.
