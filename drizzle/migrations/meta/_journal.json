@@ -15,6 +15,13 @@
       "when": 1798142601886,
       "tag": "0001_personal_video_playlists",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798143089377,
+      "tag": "0002_game_library",
+      "breakpoints": true
     }
   ]
 }

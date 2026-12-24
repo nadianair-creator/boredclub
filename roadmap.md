@@ -1,4 +1,5 @@
 # Current work
+- [x] Game library: 600 unique shareable games with search, categories, pages and in-page play; checked on desktop and phone.
 - [x] Connect secure in-app YouTube search and verify the saved Google key.
 - [x] Create personal playlists and save selected videos.
 - [x] Verify search, playlists, reload stability, phone layout, and access rules.

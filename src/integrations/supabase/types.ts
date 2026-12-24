@@ -39,6 +39,40 @@ export type Database = {
         }
         Relationships: []
       }
+      library_games: {
+        Row: {
+          category: string
+          created_at: string
+          description: string
+          id: string
+          portrait: boolean
+          rank: number
+          title: string
+          title_key: string
+        }
+        ComputedFields: never
+        Insert: {
+          category: string
+          created_at?: string
+          description?: string
+          id: string
+          portrait?: boolean
+          rank: number
+          title: string
+          title_key: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          description?: string
+          id?: string
+          portrait?: boolean
+          rank?: number
+          title?: string
+          title_key?: string
+        }
+        Relationships: []
+      }
       personal_playlists: {
         Row: {
           code: string
