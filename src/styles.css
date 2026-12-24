@@ -17,17 +17,17 @@
 :root {
   color-scheme: dark;
   --background: oklch(.145 .015 275); --foreground: oklch(.96 .009 275); --card: oklch(.205 .022 275);
-  --primary: oklch(.84 .19 135); --primary-foreground: oklch(.16 .035 135);
-  --secondary: oklch(.28 .07 135); --muted: oklch(.245 .025 275); --muted-foreground: oklch(.72 .025 275);
-  --border: oklch(.32 .035 275); --destructive: oklch(.75 .17 25);
-  --lavender: oklch(.255 .065 295); --lavender-deep: oklch(.76 .16 295);
-  --peach: oklch(.255 .05 45); --peach-deep: oklch(.79 .15 45);
-  --mint: oklch(.255 .05 160); --mint-deep: oklch(.79 .14 160);
-  --yellow: oklch(.255 .05 95); --yellow-deep: oklch(.85 .14 95);
-  --blue: oklch(.255 .055 240); --blue-deep: oklch(.8 .13 230);
-  --pink: oklch(.255 .055 350); --pink-deep: oklch(.77 .15 350);
+  --primary: oklch(.76 .19 300); --primary-foreground: oklch(.13 .025 295);
+  --secondary: oklch(.32 .105 295); --muted: oklch(.245 .025 275); --muted-foreground: oklch(.72 .025 275);
+  --border: oklch(.34 .055 295); --destructive: oklch(.75 .17 25);
+  --lavender: oklch(.31 .105 295); --lavender-deep: oklch(.78 .17 295);
+  --peach: oklch(.28 .09 310); --peach-deep: oklch(.78 .17 310);
+  --mint: oklch(.28 .09 285); --mint-deep: oklch(.77 .16 285);
+  --yellow: oklch(.3 .1 300); --yellow-deep: oklch(.83 .13 300);
+  --blue: oklch(.28 .095 280); --blue-deep: oklch(.78 .16 280);
+  --pink: oklch(.29 .1 315); --pink-deep: oklch(.79 .16 315);
   --shadow: oklch(.08 .02 275 / .5);
-  --gaming-glow: oklch(.84 .19 135 / .14);
+  --gaming-glow: oklch(.65 .24 295 / .24);
 }
 
 @layer base { * { border-color: var(--border); } body { margin: 0; background: var(--background); color: var(--foreground); font-family: 'DM Sans', sans-serif; } button, a { -webkit-tap-highlight-color: transparent; } button { cursor: pointer; } button:disabled { cursor: default; } button:focus-visible,a:focus-visible { outline: 3px solid var(--lavender-deep); outline-offset: 4px; } h1,h2,h3,p { margin: 0; } button { font: inherit; } }
@@ -120,7 +120,7 @@ a.dark-button { color: var(--primary-foreground); }
 .controller-body { fill: var(--muted); stroke: var(--lavender-deep); stroke-width: 2; }
 .controller-detail { fill: var(--background); stroke: var(--border); stroke-width: 2; }
 .controller-accent { fill: var(--primary); }
-.controller-secondary { fill: var(--lavender-deep); }
+.controller-secondary { fill: var(--foreground); }
 .console-bottom { position: absolute; bottom: 20px; left: 22px; right: 22px; display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 10px; }
 .console-bottom small { color: var(--primary); font: 9px monospace; letter-spacing: 2px; }
 .console-bottom strong { display: block; font: 800 25px 'Manrope',sans-serif; margin-top: 5px; text-transform: uppercase; }
