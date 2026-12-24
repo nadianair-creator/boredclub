@@ -1,4 +1,6 @@
 # Current work
+- [x] Check official access to Brawl Stars and Paper.io and add safe ways to play.
+- [x] Restyle Bored Club with a dark gaming theme and check all pages on desktop and phone.
 - [x] Game library: 600 unique shareable games with search, categories, pages and in-page play; checked on desktop and phone.
 - [x] Connect secure in-app YouTube search and verify the saved Google key.
 - [x] Create personal playlists and save selected videos.
