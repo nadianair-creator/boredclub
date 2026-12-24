@@ -39,6 +39,58 @@ export type Database = {
         }
         Relationships: []
       }
+      personal_playlists: {
+        Row: {
+          code: string
+          created_at: string
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          code?: string
+          created_at?: string
+          name: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          name?: string
+        }
+        Relationships: []
+      }
+      playlist_videos: {
+        Row: {
+          created_at: string
+          creator: string
+          playlist_code: string
+          title: string
+          video_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          creator: string
+          playlist_code: string
+          title: string
+          video_id: string
+        }
+        Update: {
+          created_at?: string
+          creator?: string
+          playlist_code?: string
+          title?: string
+          video_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "playlist_videos_playlist_code_fkey"
+            columns: ["playlist_code"]
+            isOneToOne: false
+            referencedRelation: "personal_playlists"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never

@@ -8,6 +8,13 @@
       "when": 1798137695418,
       "tag": "0000_create_chat_messages",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798142601886,
+      "tag": "0001_personal_video_playlists",
+      "breakpoints": true
     }
   ]
 }
