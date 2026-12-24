@@ -220,3 +220,8 @@ h2 { letter-spacing: -1px; }
   .shorts-controls .shorts-caption,.shorts-playback-status { width:100%; }
   .shorts-feed { flex:none; }
 }
+
+.doodle-colors { display:grid; grid-template-columns:auto minmax(0,1fr); gap:16px; align-items:end; }
+.doodle-colors label { display:flex; flex-direction:column; gap:8px; font-size:12px; min-width:0; }
+.doodle-colors input[type=color] { width:70px; height:42px; cursor:pointer; border:1px solid var(--border); background:var(--card); border-radius:6px; }
+.doodle-colors .text-field { min-width:0; width:100%; font-family:monospace; }

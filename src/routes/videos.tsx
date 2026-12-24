@@ -1,18 +1,20 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { createFileRoute, Link, useHydrated, type ErrorComponentProps } from '@tanstack/react-router';
 import { useServerFn } from '@tanstack/react-start';
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { Play, Search, ArrowUpRight, Plus, ListMusic } from 'lucide-react';
 import { SiteHeader, SiteFooter } from '@/components/site-header';
 import { videos, searchVideos, isYouTubeId } from '@/lib/videos';
-import { youtubeQueryOptions, playlistQueryOptions } from '@/lib/video-queries';
+import { youtubeQueryOptions, playlistQueryOptions, personalShortsQueryOptions } from '@/lib/video-queries';
 import { youtubePlaybackError, type VideoPick } from '@/lib/youtube';
+import { SHORT_WATCH_SECONDS, watchedTimeDelta } from '@/lib/shorts';
+import { rememberShort, clearShortsHistory } from '@/lib/shorts.functions';
 import { createPlaylist, addPlaylistVideo, removePlaylistVideo } from '@/lib/playlists.functions';
 
 export const Route = createFileRoute('/videos')({
   validateSearch: (search: Record<string, unknown>): { v?: string; q?: string; p?: string; offset?: number; view?: string } => ({ ...(typeof search['view'] === 'string' ? { view: search['view'] } : {}), ...(typeof search['v'] === 'string' ? { v: search['v'] } : {}), ...(typeof search['q'] === 'string' ? { q: search['q'] } : {}), ...(typeof search['p'] === 'string' ? { p: search['p'] } : {}), ...(typeof search['offset'] === 'number' ? { offset: search['offset'] } : {}) }),
-  loaderDeps: ({ search }) => ({ q: search.view === 'shorts' ? `${(search.q ?? '').trim().slice(0, 100)} shorts`.trim() : search.q ?? '', p: search.p ?? '', offset: Math.max(0, Math.min(1000000, Math.floor(search.offset || 0))) }),
-  loader: async ({ context, deps }) => { await Promise.all([context.queryClient.ensureQueryData(youtubeQueryOptions(deps.q)), context.queryClient.ensureQueryData(playlistQueryOptions(deps.p, deps.offset))]); },
+  loaderDeps: ({ search }) => ({ q: search.q ?? '', shorts: search.view === 'shorts', p: search.p ?? '', offset: Math.max(0, Math.min(1000000, Math.floor(search.offset || 0))) }),
+  loader: async ({ context, deps }) => { await Promise.all([context.queryClient.ensureQueryData(youtubeQueryOptions(deps.shorts ? '' : deps.q)), context.queryClient.ensureQueryData(personalShortsQueryOptions(deps.q, deps.shorts)), context.queryClient.ensureQueryData(playlistQueryOptions(deps.p, deps.offset))]); },
   pendingComponent: () => <div className="site-shell"><SiteHeader active="videos" /><main className="page-main"><p role="status">Loading videos and playlists…</p></main></div>,
   errorComponent: ({ error }: ErrorComponentProps) => <div className="site-shell"><SiteHeader active="videos" /><main className="page-main"><p role="alert">{error instanceof Error ? error.message : 'Could not load videos.'}</p><Link to="/videos" search={{}} className="soft-button">Back to Videos</Link></main></div>,
   notFoundComponent: () => <p>Videos not found.</p>,
@@ -31,10 +33,11 @@ function VideosPage() {
   const [notice, setNotice] = useState('');
   useEffect(() => { setDraft(q); }, [q]);
   const shorts = view === 'shorts';
-  const videoQuery = shorts ? `${q.trim().slice(0, 100)} shorts`.trim() : q;
-  const { data: live } = useSuspenseQuery(youtubeQueryOptions(videoQuery));
+  const videoQuery = q;
+  const { data: live } = useSuspenseQuery(youtubeQueryOptions(shorts ? '' : videoQuery));
   const { data: playlist } = useSuspenseQuery(playlistQueryOptions(p, Math.max(0, Math.min(1000000, Math.floor(offset || 0)))));
-  const results = videoQuery.trim() && !live.error ? live.videos : shorts ? [] : searchVideos(q);
+  const { data: personal } = useSuspenseQuery(personalShortsQueryOptions(q, shorts));
+  const results = shorts ? personal.videos : videoQuery.trim() && !live.error ? live.videos : searchVideos(q);
   const playing = v && isYouTubeId(v) ? v : null;
   const known = [...results, ...videos, ...(playlist?.videos ?? [])].find(video => video.id === playing);
   const create = useServerFn(createPlaylist);
@@ -43,6 +46,14 @@ function VideosPage() {
   const createMutation = useMutation({ mutationFn: create, onSuccess: data => { setName(''); setNotice('Playlist created. Bookmark this page to keep it.'); void navigate({ to: '/videos', search: prev => ({ ...prev, p: data.code, offset: 0 }), resetScroll: false }); } });
   const addMutation = useMutation({ mutationFn: add, onSuccess: () => { setNotice('Video saved to your playlist.'); void queryClient.invalidateQueries({ queryKey: ['playlist'] }); } });
   const removeMutation = useMutation({ mutationFn: remove, onSuccess: () => { setNotice('Video removed.'); void queryClient.invalidateQueries({ queryKey: ['playlist'] }); } });
+  const [learningNotice, setLearningNotice] = useState('');
+  const remember = useServerFn(rememberShort);
+  const clear = useServerFn(clearShortsHistory);
+  const { mutate: saveWatch, error: watchError } = useMutation({ mutationFn: remember, onSuccess: () => { setLearningNotice('Remembered for your next Shorts recommendations.'); void queryClient.invalidateQueries({ queryKey: ['personal-shorts'], refetchType: 'none' }); } });
+  const markWatched = useCallback((video: VideoPick) => saveWatch({ data: { id: video.id, title: video.title.slice(0, 200), by: video.by.slice(0, 120), feedback: 'watched' } }), [saveWatch]);
+  const dislikeMutation = useMutation({ mutationFn: remember, onSuccess: () => { setLearningNotice('This Short is marked Not interested.'); void queryClient.invalidateQueries({ queryKey: ['personal-shorts'] }); } });
+  const clearMutation = useMutation({ mutationFn: clear, onSuccess: () => { setLearningNotice('Your Shorts history is cleared.'); void queryClient.invalidateQueries({ queryKey: ['personal-shorts'] }); } });
+  const markNotInterested = (video: VideoPick) => dislikeMutation.mutate({ data: { id: video.id, title: video.title.slice(0, 200), by: video.by.slice(0, 120), feedback: 'not_interested' } });
   const mutationError = createMutation.error ?? addMutation.error ?? removeMutation.error;
   return (
     <div className="site-shell youtube-page" data-testid={hydrated ? 'videos-ready' : 'videos-loading'}>
@@ -83,7 +94,7 @@ function VideosPage() {
           {notice && <p role="status" className="panel-hint">{notice}</p>}
           {mutationError && <p role="alert" className="form-error">{mutationError.message}</p>}
         </section>}
-        {shorts && <section id="video-results" className="shorts-section" aria-label="YouTube Shorts"><h3>YouTube Shorts</h3><p className="panel-hint">Scroll up or down to change videos. Videos start muted here when YouTube allows playback; use the player controls for sound. If YouTube asks you to sign in or blocks a video, try the next Short. These are YouTube search results for Shorts; some may be regular videos.</p><button className="soft-button" onClick={() => { void queryClient.invalidateQueries({ queryKey: ['youtube-search', videoQuery.trim()] }); }}>Reload Shorts</button>{results.length > 0 ? <ShortsPlayer key={videoQuery} videos={results} /> : <p role="status" className="panel-hint">YouTube returned no playable results for this search. Try different search words.</p>}</section>}
+        {shorts && <section id="video-results" className="shorts-section" aria-label="YouTube Shorts"><h3>Shorts for you</h3><p className="panel-hint">Scroll up or down to change videos. We remember a Short after 8 seconds of actual playback, not just scrolling. YouTube may still block playback.</p><p className="panel-hint" role="status" aria-label="Shorts recommendations">{personal.watched ? `Learning from ${personal.watched} watched Shorts${personal.interests.length ? ` · ${personal.interests.join(', ')}` : ''}.` : 'Watch a few Shorts to teach us what you enjoy.'}</p><p className="panel-hint">Your last 80 watched or Not interested videos are remembered privately for this browser using a cookie, not your YouTube account. Similar topics and channels help choose recommendations; perfect matches are not guaranteed.</p><div className="inline-form"><button className="soft-button" onClick={() => { void queryClient.invalidateQueries({ queryKey: ['personal-shorts'] }); }}>Refresh recommendations</button><button className="soft-button" disabled={clearMutation.isPending} onClick={() => { if (window.confirm('Clear the Shorts history remembered for this browser?')) clearMutation.mutate({}); }}>Clear Shorts history</button></div>{personal.error && <p role="alert" className="form-error">{personal.error}</p>}{learningNotice && <p role="status" className="panel-hint">{learningNotice}</p>}{(watchError || dislikeMutation.error || clearMutation.error) && <p role="alert" className="form-error">{(watchError || dislikeMutation.error || clearMutation.error)?.message}</p>}{results.length > 0 ? <ShortsPlayer key={`${videoQuery}:${results.map(video => video.id).join(',')}`} videos={results} onWatched={markWatched} onNotInterested={markNotInterested} feedbackPending={dislikeMutation.isPending} /> : <p role="status" className="panel-hint">{personal.watched ? 'No matching Shorts were found right now. Try searching for a topic you enjoy or refresh recommendations.' : 'YouTube returned no results for this search. Try different search words.'}</p>}</section>}
         {!shorts && playing && (
           <section className="player" aria-label="Now playing">
             <div className="player-frame"><InlineShortVideo key={playing} video={known ? { ...known, tag: 'YouTube' } : { id: playing, title: 'YouTube video', by: '', tag: 'YouTube' }} autoplay={false} /></div>
@@ -111,7 +122,7 @@ function VideosPage() {
   );
 }
 
-function ShortsPlayer({ videos }: { videos: VideoPick[] }) {
+function ShortsPlayer({ videos, onWatched, onNotInterested, feedbackPending }: { videos: VideoPick[]; onWatched: (video: VideoPick) => void; onNotInterested: (video: VideoPick) => void; feedbackPending: boolean }) {
   const feed = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
   const [playbackStatus, setPlaybackStatus] = useState('Connecting to YouTube…');
@@ -122,11 +133,11 @@ function ShortsPlayer({ videos }: { videos: VideoPick[] }) {
     if (element) element.scrollTo({ top: Math.max(0, Math.min(videos.length - 1, active + direction)) * element.clientHeight, behavior: 'auto' });
   };
   return <div className="shorts-layout"><div ref={feed} className="shorts-feed" tabIndex={0} aria-label="Scroll through Shorts" onScroll={e => { const element = e.currentTarget; setActive(Math.max(0, Math.min(videos.length - 1, Math.round(element.scrollTop / element.clientHeight)))); }} onKeyDown={e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); move(e.key === 'ArrowDown' ? 1 : -1); } }}>
-    {videos.map((video, index) => <article className="shorts-slide" key={video.id} aria-label={`Short ${index + 1}: ${video.title}`}><div className="shorts-screen">{active === index ? <InlineShortVideo video={video} autoplay={autoplay} compact onStatus={setPlaybackStatus} /> : <div className="shorts-preview"><img src={`https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`} alt={video.title} width={480} height={360} loading="lazy" referrerPolicy="no-referrer" /><p className="panel-hint">Scroll here to load this video</p></div>}</div></article>)}
-  </div><div className="shorts-controls"><div className="shorts-caption"><strong>{videos[active]?.title}</strong><small>{videos[active]?.by}</small></div><p role="status" aria-label="Playback status" className="shorts-playback-status">{playbackStatus}</p><span role="status" aria-label="Short position">{active + 1} / {videos.length}</span><span className="panel-hint">Scroll up or down<br />to change videos</span></div></div>;
+    {videos.map((video, index) => <article className="shorts-slide" key={video.id} aria-label={`Short ${index + 1}: ${video.title}`}><div className="shorts-screen">{active === index ? <InlineShortVideo video={video} autoplay={autoplay} compact onStatus={setPlaybackStatus} onWatched={onWatched} /> : <div className="shorts-preview"><img src={`https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`} alt={video.title} width={480} height={360} loading="lazy" referrerPolicy="no-referrer" /><p className="panel-hint">Scroll here to load this video</p></div>}</div></article>)}
+  </div><div className="shorts-controls"><div className="shorts-caption"><strong>{videos[active]?.title}</strong><small>{videos[active]?.by}</small></div><p role="status" aria-label="Playback status" className="shorts-playback-status">{playbackStatus}</p><button className="soft-button" disabled={feedbackPending} onClick={() => { const video = videos[active]; if (video) onNotInterested(video); }}>Not interested</button><span role="status" aria-label="Short position">{active + 1} / {videos.length}</span><span className="panel-hint">Scroll up or down<br />to change videos</span></div></div>;
 }
 
-type YouTubePlayer = { destroy: () => void; mute: () => void; playVideo: () => void };
+type YouTubePlayer = { destroy: () => void; mute: () => void; playVideo: () => void; getCurrentTime: () => number; getPlayerState: () => number };
 type YouTubeApi = { Player: new (element: HTMLIFrameElement, options: { events: { onReady: (event: { target: YouTubePlayer }) => void; onStateChange: (event: { data: number }) => void; onError: (event: { data: number }) => void; onAutoplayBlocked: () => void } }) => YouTubePlayer };
 type PlayerWindow = Window & { YT?: YouTubeApi; onYouTubeIframeAPIReady?: () => void };
 let playerApiPromise: Promise<YouTubeApi> | undefined;
@@ -143,7 +154,7 @@ function loadPlayerApi(): Promise<YouTubeApi> {
   });
   return playerApiPromise;
 }
-function InlineShortVideo({ video, autoplay = true, compact = false, onStatus }: { video: VideoPick; autoplay?: boolean; compact?: boolean; onStatus?: (status: string) => void }) {
+function InlineShortVideo({ video, autoplay = true, compact = false, onStatus, onWatched }: { video: VideoPick; autoplay?: boolean; compact?: boolean; onStatus?: (status: string) => void; onWatched?: (video: VideoPick) => void }) {
   const frame = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState('Connecting to YouTube…');
   const [attempt, setAttempt] = useState(0);
@@ -154,6 +165,16 @@ function InlineShortVideo({ video, autoplay = true, compact = false, onStatus }:
     if (!origin) return;
     let disposed = false;
     let player: YouTubePlayer | undefined;
+    let lastPosition = 0;
+    let watchedSeconds = 0;
+    let remembered = false;
+    const watchTimer = window.setInterval(() => {
+      if (disposed || !player || !onWatched || remembered) return;
+      const current = player.getCurrentTime();
+      watchedSeconds += watchedTimeDelta(lastPosition, current, player.getPlayerState() === 1, document.visibilityState === 'visible');
+      lastPosition = current;
+      if (watchedSeconds >= SHORT_WATCH_SECONDS) { remembered = true; onWatched(video); }
+    }, 1000);
     const timer = window.setTimeout(() => { if (!disposed && autoplay) setStatus('Playback has not started. If YouTube shows a sign-in message, this video cannot play here. Retry or try the next Short.'); }, 15000);
     setStatus('Connecting to YouTube…');
     const iframe = document.createElement('iframe');
@@ -172,7 +193,7 @@ function InlineShortVideo({ video, autoplay = true, compact = false, onStatus }:
         onAutoplayBlocked: () => { if (!disposed) { window.clearTimeout(timer); setStatus('Your browser paused autoplay. Press play inside the video to watch here.'); } },
       } });
     }).catch(() => { if (!disposed) { window.clearTimeout(timer); setStatus('The YouTube player could not load. Retry the player.'); } });
-    return () => { disposed = true; window.clearTimeout(timer); player?.destroy(); };
-  }, [origin, attempt, video.id, video.title, autoplay]);
+    return () => { disposed = true; window.clearTimeout(timer); window.clearInterval(watchTimer); player?.destroy(); };
+  }, [origin, attempt, video.id, video.title, video.by, autoplay, onWatched]);
   return <div className="inline-short-player"><div ref={frame} className="inline-short-frame" />{!compact && <><p role="status" className="panel-hint">{status}</p><button className="soft-button" onClick={() => setAttempt(value => value + 1)}>Retry player</button></>}</div>;
 }

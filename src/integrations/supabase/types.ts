@@ -125,12 +125,49 @@ export type Database = {
           },
         ]
       }
+      shorts_watch_history: {
+        Row: {
+          created_at: string
+          creator: string
+          feedback: string
+          title: string
+          video_id: string
+          viewer_code: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          creator: string
+          feedback: string
+          title: string
+          video_id: string
+          viewer_code: string
+        }
+        Update: {
+          created_at?: string
+          creator?: string
+          feedback?: string
+          title?: string
+          video_id?: string
+          viewer_code?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      remember_short: {
+        Args: {
+          p_creator: string
+          p_feedback: string
+          p_title: string
+          p_video: string
+          p_viewer: string
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never

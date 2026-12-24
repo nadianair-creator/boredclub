@@ -1,4 +1,8 @@
 # Current work
+- [x] Doodle Studio: full color picker and exact hex entry; custom painting, eraser, clear, and phone layout checked.
+- [x] Privately remember up to 80 Shorts watched on this browser in Lovable Cloud after 8 seconds of visible playback.
+- [x] Recommend similar topics/channels; Not interested excludes a video and clear history resets learning. Preserve the feed on tab return.
+- [x] Recommendation unit tests and simulated-playback persistence, isolation, dislike, clear, tab-return, and scroll-only checks passed. Real blocked playback is not counted as a watch.
 - [x] Remove custom Shorts retry, pause/play, and arrow buttons. Scroll forwards/backwards and full-frame layout checked on desktop and phone; regular video controls unchanged.
 - [x] Make the Short fill the entire 9:16 viewing area; status, captions, and retry controls sit outside it. Desktop and phone dimensions checked.
 - [x] Replace blank Shorts with previews when paused, playback status, and Reload/Retry controls; browser checks passed.
