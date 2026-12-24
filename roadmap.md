@@ -1,4 +1,7 @@
 # Current work
+- [ ] Connect secure in-app YouTube search (waiting for Google-issued key).
+- [ ] Create personal playlists and save selected videos.
+- [ ] Verify search, playlists, and access rules.
 - [x] Videos: replace link pasting with starter-pick search and full searches on YouTube; check results.
 - [x] Tiny Adventures: choose a location, describe what you see, and check completion and reset.
 - [x] Playful activity hub with category filters and surprise picks.
