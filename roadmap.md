@@ -1,4 +1,5 @@
 # Current work
+- [x] Enable muted inline Shorts playback with pause/play; navigation checked. Actual playback check reached YouTube’s anti-bot sign-in gate, which the app cannot bypass.
 - [x] Match Videos to a YouTube-style dark layout with Bored Club branding.
 - [x] Arrange Videos and playlists in a scrolling menu beside search.
 - [x] Add a vertical swipe-through YouTube Shorts player.
