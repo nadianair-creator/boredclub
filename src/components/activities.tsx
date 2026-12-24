@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, RotateCcw, Check, Play, Pause } from 'lucide-react';
-import { type Activity, isMatchingPair, shuffledCards, questions, isCorrectAnswer } from '@/lib/activities';
+import { type Activity, type Mark, type Hand, isMatchingPair, shuffledCards, questions, isCorrectAnswer, ticTacToeWinner, computerMove, hands, rpsResult, scrambleWords, scrambleWord, isScrambleSolved, guessHint } from '@/lib/activities';
 
 export function ActivityPanel({ activity }: { activity: Activity }) {
   switch (activity.id) {
@@ -10,6 +10,11 @@ export function ActivityPanel({ activity }: { activity: Activity }) {
     case 'trivia': return <Trivia />;
     case 'breathe': return <Breathe />;
     case 'challenge': return <Challenge />;
+    case 'tictactoe': return <TicTacToe />;
+    case 'rps': return <RockPaperScissors />;
+    case 'scramble': return <Scramble />;
+    case 'guess': return <GuessNumber />;
+    case 'reaction': return <Reaction />;
   }
 }
 function Memory() {
@@ -60,4 +65,60 @@ function Challenge() {
   const [index, setIndex] = useState(0);
   const [done, setDone] = useState(false);
   return <><div className="challenge-note"><span>YOUR MISSION, SHOULD YOU ACCEPT IT</span><h3>{challenges[index]}</h3></div><button className="dark-button" onClick={() => setDone(true)} disabled={done}><Check size={18}/>{done ? 'Adventure complete!' : 'I did it!'}</button>{done && <p role="status">Look at you, making your own fun. ✨</p>}<button className="soft-button" onClick={() => { setIndex((index+1)%challenges.length); setDone(false); }}>Another adventure <ArrowRight size={16} /></button></>;
+}
+
+function TicTacToe() {
+  const [board, setBoard] = useState<Mark[]>(Array(9).fill(null));
+  const winner = ticTacToeWinner(board);
+  const play = (i: number) => {
+    if (board[i] || winner) return;
+    const next = board.map((cell, j) => j === i ? 'X' as const : cell);
+    const reply = ticTacToeWinner(next) ? null : computerMove(next);
+    setBoard(reply === null ? next : next.map((cell, j) => j === reply ? 'O' as const : cell));
+  };
+  return <><p className="panel-hint" role="status">{winner === 'X' ? 'You win! The robot is sulking. 🎉' : winner === 'O' ? 'The robot wins this one. Rematch?' : winner === 'draw' ? 'A draw! Evenly matched.' : 'You are X. Tap a square.'}</p><div className="ttt-grid">{board.map((cell, i) => <button key={i} className="ttt-cell" aria-label={`Square ${i + 1}${cell ? `, ${cell}` : ''}`} disabled={Boolean(cell) || winner !== null} onClick={() => play(i)}>{cell}</button>)}</div><button className="soft-button" onClick={() => setBoard(Array(9).fill(null))}><RotateCcw size={16} /> New game</button></>;
+}
+const handEmoji: Record<Hand, string> = { rock: '✊', paper: '✋', scissors: '✌️' };
+function RockPaperScissors() {
+  const [round, setRound] = useState<{ player: Hand; computer: Hand } | null>(null);
+  const [score, setScore] = useState({ you: 0, robot: 0 });
+  const play = (player: Hand) => {
+    const computer = hands[Math.floor(Math.random() * hands.length)] ?? 'rock';
+    const result = rpsResult(player, computer);
+    setRound({ player, computer });
+    setScore(old => ({ you: old.you + (result === 'win' ? 1 : 0), robot: old.robot + (result === 'lose' ? 1 : 0) }));
+  };
+  const result = round ? rpsResult(round.player, round.computer) : null;
+  return <><div className="activity-status"><span>You: {score.you}</span><span>Robot: {score.robot}</span></div><div className="rps-stage" aria-hidden="true"><span>{round ? handEmoji[round.player] : '❔'}</span><i>vs</i><span>{round ? handEmoji[round.computer] : '🤖'}</span></div><p className="panel-hint" role="status">{result === null ? 'Pick your move.' : result === 'win' ? `You win! ${round?.player} beats ${round?.computer}.` : result === 'lose' ? `Robot wins. ${round?.computer} beats ${round?.player}.` : 'Same move! Go again.'}</p><div className="rps-choices">{hands.map(hand => <button key={hand} className="choice" onClick={() => play(hand)}>{handEmoji[hand]} {hand}</button>)}</div></>;
+}
+function Scramble() {
+  const [index, setIndex] = useState(0);
+  const [mixed, setMixed] = useState('');
+  const [guess, setGuess] = useState('');
+  const [status, setStatus] = useState<'playing' | 'wrong' | 'solved'>('playing');
+  const word = scrambleWords[index % scrambleWords.length] ?? 'banana';
+  useEffect(() => { setMixed(scrambleWord(word)); }, [word]);
+  return <><p className="panel-hint">Unscramble the letters to find the word.</p><div className="scramble-word" aria-label={`Scrambled letters: ${mixed.split('').join(' ')}`}>{mixed.toUpperCase()}</div><form className="inline-form" onSubmit={e => { e.preventDefault(); setStatus(isScrambleSolved(word, guess) ? 'solved' : 'wrong'); }}><input className="text-field" aria-label="Your answer" value={guess} onChange={e => { setGuess(e.target.value); if (status === 'wrong') setStatus('playing'); }} disabled={status === 'solved'} autoComplete="off" /><button className="dark-button" disabled={status === 'solved' || guess.trim() === ''}>Check</button></form><p role="status" className="panel-hint">{status === 'solved' ? `Yes! It was “${word}”. ✨` : status === 'wrong' ? 'Not quite. Try again!' : ' '}</p><button className="soft-button" onClick={() => { setIndex(index + 1); setGuess(''); setStatus('playing'); }}>{status === 'solved' ? 'Next word' : 'Skip this one'} <ArrowRight size={16} /></button></>;
+}
+function GuessNumber() {
+  const [secret, setSecret] = useState<number | null>(null);
+  const [guess, setGuess] = useState('');
+  const [tries, setTries] = useState(0);
+  const [hint, setHint] = useState<ReturnType<typeof guessHint> | null>(null);
+  useEffect(() => { setSecret(Math.floor(Math.random() * 100) + 1); }, []);
+  const reset = () => { setSecret(Math.floor(Math.random() * 100) + 1); setGuess(''); setTries(0); setHint(null); };
+  return <><p className="panel-hint">I’m thinking of a number from 1 to 100.</p><div className="activity-status"><span>Guesses: {tries}</span></div><form className="inline-form" onSubmit={e => { e.preventDefault(); const value = Number(guess); if (secret === null || !Number.isInteger(value) || value < 1 || value > 100) return; setTries(old => old + 1); setHint(guessHint(secret, value)); }}><input className="text-field" aria-label="Your guess" type="number" min={1} max={100} value={guess} onChange={e => setGuess(e.target.value)} disabled={hint === 'correct'} /><button className="dark-button" disabled={hint === 'correct' || guess === ''}>Guess</button></form><p role="status" className="panel-hint">{hint === 'correct' ? `Got it in ${tries}! 🎯` : hint === 'higher' ? 'Go higher ↑' : hint === 'lower' ? 'Go lower ↓' : ' '}</p><button className="soft-button" onClick={reset}><RotateCcw size={16} /> New number</button></>;
+}
+function Reaction() {
+  const [phase, setPhase] = useState<'idle' | 'waiting' | 'go' | 'early' | 'done'>('idle');
+  const [time, setTime] = useState(0);
+  const [best, setBest] = useState<number | null>(null);
+  const started = useRef(0);
+  useEffect(() => { if (phase !== 'waiting') return; const timer = setTimeout(() => { started.current = performance.now(); setPhase('go'); }, 1500 + Math.random() * 2500); return () => clearTimeout(timer); }, [phase]);
+  const tap = () => {
+    if (phase === 'waiting') setPhase('early');
+    else if (phase === 'go') { const ms = Math.round(performance.now() - started.current); setTime(ms); setBest(old => old === null ? ms : Math.min(old, ms)); setPhase('done'); }
+    else setPhase('waiting');
+  };
+  return <><div className="activity-status"><span>Best: {best === null ? '—' : `${best} ms`}</span></div><button className={`reaction-pad ${phase}`} onClick={tap}>{phase === 'idle' ? 'Tap to start' : phase === 'waiting' ? 'Wait for green…' : phase === 'go' ? 'TAP!' : phase === 'early' ? 'Too soon! Tap to retry' : `${time} ms — tap to go again`}</button><p className="panel-hint">Tap the box as soon as it turns green.</p></>;
 }

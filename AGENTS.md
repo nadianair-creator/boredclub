@@ -32,3 +32,4 @@ use the editor.
 ## Project architecture
 - Use TanStack Start file-based routing for the website; keep client-only activity state in activity components so games need no accounts or external services.
 - Keep reusable activity definitions and game rules in `src/lib/activities.ts` and interactive activity panels in `src/components/activities.tsx` for independently testable rules.
+- Chat rooms need no accounts: the `chat_messages` table has no browser policies, and only the server functions in `src/lib/chat.functions.ts` read or write it, scoped to a validated room code, so one room can never list another.

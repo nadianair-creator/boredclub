@@ -1,4 +1,6 @@
 # Current work
-- [x] Create a playful activity hub with category filters and surprise picks.
-- [x] Add six usable activities and session favorites.
-- [x] Check game rules, desktop and phone layouts, and activity interactions.
+- [x] Playful activity hub with category filters and surprise picks.
+- [x] Add five more games (11 activities).
+- [x] Videos page: starter picks plus play any YouTube link.
+- [x] Chat rooms shared by code.
+- [x] Check games, videos and chat in the running site.
