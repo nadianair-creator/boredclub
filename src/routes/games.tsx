@@ -42,11 +42,6 @@ function GamesPage() {
         <div className="eyebrow page-eyebrow">THE ARCADE</div>
         <h2 className="page-title">Game library <span>✳</span></h2>
         <p className="page-lead">Hundreds of games, each one listed only once. Pick one and play it right here.</p>
-        <section className="official-games" aria-label="Requested games">
-          <div className="official-games-heading"><h3>Your requested games</h3><p className="panel-hint">Official links, not copies. These open outside Bored Club; they aren’t part of the 600 embedded games.</p></div>
-          <a href="https://supercell.com/brawlstars/en/" target="_blank" rel="noopener noreferrer" className="official-game"><Gamepad2 size={26} aria-hidden="true" /><div><strong>Brawl Stars</strong><p>Get the official mobile game from Supercell.</p><span>Visit official Brawl Stars site ↗</span></div></a>
-          <a href="https://voodoo.io/games/paper-io" target="_blank" rel="noopener noreferrer" className="official-game"><Gamepad2 size={26} aria-hidden="true" /><div><strong>Paper.io</strong><p>Find the original game on Voodoo’s official page.</p><span>Visit official Paper.io site ↗</span></div></a>
-        </section>
         {play && !playing && <p role="alert" className="form-error">That game isn’t in the library. Pick another one below.</p>}
         {playing && (
           <section className="game-player" aria-label="Now playing">

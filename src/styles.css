@@ -86,15 +86,6 @@ a.nav-link, a.soft-button, a.dark-button { text-decoration:none; color:inherit; 
 .more-card.lavender-card { background:var(--lavender); }
 
 /* Gaming theme: dark surfaces, precise edges, electric accents. */
-.official-games { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:24px 0; }
-.official-games-heading { grid-column:1/-1; }
-.official-games-heading h3 { font-size:18px; margin-bottom:5px; }
-.official-game { display:grid; grid-template-columns:auto minmax(0,1fr); gap:14px; padding:20px; background:var(--card); border:1px solid var(--border); border-radius:7px; text-decoration:none; color:var(--foreground); }
-.official-game>svg,.official-game span { color:var(--primary); }
-.official-game p { color:var(--muted-foreground); font-size:12px; line-height:1.6; margin:7px 0 12px; }
-.official-game span { font-size:12px; }
-.official-game:hover { border-color:var(--primary); }
-@media(max-width:700px) { .official-games { grid-template-columns:1fr; } }
 body { background-image: radial-gradient(ellipse at 80% 5%, var(--gaming-glow), transparent 36%); }
 button { color: inherit; }
 .header { height: 90px; }
