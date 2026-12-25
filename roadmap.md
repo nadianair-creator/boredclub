@@ -1,6 +1,6 @@
 # Current work
 - [x] Collect GIPHY_API_KEY through the secure secret form; stored encrypted, never exposed.
-- [ ] Chat GIF search/send: waiting for Nadia's decision. GIPHY requires direct browser API calls and prohibits proxying, conflicting with her requirement that the key never be exposed. Do not enable searches until that conflict is resolved.
+- [ ] Chat GIF search/send: Nadia permits browser-visible GIPHY use, but the saved secret cannot be exposed by code or a public endpoint under platform secret-handling rules. Needs a supported public-credential configuration flow, or GIPHY permission for server-side searches; neither is available here.
 - [x] Doodle Studio: full color picker and exact hex entry; custom painting, eraser, clear, and phone layout checked.
 - [x] Privately remember up to 80 Shorts watched on this browser in Lovable Cloud after 8 seconds of visible playback.
 - [x] Recommend similar topics/channels; Not interested excludes a video and clear history resets learning. Preserve the feed on tab return.
