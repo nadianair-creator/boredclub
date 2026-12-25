@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { ArrowRight, Sparkles, Shuffle, Zap } from 'lucide-react';
+import { ArrowRight, Gamepad2, Play, Sparkles, Shuffle, Zap } from 'lucide-react';
 
 type Challenge = { kind: string; question: string; choices: string[]; message: string; answer?: number; game?: boolean; videoId?: string };
 const challenges: Challenge[] = [
@@ -23,21 +23,27 @@ export function OpeningChallenge({ onEnter }: { onEnter: () => void }) {
   const [videoStarted, setVideoStarted] = useState(false);
   const challenge = challenges[index] ?? challenges[0]!;
   useEffect(() => { setIndex(Math.floor(Math.random() * challenges.length)); setReady(true); }, []);
-  const another = () => {
-    setIndex(previous => (previous + 1 + Math.floor(Math.random() * (challenges.length - 1))) % challenges.length);
+  const selectChallenge = (nextIndex: number) => {
+    setIndex(nextIndex);
     setComplete(false);
     setWrong(false);
     setHits(0);
     setSpark(4);
     setVideoStarted(false);
   };
+  const another = () => selectChallenge((index + 1 + Math.floor(Math.random() * (challenges.length - 1))) % challenges.length);
   return <main className="opening-screen" data-testid={ready ? 'opening-ready' : 'opening-loading'}>
     <section className="opening-content" aria-label="Opening challenge">
       <p className="opening-brand">Bored<span>Club.</span></p>
       <div className="opening-spark" aria-hidden="true"><Zap size={32} /></div>
       <p className="eyebrow">BEFORE YOU JUMP IN</p>
       <h1>A little challenge.<br /><span>Then, game on.</span></h1>
-      <p className="opening-intro">A fresh little spark for every visit.</p>
+      <p className="opening-intro">Play a tiny game, watch a video, or try a fun question.</p>
+      <div className="opening-modes" role="group" aria-label="Choose your opening activity">
+        <button disabled={!ready} aria-pressed={Boolean(challenge.game)} onClick={() => selectChallenge(challenges.findIndex(pick => pick.game))}><Gamepad2 size={18} /> Games</button>
+        <button disabled={!ready} aria-pressed={Boolean(challenge.videoId)} onClick={() => selectChallenge(challenges.findIndex(pick => pick.videoId))}><Play size={18} /> Videos</button>
+        <button disabled={!ready} aria-pressed={!challenge.game && !challenge.videoId} onClick={() => selectChallenge(Math.floor(Math.random() * 6))}><Sparkles size={18} /> Questions</button>
+      </div>
       <div className="opening-question">
         <p className="opening-kind"><Sparkles size={15} /> {challenge.kind}</p>
         <h2>{challenge.question}</h2>

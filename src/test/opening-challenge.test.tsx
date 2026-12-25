@@ -4,6 +4,21 @@ import { OpeningChallenge, OpeningChallengeGate } from '@/components/opening-cha
 
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 describe('Opening challenge', () => {
+  it('always offers games and videos even when the opening pick is a question', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    render(<OpeningChallenge onEnter={() => {}} />);
+    fireEvent.click(screen.getByRole('button', { name: /^Games$/ }));
+    expect(screen.getByRole('button', { name: 'Catch blue spark' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Catch blue spark' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Videos$/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Watch here' }));
+    expect(screen.getByTitle('Opening video: Me at the zoo')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /^Games$/ }));
+    expect(screen.getByRole('status')).toHaveTextContent('0 / 5 sparks caught');
+    expect(screen.queryByTitle('Opening video: Me at the zoo')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /^Questions$/ }));
+    expect(screen.getByRole('button', { name: 'Never lose a match' })).toBeInTheDocument();
+  });
   it('shows a challenge before the website, and allows skipping it', () => {
     render(<OpeningChallengeGate><p>Main website</p></OpeningChallengeGate>);
     expect(screen.queryByText('Main website')).not.toBeInTheDocument();

@@ -5,3 +5,4 @@
 - [x] Coins, daily reward, leaderboard, star drops and brawlers on sign-in accounts (Google or Lovable). Checked signed in as temporary test players.
 - [x] Live battles between two signed-in players, plus practice against a bot. Checked with two test players on desktop and phone width.
 - [ ] Real Google / Lovable sign-in buttons were not pressed in a check (test players were signed in directly); Nadia should try signing in once.
+- [x] Make Games, Videos, and Questions directly available on every opening screen.
