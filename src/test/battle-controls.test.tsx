@@ -42,3 +42,14 @@ it('keeps attacking after dragging off the button, but stops when touch capture 
   send.mockClear(); fireEvent.lostPointerCapture(attack); tick(900);
   expect(send.mock.calls.some(([message]) => message.t === 'b')).toBe(false);
 });
+
+it('limits gadgets to three uses with five seconds between activations', () => {
+  fireEvent.click(screen.getByRole('button', { name: 'Gadget · 3' })); tick(240);
+  expect(screen.getByRole('button', { name: 'Gadget · 2' })).toBeEnabled();
+  fireEvent.click(screen.getByRole('button', { name: 'Gadget · 2' })); tick(900);
+  expect(screen.getByRole('button', { name: 'Gadget · 2' })).toBeEnabled();
+  fireEvent.click(screen.getByRole('button', { name: 'Gadget · 2' })); tick(5300);
+  expect(screen.getByRole('button', { name: 'Gadget · 1' })).toBeEnabled();
+  fireEvent.click(screen.getByRole('button', { name: 'Gadget · 1' })); tick(10500);
+  expect(screen.getByRole('button', { name: 'Gadget · 0' })).toBeDisabled();
+});

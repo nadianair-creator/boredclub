@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ARENA, DAILY_REWARD, STAR_DROP_COST, SUPER_CHARGE, TROPHY_LOSS, TROPHY_WIN, WIN_REWARD, arenaEvents, arenaMaps, attackShots, brawlerStats, brawlers, bulletAlive, bulletHits, chargeAfterHit, hiddenFrom, inStorm, mapForBattle, moveStep, nicknameInput, parseBattleMessage, rankFor, rollStarDrop, shotDamage, spawnPoint, superShots, timeUpResult, touchesWall } from '@/lib/brawl';
+import { ARENA, activateAbility, activateGadget, combatState, helperShots, incomingDamage, withPerk, brawlerInput, DAILY_REWARD, STAR_DROP_COST, SUPER_CHARGE, TROPHY_LOSS, TROPHY_WIN, WIN_REWARD, arenaEvents, arenaMaps, attackShots, brawlerStats, brawlers, bulletAlive, bulletHits, chargeAfterHit, hiddenFrom, inStorm, mapForBattle, moveStep, nicknameInput, parseBattleMessage, rankFor, rollStarDrop, shotDamage, spawnPoint, superShots, timeUpResult, touchesWall } from '@/lib/brawl';
 
 const sequence = (...values: number[]) => { let index = 0; return () => values[index++] ?? 0; };
 describe('Coins and brawlers rules', () => {
@@ -11,11 +11,11 @@ describe('Coins and brawlers rules', () => {
   it('a star drop gives 20–60 bonus coins or a brawler that is never the free starter', () => {
     expect(rollStarDrop(sequence(0, 0))).toEqual({ kind: 'coins', coins: 20 });
     expect(rollStarDrop(sequence(0.54, 0.999))).toEqual({ kind: 'coins', coins: 60 });
-    for (const rarityRoll of [0, 0.59, 0.6, 0.89, 0.9, 0.99]) {
+    for (const rarityRoll of [0, 0.4, 0.7, 0.85, 0.95, 0.99]) {
       const roll = rollStarDrop(sequence(0.55, rarityRoll, 0.5));
       expect(roll.kind).toBe('brawler');
       const brawler = brawlers.find(item => roll.kind === 'brawler' && item.id === roll.brawlerId);
-      expect(brawler?.rarity).toBe(rarityRoll < 0.6 ? 'rare' : rarityRoll < 0.9 ? 'epic' : 'legendary');
+      expect(brawler?.rarity).toBe(rarityRoll < 0.3 ? 'rare' : rarityRoll < 0.6 ? 'super-rare' : rarityRoll < 0.78 ? 'epic' : rarityRoll < 0.9 ? 'mythic' : rarityRoll < 0.98 ? 'legendary' : 'ultra-legendary');
     }
   });
   it('each power level adds 5% health and damage, capped at level 10', () => {
@@ -78,7 +78,7 @@ describe('Coins and brawlers rules', () => {
     for (let hit = 0; hit < 3; hit += 1) charge = chargeAfterHit(charge, 1);
     expect(charge).toBeLessThan(SUPER_CHARGE);
     expect(chargeAfterHit(charge, 3)).toBe(SUPER_CHARGE);
-    expect(superShots('megashot', { x: 1, y: 0 })).toEqual([{ dx: 1, dy: 0, power: 3, lob: false }]);
+    expect(superShots('megashot', { x: 1, y: 0 })).toEqual([{ dx: 1, dy: 0, power: 3, lob: true }]);
     expect(superShots('ring', { x: 1, y: 0 })).toHaveLength(12);
     expect(superShots('heal', { x: 1, y: 0 })).toEqual([]);
     expect(attackShots('spread', { x: 1, y: 0 })).toHaveLength(3);
@@ -102,5 +102,57 @@ describe('Coins and brawlers rules', () => {
   it('untrusted shots cannot claim more than a super’s strength', () => {
     expect(parseBattleMessage({ t: 'b', x: 100, y: 100, dx: 1, dy: 0, p: 99, l: 'yes' })).toMatchObject({ p: 3, l: false });
     expect(parseBattleMessage({ t: 'b', x: 100, y: 100, dx: 1, dy: 0 })).toMatchObject({ p: 1, l: false });
+  });
+});
+
+
+describe('111 spreadsheet fighters and adapted abilities', () => {
+  it('replaces all fighters and preserves old account ids', () => {
+    expect(brawlers).toHaveLength(111); expect(new Set(brawlers.map(item => item.id)).size).toBe(111);
+    expect(brawlers[0]).toMatchObject({ id: 'bolt', name: 'Bhelly' });
+    expect(brawlers[110]?.name).toBe('Birius');
+    for (const fighter of brawlers) { expect(brawlerInput.safeParse({ brawler: fighter.id }).success).toBe(true); expect(fighter.starPowers).toHaveLength(2); expect(fighter.gadgets).toHaveLength(2); }
+  });
+  it('heals without exceeding max health and shields for four seconds', () => {
+    const stats = brawlerStats('bolt', 1); const state = combatState({ x: 100, y: 100 }, 1000);
+    activateAbility(state, 'heal', stats, { x: 1, y: 0 }, [], 5); expect(state.hp).toBe(2280);
+    activateAbility(state, 'heal', stats, { x: 1, y: 0 }, [], 5); expect(state.hp).toBe(3200);
+    activateAbility(state, 'shield', stats, { x: 1, y: 0 }, [], 5); expect(state.shieldUntil).toBe(9);
+  });
+  it('helpers fire for six seconds and stop afterward', () => {
+    const stats = brawlerStats('bolt', 1); const state = combatState({ x: 100, y: 100 }, stats.hp);
+    activateAbility(state, 'helper', stats, { x: 1, y: 0 }, [], 2);
+    expect(helperShots(state, { x: 200, y: 100 }, 2)).toHaveLength(1);
+    expect(helperShots(state, { x: 200, y: 100 }, 2.1)).toEqual([]);
+    expect(helperShots(state, { x: 200, y: 100 }, 8)).toEqual([]);
+  });
+  it('dash cannot cross walls, stealth expires and zones emit rings', () => {
+    const stats = brawlerStats('bolt', 1); const state = combatState({ x: 100, y: 100 }, stats.hp);
+    activateAbility(state, 'dash', stats, { x: 1, y: 0 }, [{ x: 180, y: 0, w: 30, h: 500 }], 2); expect(state.position.x).toBeLessThan(180);
+    activateAbility(state, 'stealth', stats, { x: 1, y: 0 }, [], 2); expect(state.hiddenUntil).toBe(6);
+    activateAbility(state, 'zone', stats, { x: 1, y: 0 }, [], 2); expect(helperShots(state, { x: 200, y: 100 }, 2)).toHaveLength(12);
+  });
+  it('gadgets heal 25%, shield for three seconds, dash or fire three shots', () => {
+    const stats = brawlerStats('bolt', 1); const state = combatState({ x: 100, y: 100 }, 1000);
+    activateGadget(state, 'heal', stats, { x: 1, y: 0 }, [], 3); expect(state.hp).toBe(1800);
+    activateGadget(state, 'shield', stats, { x: 1, y: 0 }, [], 3); expect(state.shieldUntil).toBe(6);
+    activateGadget(state, 'dash', stats, { x: 1, y: 0 }, [], 3); expect(state.position.x).toBe(220);
+    expect(activateGadget(state, 'burst', stats, { x: 1, y: 0 }, [], 3)).toHaveLength(3);
+  });
+  it('the two selectable perks change their advertised stats', () => {
+    const stats = { ...brawlerStats('bolt', 1), starPowers: ['speed', 'heals'] };
+    expect(withPerk(stats, 0).speed).toBeCloseTo(231); expect(withPerk(stats, 1).hp).toBe(3520);
+    expect(withPerk({ ...stats, starPowers: ['reload'] }).reload).toBe(552.5);
+    expect(withPerk({ ...stats, starPowers: ['damage'] }).damage).toBe(231);
+  });
+  it('both damage directions share shields, storm, and slowing control hits', () => {
+    const stats = { ...brawlerStats('bolt', 1), super: 'control' as const };
+    const bullet = { x: 100, y: 100, dx: 1, dy: 0, travelled: 0, range: 400, power: 2, lob: true };
+    for (const target of ['player', 'bot']) {
+      const state = combatState({ x: 100, y: 100 }, 3200); state.shieldUntil = 9; state.hiddenUntil = 9;
+      expect(incomingDamage(state, [bullet], stats, arenaEvents[0]!, [], 0, 2)).toEqual([]);
+      expect(state.hp, target).toBe(2990); expect(state.slowUntil).toBe(4); expect(state.hiddenUntil).toBe(0);
+      state.position = { x: 30, y: 30 }; incomingDamage(state, [], stats, arenaEvents[1]!, [], 1, 60); expect(state.hp).toBe(2690);
+    }
   });
 });

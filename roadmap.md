@@ -1,4 +1,5 @@
 # Current work
+- [x] Replace the roster with all 111 fighters from the latest appearance spreadsheet; selectable adapted supers, perks and gadgets, legacy unlock IDs preserved, practice/search/pagination checked on desktop, iPad and phone.
 - [x] Give the Arena a more arcade-like lobby, stronger battlefield visuals and touch-friendly controls; practice entry, event selection, movement, attack and exit checked at desktop, iPad and phone widths.
 - [x] Add a simple opening screen mixing fun questions, a five-catch tiny game, and an optional YouTube video. Entry, skipping, navigation, reopening, and phone layout checked; 43 tests pass.
 - [ ] Chat GIF search/send waits on a supported public-credential setup or GIPHY permission for server-side searches. The saved secret cannot be exposed.

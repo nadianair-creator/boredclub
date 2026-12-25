@@ -1,0 +1,2555 @@
+[
+  {
+    "id": "bolt",
+    "name": "Bhelly",
+    "rarity": "starter",
+    "superDescription": "Super Shell (Blasts shells that destroy cover & knock back)",
+    "starPowers": [
+      "1. Shell Shock (Slows hit enemies)",
+      "2. Band-Aid (Heals at low HP)"
+    ],
+    "gadgets": [
+      "1. Fast Forward (Dashes forward)",
+      "2. Clay Pigeons (Narrows attack spread)"
+    ],
+    "appearance": "Purple ponytail hair, yellow scarf, blue vest, red shorts, and a large shotgun.",
+    "super": "megashot",
+    "attack": "spread",
+    "hp": 3200,
+    "damage": 210,
+    "speed": 210,
+    "reload": 650,
+    "range": 420,
+    "blurb": "Super Shell (Blasts shells that destroy cover & knock back)"
+  },
+  {
+    "id": "ember",
+    "name": "Pita",
+    "rarity": "rare",
+    "superDescription": "Overbearing (Summons Bruce the bear)",
+    "starPowers": [
+      "1. Bear With Me (Heals bear/self on hit)",
+      "2. Hyper Bear (Bear attacks faster)"
+    ],
+    "gadgets": [
+      "1. Bear Paws (Bear stuns nearby foes)",
+      "2. Faux Fur (Shields bear temporarily)"
+    ],
+    "appearance": "Small girl wearing a red bear-head hood with glowing white eyes and a teal tunic.",
+    "super": "helper",
+    "attack": "shot",
+    "hp": 3100,
+    "damage": 205,
+    "speed": 197,
+    "reload": 640,
+    "range": 420,
+    "blurb": "Overbearing (Summons Bruce the bear)"
+  },
+  {
+    "id": "brick",
+    "name": "Kolt",
+    "rarity": "rare",
+    "superDescription": "Bullet Storm (Fires a long-range burst that breaks walls)",
+    "starPowers": [
+      "1. Slick Boots (Faster movement speed)",
+      "2. Magnum Special (Increased range & bullet speed)"
+    ],
+    "gadgets": [
+      "1. Speedloader (Instantly reloads 2 ammo)",
+      "2. Silver Bullet (Fires one wall-piercing shot)"
+    ],
+    "appearance": "Tall gunslinger with slicked-back red hair, blue vest, red scarf, and dual revolvers.",
+    "super": "zone",
+    "attack": "shot",
+    "hp": 3400,
+    "damage": 230,
+    "speed": 209,
+    "reload": 730,
+    "range": 420,
+    "blurb": "Bullet Storm (Fires a long-range burst that breaks walls)"
+  },
+  {
+    "id": "frost",
+    "name": "Mull",
+    "rarity": "rare",
+    "superDescription": "Bulldozer (Charges forward, knocking back foes)",
+    "starPowers": [
+      "1. Berserker (Faster reload at low HP)",
+      "2. Tough Guy (Shield at low HP)"
+    ],
+    "gadgets": [
+      "1. T-Bone Injector (Instantly restores HP)",
+      "2. Stomper (Stops charge early & slows foes)"
+    ],
+    "appearance": "Muscular brawler with a towering black pompadour, nose ring, leather jacket, and double-barreled shotgun.",
+    "super": "dash",
+    "attack": "spread",
+    "hp": 3700,
+    "damage": 255,
+    "speed": 221,
+    "reload": 820,
+    "range": 320,
+    "blurb": "Bulldozer (Charges forward, knocking back foes)"
+  },
+  {
+    "id": "pixel",
+    "name": "Mrock",
+    "rarity": "rare",
+    "superDescription": "Rocket Rain (Fires a barrage of rockets over an area)",
+    "starPowers": [
+      "1. More Rockets! (Adds extra rockets to Super)",
+      "2. Rocket No. 4 (Grants a 4th ammo slot)"
+    ],
+    "gadgets": [
+      "1. Rocket Laces (Jumps away & damages foes)",
+      "2. Rocket Fuel (Next attack is a giant fast rocket)"
+    ],
+    "appearance": "Cool sunglasses, flat-top haircut, blue jacket, and a massive four-barrel shoulder rocket launcher.",
+    "super": "barrage",
+    "attack": "lob",
+    "hp": 4000,
+    "damage": 280,
+    "speed": 233,
+    "reload": 910,
+    "range": 460,
+    "blurb": "Rocket Rain (Fires a barrage of rockets over an area)"
+  },
+  {
+    "id": "gloop",
+    "name": "Al Trimo",
+    "rarity": "rare",
+    "superDescription": "Flying Elbow Drop (Leaps into the air & slams down)",
+    "starPowers": [
+      "1. El Fuego (Super sets enemies on fire)",
+      "2. Meteor Rush (Speed boost after using Super)"
+    ],
+    "gadgets": [
+      "1. Suplex Supplement (Throws closest enemy behind him)",
+      "2. Asteroid Belt (Summons a meteor on nearest foe)"
+    ],
+    "appearance": "Muscular luchador wearing a blue-and-red wrestling mask, red belt, and flame-patterned wristbands.",
+    "super": "dash",
+    "attack": "spread",
+    "hp": 4300,
+    "damage": 305,
+    "speed": 185,
+    "reload": 550,
+    "range": 320,
+    "blurb": "Flying Elbow Drop (Leaps into the air & slams down)"
+  },
+  {
+    "id": "sprocket",
+    "name": "Marley",
+    "rarity": "rare",
+    "superDescription": "Last Call (Hurls a barrage of fiery bottles)",
+    "starPowers": [
+      "1. Medical Use (Heals per attack thrown)",
+      "2. Extra Noxious (Increases attack damage)"
+    ],
+    "gadgets": [
+      "1. Sticky Syrup Mixer (Drops a slowing puddle)",
+      "2. Herbal Tonic (Throws healing potions to allies)"
+    ],
+    "appearance": "Mustachioed bartender robot in a blue vest and red bow tie holding glass bottles.",
+    "super": "barrage",
+    "attack": "lob",
+    "hp": 4600,
+    "damage": 180,
+    "speed": 197,
+    "reload": 640,
+    "range": 460,
+    "blurb": "Last Call (Hurls a barrage of fiery bottles)"
+  },
+  {
+    "id": "vine",
+    "name": "Toco",
+    "rarity": "rare",
+    "superDescription": "Encore (Plays a melody that heals allies)",
+    "starPowers": [
+      "1. Da Capo! (Main attack heals allies)",
+      "2. Screeching Solo (Super also damages enemies)"
+    ],
+    "gadgets": [
+      "1. Tuning Fork (Heals self & nearby allies over time)",
+      "2. Protective Tunes (Removes negative effects on allies)"
+    ],
+    "appearance": "Mariachi skeleton wearing a giant purple sombrero, yellow vest, pink bow tie, and carrying a guitar.",
+    "super": "heal",
+    "attack": "shot",
+    "hp": 2800,
+    "damage": 205,
+    "speed": 209,
+    "reload": 730,
+    "range": 420,
+    "blurb": "Encore (Plays a melody that heals allies)"
+  },
+  {
+    "id": "ghost",
+    "name": "Dosa",
+    "rarity": "rare",
+    "superDescription": "Strong Stuff (Gains a 70% damage-reduction shield)",
+    "starPowers": [
+      "1. Plant Life (Heals while inside bushes)",
+      "2. Thorny Gloves (Extra punch damage during Super)"
+    ],
+    "gadgets": [
+      "1. Grow Light (Creates a 3x3 patch of bushes)",
+      "2. Unfriendly Bushes (Damages & slows foes in bushes)"
+    ],
+    "appearance": "Botanist fighter with purple hair, round glasses, pink flower-pod backpack, and spiky cactus boxing gloves.",
+    "super": "shield",
+    "attack": "shot",
+    "hp": 3100,
+    "damage": 230,
+    "speed": 221,
+    "reload": 820,
+    "range": 420,
+    "blurb": "Strong Stuff (Gains a 70% damage-reduction shield)"
+  },
+  {
+    "id": "cinder",
+    "name": "Lessie",
+    "rarity": "super-rare",
+    "superDescription": "Scrappy! (Deploys an automated turret)",
+    "starPowers": [
+      "1. Energize (Main attack repairs Scrappy)",
+      "2. Shocky (Scrappy's shots bounce between foes)"
+    ],
+    "gadgets": [
+      "1. Spark Plug (Turret emits a slowing shockwave)",
+      "2. Recoil Spring (Doubles turret attack speed)"
+    ],
+    "appearance": "Red-haired kid engineer with goggles on her forehead, blue overalls, and a shock rifle.",
+    "super": "helper",
+    "attack": "shot",
+    "hp": 3400,
+    "damage": 255,
+    "speed": 233,
+    "reload": 910,
+    "range": 420,
+    "blurb": "Scrappy! (Deploys an automated turret)"
+  },
+  {
+    "id": "mossy",
+    "name": "Gynamike",
+    "rarity": "super-rare",
+    "superDescription": "Big Barrel o' Boom (Throws a massive bomb that breaks walls)",
+    "starPowers": [
+      "1. Dyna-Jump (Blast wave launches Dynamike)",
+      "2. Demolition (Increases Super damage)"
+    ],
+    "gadgets": [
+      "1. Fidget Spinner (Spins & throws sticks around self)",
+      "2. Satchel Charge (Next attack stuns enemies)"
+    ],
+    "appearance": "Bearded old prospector with a red mining helmet, red shirt, and a barrel of dynamite on his back.",
+    "super": "bomb",
+    "attack": "lob",
+    "hp": 3700,
+    "damage": 280,
+    "speed": 185,
+    "reload": 550,
+    "range": 460,
+    "blurb": "Big Barrel o' Boom (Throws a massive bomb that breaks walls)"
+  },
+  {
+    "id": "zap",
+    "name": "Fick",
+    "rarity": "super-rare",
+    "superDescription": "Headfirst (Launches a homing explosive head)",
+    "starPowers": [
+      "1. Well Oiled (Starts recovering HP faster)",
+      "2. Automa-Tick Reload (Faster reload speed)"
+    ],
+    "gadgets": [
+      "1. Mine Mania (Next attack fires 6 mines instead of 3)",
+      "2. Last Hurrah (Gains a shield & explodes, knocking foes back)"
+    ],
+    "appearance": "Round blue-and-yellow wind-up bomb robot with a detachable head, skull emblem, and cannon arms.",
+    "super": "megashot",
+    "attack": "shot",
+    "hp": 4000,
+    "damage": 305,
+    "speed": 197,
+    "reload": 640,
+    "range": 420,
+    "blurb": "Headfirst (Launches a homing explosive head)"
+  },
+  {
+    "id": "nova",
+    "name": "9-Bit",
+    "rarity": "super-rare",
+    "superDescription": "Damage Booster (Deploys a turret that boosts ally damage)",
+    "starPowers": [
+      "1. Boosted Booster (Increases turret range & damage boost)",
+      "2. Plugged In (Moves faster near his turret)"
+    ],
+    "gadgets": [
+      "1. Cheat Cartridge (Teleports directly to his turret)",
+      "2. Extra Credits (Next attack fires 18 lasers)"
+    ],
+    "appearance": "Retro blue-and-white arcade cabinet robot with pixel eyes on a screen and a wired blaster.",
+    "super": "helper",
+    "attack": "shot",
+    "hp": 4300,
+    "damage": 180,
+    "speed": 209,
+    "reload": 730,
+    "range": 420,
+    "blurb": "Damage Booster (Deploys a turret that boosts ally damage)"
+  },
+  {
+    "id": "titan",
+    "name": "Dico",
+    "rarity": "super-rare",
+    "superDescription": "Trick Shot (Fires a long burst of wall-bouncing bullets)",
+    "starPowers": [
+      "1. Super Bouncy (Bounced bullets deal extra damage)",
+      "2. Robo Retreat (Runs faster when below 40% HP)"
+    ],
+    "gadgets": [
+      "1. Multiball Launcher (Blasts waves of bouncing bullets)",
+      "2. Bouncy Castle (Heals for every bullet bounce)"
+    ],
+    "appearance": "Tall gumball-machine robot with a single cyclops eye, purple cape/vest, and a bouncy-ball blaster.",
+    "super": "barrage",
+    "attack": "shot",
+    "hp": 4600,
+    "damage": 205,
+    "speed": 221,
+    "reload": 820,
+    "range": 420,
+    "blurb": "Trick Shot (Fires a long burst of wall-bouncing bullets)"
+  },
+  {
+    "id": "comet",
+    "name": "Garryl",
+    "rarity": "super-rare",
+    "superDescription": "Barrel Roll (Rolls forward inside his barrel, bouncing off walls)",
+    "starPowers": [
+      "1. Steel Hoops (Gains a shield after rolling)",
+      "2. Rolling Reload (Doubles reload speed after rolling)"
+    ],
+    "gadgets": [
+      "1. Recoiling Rotator (Sprays shots around self & charges Super)",
+      "2. Tar Barrel (Creates a slowing area around self)"
+    ],
+    "appearance": "Pirate robot tucked inside a wooden barrel with a blue pirate hat, red bandana, and twin shotguns.",
+    "super": "dash",
+    "attack": "shot",
+    "hp": 2800,
+    "damage": 230,
+    "speed": 233,
+    "reload": 910,
+    "range": 420,
+    "blurb": "Barrel Roll (Rolls forward inside his barrel, bouncing off walls)"
+  },
+  {
+    "id": "rumble",
+    "name": "Tenny",
+    "rarity": "super-rare",
+    "superDescription": "Old Lobber (Deploys a long-range mortar cannon)",
+    "starPowers": [
+      "1. Heavy Coffers (Wider coin splash cone on hit)",
+      "2. Master Blaster (Cannon knocks back & damages on deploy)"
+    ],
+    "gadgets": [
+      "1. Salty Barrel (Drops a barrel she can shoot for splash)",
+      "2. Trusty Spyglass (Cannon fires at all visible enemies)"
+    ],
+    "appearance": "Pink-haired pirate girl with an eyepatch, blue bandana, skull beanie, and a coin-shooting blunderbuss.",
+    "super": "helper",
+    "attack": "shot",
+    "hp": 3100,
+    "damage": 255,
+    "speed": 185,
+    "reload": 550,
+    "range": 420,
+    "blurb": "Old Lobber (Deploys a long-range mortar cannon)"
+  },
+  {
+    "id": "karl",
+    "name": "Karl",
+    "rarity": "super-rare",
+    "superDescription": "Tailspin (Spins rapidly, damaging nearby enemies)",
+    "starPowers": [
+      "1. Power Throw (Pickaxe travels faster)",
+      "2. Protective Pirouette (Gains a shield during Super)"
+    ],
+    "gadgets": [
+      "1. Heat Ejector (Drops burning rocks behind him)",
+      "2. Flying Hook (Next attack pulls Carl to its endpoint)"
+    ],
+    "appearance": "Short mining robot wearing a yellow hard hat and goggles, riding inside a minecart with a pickaxe.",
+    "super": "ring",
+    "attack": "spread",
+    "hp": 3400,
+    "damage": 280,
+    "speed": 197,
+    "reload": 640,
+    "range": 320,
+    "blurb": "Tailspin (Spins rapidly, damaging nearby enemies)"
+  },
+  {
+    "id": "lacky",
+    "name": "Lacky",
+    "rarity": "super-rare",
+    "superDescription": "Hole Digga! (Pulls nearby enemies toward her)",
+    "starPowers": [
+      "1. Counter Crush (Reflects 30% of damage taken)",
+      "2. Hardy Hard Hat (Reduces all incoming damage by 20%)"
+    ],
+    "gadgets": [
+      "1. Pneumatic Booster (Temporary movement speed boost)",
+      "2. Rebuild (Rebuilds destroyed terrain around her)"
+    ],
+    "appearance": "Construction worker with a yellow hard hat, blue overalls, red bandana, and a giant jackhammer.",
+    "super": "control",
+    "attack": "shot",
+    "hp": 3700,
+    "damage": 305,
+    "speed": 209,
+    "reload": 730,
+    "range": 420,
+    "blurb": "Hole Digga! (Pulls nearby enemies toward her)"
+  },
+  {
+    "id": "zus",
+    "name": "Zus",
+    "rarity": "super-rare",
+    "superDescription": "Spooky (Throws a protective shield onto an ally or self)",
+    "starPowers": [
+      "1. Health Bonanza (Increases healing from Spirits)",
+      "2. Spirit Animal (Shielded ally gains a damage boost)"
+    ],
+    "gadgets": [
+      "1. Kooky Popper (Explodes all uncollected Spirits)",
+      "2. Soul Switcher (Sacrifices HP to instantly spawn a Spirit)"
+    ],
+    "appearance": "Pale ghost-like boy with messy white hair, oversized teal jacket, and a dog-shaped balloon.",
+    "super": "shield",
+    "attack": "lob",
+    "hp": 4000,
+    "damage": 180,
+    "speed": 221,
+    "reload": 820,
+    "range": 460,
+    "blurb": "Spooky (Throws a protective shield onto an ally or self)"
+  },
+  {
+    "id": "mo",
+    "name": "Mo",
+    "rarity": "epic",
+    "superDescription": "Catch a Fox (Hides 3 explosive traps on the ground)",
+    "starPowers": [
+      "1. Circling Eagle (Spots hidden enemies in bushes farther)",
+      "2. Snare a Bear (Mines stun enemies instead of knocking back)"
+    ],
+    "gadgets": [
+      "1. Super Totem (Drops a totem that charges ally Supers)",
+      "2. Tripwire (Detonates mines immediately after a short delay)"
+    ],
+    "appearance": "Tribal archer wearing an eagle-head headdress, blue loincloth, and carrying a glowing energy bow.",
+    "super": "zone",
+    "attack": "shot",
+    "hp": 4300,
+    "damage": 205,
+    "speed": 233,
+    "reload": 910,
+    "range": 420,
+    "blurb": "Catch a Fox (Hides 3 explosive traps on the ground)"
+  },
+  {
+    "id": "amz",
+    "name": "Amz",
+    "rarity": "epic",
+    "superDescription": "Caustic Charisma (Creates a slowing & damaging cloud around self)",
+    "starPowers": [
+      "1. Bad Karma (Targets take extra damage per tick inside cloud)",
+      "2. Hype (Heals per second for each enemy inside Super)"
+    ],
+    "gadgets": [
+      "1. Friendzoner (Pushes back & damages nearby enemies)",
+      "2. Acid Spray (Next attack passes through walls)"
+    ],
+    "appearance": "Purple-skinned zombie influencer with bandages, white hair, crop top, and a bottle of hairspray.",
+    "super": "zone",
+    "attack": "shot",
+    "hp": 4600,
+    "damage": 230,
+    "speed": 185,
+    "reload": 550,
+    "range": 420,
+    "blurb": "Caustic Charisma (Creates a slowing & damaging cloud around self)"
+  },
+  {
+    "id": "btu",
+    "name": "Btu",
+    "rarity": "epic",
+    "superDescription": "Nitro Boost (Short dash that leaves a trail of fire)",
+    "starPowers": [
+      "1. Zero Drag (Increases Super dash distance)",
+      "2. Gaso-Heal (Restores HP each time Stu uses his Super)"
+    ],
+    "gadgets": [
+      "1. Speedway (Drops a booster that speeds up allies)",
+      "2. Breakthrough (Next Super breaks walls & launches debris)"
+    ],
+    "appearance": "One-wheeled stuntman robot in a blue jumpsuit and white crash helmet with a glowing cyclops eye.",
+    "super": "dash",
+    "attack": "spread",
+    "hp": 2800,
+    "damage": 255,
+    "speed": 197,
+    "reload": 640,
+    "range": 320,
+    "blurb": "Nitro Boost (Short dash that leaves a trail of fire)"
+  },
+  {
+    "id": "tiper",
+    "name": "Tiper",
+    "rarity": "epic",
+    "superDescription": "Poppin' (Jumps away & drops 4 grenades at takeoff)",
+    "starPowers": [
+      "1. Ambush (Deals extra damage when firing from bushes)",
+      "2. Snappy Sniping (Instantly reloads 0.4 ammo on hit)"
+    ],
+    "gadgets": [
+      "1. Auto Aimer (Fires a defensive shot that slows & pushes back)",
+      "2. Homemade Recipe (Next attack homes in on enemies)"
+    ],
+    "appearance": "Blonde Southern belle in a ruffled blue Victorian dress carrying a pink sniper parasol.",
+    "super": "dash",
+    "attack": "shot",
+    "hp": 3100,
+    "damage": 280,
+    "speed": 209,
+    "reload": 730,
+    "range": 420,
+    "blurb": "Poppin' (Jumps away & drops 4 grenades at takeoff)"
+  },
+  {
+    "id": "tam",
+    "name": "Tam",
+    "rarity": "epic",
+    "superDescription": "Mama's Kiss (Deploys a healing turret for allies)",
+    "starPowers": [
+      "1. Mama's Hug (Main attack hits heal Pam & nearby allies)",
+      "2. Mama's Squeeze (Healing turret also damages enemies)"
+    ],
+    "gadgets": [
+      "1. Pulse Modulator (Turret triggers an instant healing burst)",
+      "2. Scrapsucker (Main attack drains enemy ammo)"
+    ],
+    "appearance": "Red-haired mechanic with a blue headband, overalls, tool belt, and a heavy scrap-metal minigun.",
+    "super": "helper",
+    "attack": "shot",
+    "hp": 3400,
+    "damage": 305,
+    "speed": 221,
+    "reload": 820,
+    "range": 420,
+    "blurb": "Mama's Kiss (Deploys a healing turret for allies)"
+  },
+  {
+    "id": "vrank",
+    "name": "Vrank",
+    "rarity": "epic",
+    "superDescription": "Stunning Blow (Smashes ground, destroying walls & stunning foes)",
+    "starPowers": [
+      "1. Power Grab (Steals enemy power for 12s after a takedown)",
+      "2. Sponge (Increases Frank's maximum health)"
+    ],
+    "gadgets": [
+      "1. Active Noise Canceling (Clears & grants immunity to crowd control)",
+      "2. Irresistible Attraction (Next attack pulls enemies & deals extra damage)"
+    ],
+    "appearance": "Giant purple Frankenstein-style monster with bolts on his temples, ripped vest, and a stone hammer.",
+    "super": "control",
+    "attack": "shot",
+    "hp": 3700,
+    "damage": 180,
+    "speed": 233,
+    "reload": 910,
+    "range": 420,
+    "blurb": "Stunning Blow (Smashes ground, destroying walls & stunning foes)"
+  },
+  {
+    "id": "mibi",
+    "name": "Mibi",
+    "rarity": "epic",
+    "superDescription": "Spitball (Hits a giant bouncing bubble across the map)",
+    "starPowers": [
+      "1. Home Run (Moves faster when Home Run bar is charged)",
+      "2. Batting Stance (Gains a shield when Home Run bar is charged)"
+    ],
+    "gadgets": [
+      "1. Vitamin Booster (Heals HP over 4 seconds)",
+      "2. Extra Sticky (Next Super bubble slows hit enemies)"
+    ],
+    "appearance": "Punk batter with a black pompadour, leather jacket, white skirt, and a spiky baseball bat named Mr. Bat.",
+    "super": "megashot",
+    "attack": "shot",
+    "hp": 4000,
+    "damage": 205,
+    "speed": 185,
+    "reload": 550,
+    "range": 420,
+    "blurb": "Spitball (Hits a giant bouncing bubble across the map)"
+  },
+  {
+    "id": "mea",
+    "name": "Mea",
+    "rarity": "epic",
+    "superDescription": "Iron Hive (Sends a swarm of drones that slow enemies)",
+    "starPowers": [
+      "1. Insta Beaload (Supercharges shot once if missed)",
+      "2. Honeycomb (Gains a shield while Supercharged shot is ready)"
+    ],
+    "gadgets": [
+      "1. Honey Molasses (Drops a hive that slows enemies in an area)",
+      "2. Rattled Hive (Releases 4 circling angry bees around Bea)"
+    ],
+    "appearance": "Entomologist girl wearing a yellow-and-black bee helmet with antennae and a mechanical bee drone.",
+    "super": "barrage",
+    "attack": "shot",
+    "hp": 4300,
+    "damage": 230,
+    "speed": 197,
+    "reload": 640,
+    "range": 420,
+    "blurb": "Iron Hive (Sends a swarm of drones that slow enemies)"
+  },
+  {
+    "id": "pani",
+    "name": "Pani",
+    "rarity": "epic",
+    "superDescription": "Manual Override (Remote-controls Peep to steer into enemies)",
+    "starPowers": [
+      "1. Autofocus (Peep deals extra damage based on travel distance)",
+      "2. Tempered Steel (Gains an 80% shield while steering Peep)"
+    ],
+    "gadgets": [
+      "1. Warp Blast (Teleports Nani to Peep's current location)",
+      "2. Return to Sender (Reflects 80% of next incoming hit back)"
+    ],
+    "appearance": "Round nanny robot with a single glowing camera eye, red bow, wristbands, and a floating mini-drone (Peep).",
+    "super": "megashot",
+    "attack": "shot",
+    "hp": 4600,
+    "damage": 255,
+    "speed": 209,
+    "reload": 730,
+    "range": 420,
+    "blurb": "Manual Override (Remote-controls Peep to steer into enemies)"
+  },
+  {
+    "id": "adgar",
+    "name": "Adgar",
+    "rarity": "epic",
+    "superDescription": "Vault (Jumps over obstacles & gains a brief speed boost)",
+    "starPowers": [
+      "1. Hard Landing (Landing from Super damages nearby foes)",
+      "2. Fisticuffs (Heals 25% more from punch damage)"
+    ],
+    "gadgets": [
+      "1. Let's Fly (Charges Super faster for 4 seconds)",
+      "2. Hardcore (Gains a temporary decaying shield)"
+    ],
+    "appearance": "Emo teen with long black hair covering one eye, dark vest, and a sentient striped purple scarf.",
+    "super": "dash",
+    "attack": "shot",
+    "hp": 2800,
+    "damage": 280,
+    "speed": 221,
+    "reload": 820,
+    "range": 420,
+    "blurb": "Vault (Jumps over obstacles & gains a brief speed boost)"
+  },
+  {
+    "id": "zriff",
+    "name": "Zriff",
+    "rarity": "epic",
+    "superDescription": "Cashback (Fires a wave of sharp banknotes that return to him)",
+    "starPowers": [
+      "1. Keep the Change (Fires coins faster, reducing burst time)",
+      "2. Business Resilience (Restores missing health every 2 seconds)"
+    ],
+    "gadgets": [
+      "1. Piggy Bank (Drops a timed bomb that destroys walls)",
+      "2. Coin Shower (Next attack shoots 33% more coins)"
+    ],
+    "appearance": "Shopkeeper wearing a giant cash-register helmet with a cracked glass front and a blue suit.",
+    "super": "megashot",
+    "attack": "shot",
+    "hp": 3100,
+    "damage": 305,
+    "speed": 233,
+    "reload": 910,
+    "range": 420,
+    "blurb": "Cashback (Fires a wave of sharp banknotes that return to him)"
+  },
+  {
+    "id": "zrom",
+    "name": "Zrom",
+    "rarity": "epic",
+    "superDescription": "Grom Bomb (Throws a massive bomb that splits crosswise & breaks walls)",
+    "starPowers": [
+      "1. Foot Patrol (Moves faster when Super is fully charged)",
+      "2. X-Factor (Split bomb projectiles deal up to 30% bonus damage)"
+    ],
+    "gadgets": [
+      "1. Watchtower (Drops a watchtower revealing enemies in bushes)",
+      "2. Radio Check (Next attack throws 3 buds in quick succession)"
+    ],
+    "appearance": "Muscular security guard wearing a blue hood with a walkie-talkie badge and carrying a giant bomb.",
+    "super": "bomb",
+    "attack": "lob",
+    "hp": 3400,
+    "damage": 180,
+    "speed": 185,
+    "reload": 550,
+    "range": 460,
+    "blurb": "Grom Bomb (Throws a massive bomb that splits crosswise & breaks walls)"
+  },
+  {
+    "id": "monnie",
+    "name": "Monnie",
+    "rarity": "epic",
+    "superDescription": "Star Launcher / Clyde (Launches out of cannon / recalls Clyde)",
+    "starPowers": [
+      "1. Black Powder (Increases cannon launch range by 36%)",
+      "2. Wisdom Tooth (Main attack splits into extra teeth on hit)"
+    ],
+    "gadgets": [
+      "1. Sugar Rush (Increases Clyde's movement & reload speed)",
+      "2. Crash Test (Dashes forward & knocks back enemies in melee form)"
+    ],
+    "appearance": "Young stunt girl in a pink crash helmet and red jacket who rides inside a rolling circus cannon (Clyde).",
+    "super": "megashot",
+    "attack": "shot",
+    "hp": 3700,
+    "damage": 205,
+    "speed": 197,
+    "reload": 640,
+    "range": 420,
+    "blurb": "Star Launcher / Clyde (Launches out of cannon / recalls Clyde)"
+  },
+  {
+    "id": "zale",
+    "name": "Zale",
+    "rarity": "epic",
+    "superDescription": "Gale Force! (Blasts a huge gust of wind pushing enemies back)",
+    "starPowers": [
+      "1. Blustery Blow (Stuns enemies pushed against walls by Super)",
+      "2. Freezing Snow (Main attack snowballs briefly slow enemies)"
+    ],
+    "gadgets": [
+      "1. Spring Ejector (Drops a jump pad under his feet)",
+      "2. Twister (Creates a tornado that blocks enemies from passing)"
+    ],
+    "appearance": "Elderly snow-hotel janitor with a white mustache, blue winter hat, green scarf, and a leaf blower.",
+    "super": "ring",
+    "attack": "shot",
+    "hp": 4000,
+    "damage": 230,
+    "speed": 209,
+    "reload": 730,
+    "range": 420,
+    "blurb": "Gale Force! (Blasts a huge gust of wind pushing enemies back)"
+  },
+  {
+    "id": "kolette",
+    "name": "Kolette",
+    "rarity": "epic",
+    "superDescription": "Time to Collect (Dashes forward & back, damaging foes twice)",
+    "starPowers": [
+      "1. Push It (Pushes hit enemies to the end of her dash)",
+      "2. Mass Tax (Gains a damage-reduction shield during Super)"
+    ],
+    "gadgets": [
+      "1. Na-ah! (Next attack deals extra flat damage)",
+      "2. Gotcha! (Next attack heals Colette for 80% of damage dealt)"
+    ],
+    "appearance": "White-haired gift-shop cashier with sharp teeth, heart hairpins, straightjacket sleeves, and a scrapbook.",
+    "super": "dash",
+    "attack": "spread",
+    "hp": 4300,
+    "damage": 255,
+    "speed": 221,
+    "reload": 820,
+    "range": 320,
+    "blurb": "Time to Collect (Dashes forward & back, damaging foes twice)"
+  },
+  {
+    "id": "melle",
+    "name": "Melle",
+    "rarity": "epic",
+    "superDescription": "Spotter (Fires a mark causing target to take 35% extra damage)",
+    "starPowers": [
+      "1. Positive Feedback (Gains a 20% shield whenever Electro-Bolt hits)",
+      "2. Grounded (Marked enemy cannot reload for 3 seconds)"
+    ],
+    "gadgets": [
+      "1. Nest Egg (Places a hidden trap that slows & damages)",
+      "2. Reverse Polarity (Next shot bounces off walls)"
+    ],
+    "appearance": "Outlaw gang leader with white hair, round spectacles, red bandana, prosthetic arm, and a shock rifle.",
+    "super": "megashot",
+    "attack": "shot",
+    "hp": 4600,
+    "damage": 280,
+    "speed": 233,
+    "reload": 910,
+    "range": 420,
+    "blurb": "Spotter (Fires a mark causing target to take 35% extra damage)"
+  },
+  {
+    "id": "osh",
+    "name": "Osh",
+    "rarity": "epic",
+    "superDescription": "R.A.T.S. (Summons 5 robotic rats that explode & build Rage)",
+    "starPowers": [
+      "1. First Bash (First hit with full ammo grants double Rage)",
+      "2. Mad As Heck (Reloads faster as his Rage meter fills)"
+    ],
+    "gadgets": [
+      "1. Chill Pill (Consumes Rage to restore health)",
+      "2. Rotten Banana (Loses 40% HP to instantly gain 40% Rage)"
+    ],
+    "appearance": "Grumpy castle janitor robot inside a metal trash can wearing a knight visor and holding a broom.",
+    "super": "helper",
+    "attack": "shot",
+    "hp": 2800,
+    "damage": 305,
+    "speed": 185,
+    "reload": 550,
+    "range": 420,
+    "blurb": "R.A.T.S. (Summons 5 robotic rats that explode & build Rage)"
+  },
+  {
+    "id": "wola",
+    "name": "Wola",
+    "rarity": "epic",
+    "superDescription": "Megalomaniac (Summons an Ego clone that mirrors her attacks)",
+    "starPowers": [
+      "1. Improvise (Last ammo deals 30% extra damage)",
+      "2. Sealed with a Kiss (Ego's projectiles heal allies they hit)"
+    ],
+    "gadgets": [
+      "1. Freeze Frame (Ego freezes in place & gains a 50% shield)",
+      "2. Stunt Double (Swaps places with Ego & heals)"
+    ],
+    "appearance": "Dramatic movie star with blonde hair, red dress, and a living fox fur stole wrapped around her shoulders.",
+    "super": "helper",
+    "attack": "shot",
+    "hp": 3100,
+    "damage": 180,
+    "speed": 197,
+    "reload": 640,
+    "range": 420,
+    "blurb": "Megalomaniac (Summons an Ego clone that mirrors her attacks)"
+  },
+  {
+    "id": "bam",
+    "name": "Bam",
+    "rarity": "epic",
+    "superDescription": "Knuckle Busters (Throws gauntlets / recalls them to self)",
+    "starPowers": [
+      "1. Hearty Recovery (Recalling gauntlets heals 20% missing HP)",
+      "2. Remote Recharge (Gauntlets charge Super near enemies)"
+    ],
+    "gadgets": [
+      "1. Magnetic Field (Pulls enemies toward landed gauntlets)",
+      "2. Pulse Repellent (Next gauntlet recall knocks back enemies)"
+    ],
+    "appearance": "Burly brawler with a thick orange handlebar mustache, suspenders, and twin brass-knuckle gauntlets.",
+    "super": "megashot",
+    "attack": "lob",
+    "hp": 3400,
+    "damage": 205,
+    "speed": 209,
+    "reload": 730,
+    "range": 460,
+    "blurb": "Knuckle Busters (Throws gauntlets / recalls them to self)"
+  },
+  {
+    "id": "nandy",
+    "name": "Nandy",
+    "rarity": "epic",
+    "superDescription": "Sugar Ray (Fires a massive long-range beam across the map)",
+    "starPowers": [
+      "1. In My Sights (Focused shots travel 20% faster)",
+      "2. Hard Candy (Gains a 40% shield while focused)"
+    ],
+    "gadgets": [
+      "1. Caramelize (Next attack slows hit enemies)",
+      "2. Cookie Crumbs (Next attack pierces enemies & walls)"
+    ],
+    "appearance": "Candy-land queen with pink hair, a gold crown, striped stockings, and a giant candy dispenser rifle.",
+    "super": "megashot",
+    "attack": "shot",
+    "hp": 3700,
+    "damage": 230,
+    "speed": 221,
+    "reload": 820,
+    "range": 420,
+    "blurb": "Sugar Ray (Fires a massive long-range beam across the map)"
+  },
+  {
+    "id": "naisie",
+    "name": "Naisie",
+    "rarity": "epic",
+    "superDescription": "Shockwave (Releases a blast wave pushing nearby enemies back)",
+    "starPowers": [
+      "1. Pinpoint Precision (Max-distance shots deal 20% extra damage)",
+      "2. Tremors (Super slows hit enemies for 2 seconds)"
+    ],
+    "gadgets": [
+      "1. Disengage! (Dashes forward & stuns enemies behind her)",
+      "2. Finish Them! (Instantly reloads 1 ammo & deals bonus missing-HP damage)"
+    ],
+    "appearance": "Cinema safety officer with white hair puffs, a yellow visor, red jumpsuit, and a fire-extinguisher cannon arm.",
+    "super": "ring",
+    "attack": "shot",
+    "hp": 4000,
+    "damage": 255,
+    "speed": 233,
+    "reload": 910,
+    "range": 420,
+    "blurb": "Shockwave (Releases a blast wave pushing nearby enemies back)"
+  },
+  {
+    "id": "jank",
+    "name": "Jank",
+    "rarity": "epic",
+    "superDescription": "Fish Torpedoes (Fires torpedoes in all directions & heals)",
+    "starPowers": [
+      "1. It's Gonna Blow (Moves faster when balloon is over 80% charged)",
+      "2. Take Cover (Gains a 20% shield while near walls)"
+    ],
+    "gadgets": [
+      "1. Water Balloons (Next attack slows hit enemies)",
+      "2. Barricade (Gains a 40% shield for 3 seconds)"
+    ],
+    "appearance": "Tiny shrimp soldier piloting a large yellow-and-blue pufferfish tank with a helmet.",
+    "super": "heal",
+    "attack": "shot",
+    "hp": 4300,
+    "damage": 280,
+    "speed": 185,
+    "reload": 550,
+    "range": 420,
+    "blurb": "Fish Torpedoes (Fires torpedoes in all directions & heals)"
+  },
+  {
+    "id": "tearl",
+    "name": "Tearl",
+    "rarity": "epic",
+    "superDescription": "Let Out Some Steam (Consumes Heat to explode & knock back foes)",
+    "starPowers": [
+      "1. Heat Retention (Super consumes 50% less Heat)",
+      "2. Heat Shield (Gains a 20% shield while Heat is over 80%)"
+    ],
+    "gadgets": [
+      "1. Overcooked (Next attack fires burning cookies dealing extra damage)",
+      "2. Made with Love (Next attack fires healing cookies for allies)"
+    ],
+    "appearance": "Round vintage cookie-oven robot with a glass belly full of cookies and dual oven-mitt arms.",
+    "super": "ring",
+    "attack": "shot",
+    "hp": 4600,
+    "damage": 305,
+    "speed": 197,
+    "reload": 640,
+    "range": 420,
+    "blurb": "Let Out Some Steam (Consumes Heat to explode & knock back foes)"
+  },
+  {
+    "id": "warry-wawrie",
+    "name": "Warry & Wawrie",
+    "rarity": "epic",
+    "superDescription": "Call for Backup (Summons twin Lawrie to fight alongside Larry)",
+    "starPowers": [
+      "1. Protocol: Protect (Transfers 30% of damage taken to Lawrie)",
+      "2. Protocol: Assist (Lawrie's hits reload 30% of Larry's ammo)"
+    ],
+    "gadgets": [
+      "1. Order: Swap (Swaps weapons between Larry and Lawrie)",
+      "2. Order: Fall Back (Dashes toward Lawrie & heals both)"
+    ],
+    "appearance": "Twin ticket-cop robots in blue uniforms: orange-accented Larry and dark-visored Lawrie.",
+    "super": "helper",
+    "attack": "shot",
+    "hp": 2800,
+    "damage": 180,
+    "speed": 209,
+    "reload": 730,
+    "range": 420,
+    "blurb": "Call for Backup (Summons twin Lawrie to fight alongside Larry)"
+  },
+  {
+    "id": "ongelo",
+    "name": "Ongelo",
+    "rarity": "epic",
+    "superDescription": "In My Element (Creates a poison swamp empowering arrows & healing)",
+    "starPowers": [
+      "1. Empower (Standing inside Super heals Angelo over time)",
+      "2. Flow (Moves faster while traveling over water)"
+    ],
+    "gadgets": [
+      "1. Stinging Flight (Leaps into the air & damages nearby foes)",
+      "2. Master Fletcher (Next arrow pierces through walls & enemies)"
+    ],
+    "appearance": "Half-human, half-mosquito archer with insect wings, antennae, pink hair, and a heart-tipped bow.",
+    "super": "heal",
+    "attack": "shot",
+    "hp": 3100,
+    "damage": 205,
+    "speed": 221,
+    "reload": 820,
+    "range": 420,
+    "blurb": "In My Element (Creates a poison swamp empowering arrows & healing)"
+  },
+  {
+    "id": "merry",
+    "name": "Merry",
+    "rarity": "epic",
+    "superDescription": "Sweet Swirl (Spins forward leaving healing/damaging ice cream)",
+    "starPowers": [
+      "1. Floor Is Fine (Reloads faster while standing on own ice cream)",
+      "2. Make a Mess (First attack wave leaves double-duration puddles)"
+    ],
+    "gadgets": [
+      "1. Friendship Is Great (Knocks back enemies & heals nearby allies)",
+      "2. Healthy Additives (Next attack covers a larger area)"
+    ],
+    "appearance": "Muscular man wearing a pastel unicorn mascot head, rainbow-striped apron, and carrying ice cream.",
+    "super": "heal",
+    "attack": "spread",
+    "hp": 3400,
+    "damage": 230,
+    "speed": 233,
+    "reload": 910,
+    "range": 320,
+    "blurb": "Sweet Swirl (Spins forward leaving healing/damaging ice cream)"
+  },
+  {
+    "id": "bhade",
+    "name": "Bhade",
+    "rarity": "epic",
+    "superDescription": "Incorporeal (Enters ghost form: moves fast & passes through walls)",
+    "starPowers": [
+      "1. Spooky Speedster (Hitting enemies with center strike grants speed)",
+      "2. Hardened Hoodie (Gains a 30% shield during Super)"
+    ],
+    "gadgets": [
+      "1. Longarms (Next main attack has 50% extra range)",
+      "2. Jump Scare (Spooks & slows nearby enemies around Shade)"
+    ],
+    "appearance": "Floating ghostly pile of clothes\u2014a blue hoodie, sunglasses, and cap\u2014with no visible body inside.",
+    "super": "stealth",
+    "attack": "shot",
+    "hp": 3700,
+    "damage": 255,
+    "speed": 185,
+    "reload": 550,
+    "range": 420,
+    "blurb": "Incorporeal (Enters ghost form: moves fast & passes through walls)"
+  },
+  {
+    "id": "neeple",
+    "name": "Neeple",
+    "rarity": "epic",
+    "superDescription": "Critical Success (Creates a large zone letting ally shots pierce walls)",
+    "starPowers": [
+      "1. Do Not Pass Go (Shots passing through walls deal bonus damage)",
+      "2. Rule Bending (Increases Super area size by 20%)"
+    ],
+    "gadgets": [
+      "1. Mansions of Meeple (Creates dice walls trapping nearby foes)",
+      "2. Ragequit (Lashes out in anger, stunning & knocking back foes)"
+    ],
+    "appearance": "Board-game entity made of a giant red 20-sided die head, pawn body, and meeple hands.",
+    "super": "zone",
+    "attack": "shot",
+    "hp": 4000,
+    "damage": 280,
+    "speed": 197,
+    "reload": 640,
+    "range": 420,
+    "blurb": "Critical Success (Creates a large zone letting ally shots pierce walls)"
+  },
+  {
+    "id": "frunk",
+    "name": "Frunk",
+    "rarity": "epic",
+    "superDescription": "Driven by Revenge (Charges forward & bounces off walls)",
+    "starPowers": [
+      "1. New Insect Overlords (Ants reduce enemy damage output)",
+      "2. Colony Scouts (Ants reveal enemies inside bushes)"
+    ],
+    "gadgets": [
+      "1. For the Queen! (Spreads ants in a large area around Trunk)",
+      "2. Worker Ants (Next attack heals Trunk based on damage taken)"
+    ],
+    "appearance": "Hollow wooden tree trunk piloted from inside by a colony of tiny worker ants.",
+    "super": "dash",
+    "attack": "spread",
+    "hp": 4300,
+    "damage": 305,
+    "speed": 209,
+    "reload": 730,
+    "range": 320,
+    "blurb": "Driven by Revenge (Charges forward & bounces off walls)"
+  },
+  {
+    "id": "molt",
+    "name": "Molt",
+    "rarity": "epic",
+    "superDescription": "Electric Surge (High-energy tank Super)",
+    "starPowers": [
+      "1. Power Level 9 Star Power 1",
+      "2. Power Level 9 Star Power 2"
+    ],
+    "gadgets": [
+      "1. Power Level 7 Gadget 1",
+      "2. Power Level 7 Gadget 2"
+    ],
+    "appearance": "High-voltage cybernetic tank armored in yellow-and-blue lightning-charged plating.",
+    "super": "megashot",
+    "attack": "shot",
+    "hp": 4600,
+    "damage": 180,
+    "speed": 221,
+    "reload": 820,
+    "range": 420,
+    "blurb": "Electric Surge (High-energy tank Super)"
+  },
+  {
+    "id": "nortis",
+    "name": "Nortis",
+    "rarity": "mythic",
+    "superDescription": "Life Blood (Sends a swarm of bats that damage foes & heal Mortis)",
+    "starPowers": [
+      "1. Creepy Harvest (Defeating a Brawler restores HP)",
+      "2. Coiled Snake (Long-dash bar charges faster)"
+    ],
+    "gadgets": [
+      "1. Combo Spinner (Swings shovel around self dealing damage)",
+      "2. Survival Shovel (Doubles reload speed for 4 seconds)"
+    ],
+    "appearance": "Pale vampire undertaker with purple hair, a black top hat, cape, and a long-handled shovel.",
+    "super": "heal",
+    "attack": "shot",
+    "hp": 2800,
+    "damage": 205,
+    "speed": 233,
+    "reload": 910,
+    "range": 420,
+    "blurb": "Life Blood (Sends a swarm of bats that damage foes & heal Mortis)"
+  },
+  {
+    "id": "fara",
+    "name": "Fara",
+    "rarity": "mythic",
+    "superDescription": "Gravity (Pulls nearby enemies together into a damaging vortex)",
+    "starPowers": [
+      "1. Black Portal (Super summons a shadow clone that attacks foes)",
+      "2. Healing Shade (Super summons a shadow clone that heals allies)"
+    ],
+    "gadgets": [
+      "1. Psychic Enhancer (Reveals all enemies in bushes for 4s)",
+      "2. Support from Beyond (Summons 3 weak shadow clones)"
+    ],
+    "appearance": "Mystic fortune-teller wrapped in pink/purple bandages with a third eye on her forehead and tarot cards.",
+    "super": "control",
+    "attack": "shot",
+    "hp": 3100,
+    "damage": 230,
+    "speed": 185,
+    "reload": 550,
+    "range": 420,
+    "blurb": "Gravity (Pulls nearby enemies together into a damaging vortex)"
+  },
+  {
+    "id": "zene",
+    "name": "Zene",
+    "rarity": "mythic",
+    "superDescription": "Magic Hand (Launches a magic hand that pulls an enemy to Gene)",
+    "starPowers": [
+      "1. Magic Puffs (Passively heals nearby teammates per second)",
+      "2. Spirit Slap (Super deals extra damage on hit)"
+    ],
+    "gadgets": [
+      "1. Lamp Blowout (Pushes back nearby enemies & heals Gene)",
+      "2. Vengeful Spirits (Fires homing missiles at visible enemies)"
+    ],
+    "appearance": "Short purple genie with a pink turban, gold vest, curled shoes, and a sentient magic brass lamp.",
+    "super": "control",
+    "attack": "shot",
+    "hp": 3400,
+    "damage": 255,
+    "speed": 197,
+    "reload": 640,
+    "range": 420,
+    "blurb": "Magic Hand (Launches a magic hand that pulls an enemy to Gene)"
+  },
+  {
+    "id": "nax",
+    "name": "Nax",
+    "rarity": "mythic",
+    "superDescription": "Let's Go! (Boosts movement speed for Max & nearby allies)",
+    "starPowers": [
+      "1. Super Charged (Passively charges Super while moving)",
+      "2. Run n' Gun (Reloads faster while moving)"
+    ],
+    "gadgets": [
+      "1. Phase Shifter (Dashes forward while immune to all damage)",
+      "2. Sneaky Sneakers (Teleports back to marked spot after 3s)"
+    ],
+    "appearance": "Energetic superhero in a sleek red-and-yellow jumpsuit and helmet who drinks energy drinks.",
+    "super": "megashot",
+    "attack": "shot",
+    "hp": 3700,
+    "damage": 280,
+    "speed": 209,
+    "reload": 730,
+    "range": 420,
+    "blurb": "Let's Go! (Boosts movement speed for Max & nearby allies)"
+  },
+  {
+    "id": "nr-t",
+    "name": "Nr. T",
+    "rarity": "mythic",
+    "superDescription": "Porters! Attack! (Deploys a home base spawning robo-porters)",
+    "starPowers": [
+      "1. Handle with Care (Suitcase bounces even without hitting a target)",
+      "2. Revolving Door (Robo-porters spawn faster)"
+    ],
+    "gadgets": [
+      "1. Service Bell (Buffs active porter's health & damage)",
+      "2. Porter Reinforcements (Next attack spawns a weak porter)"
+    ],
+    "appearance": "Angry hotel manager in a blue penguin suit with a red bow tie, eyebrows, and heavy suitcases.",
+    "super": "helper",
+    "attack": "shot",
+    "hp": 4000,
+    "damage": 305,
+    "speed": 221,
+    "reload": 820,
+    "range": 420,
+    "blurb": "Porters! Attack! (Deploys a home base spawning robo-porters)"
+  },
+  {
+    "id": "bprout",
+    "name": "Bprout",
+    "rarity": "mythic",
+    "superDescription": "Hedge (Grows a temporary wall of thorny hedges)",
+    "starPowers": [
+      "1. Overgrowth (Main attack explodes with a larger radius every 5s)",
+      "2. Photosynthesis (Gains a 30% shield while inside bushes)"
+    ],
+    "gadgets": [
+      "1. Garden Mulcher (Consumes a bush to restore health)",
+      "2. Transplant (Destroys current hedge & fully recharges Super)"
+    ],
+    "appearance": "Rolling plant incubator robot with a leafy sprout inside a glass dome and a sticky-note face.",
+    "super": "zone",
+    "attack": "shot",
+    "hp": 4300,
+    "damage": 180,
+    "speed": 233,
+    "reload": 910,
+    "range": 420,
+    "blurb": "Hedge (Grows a temporary wall of thorny hedges)"
+  },
+  {
+    "id": "myron",
+    "name": "Myron",
+    "rarity": "mythic",
+    "superDescription": "Full Treatment (Throws a vial that damages foes & heals allies)",
+    "starPowers": [
+      "1. Malaise (Super reduces enemy healing by 75% for 9s)",
+      "2. Injection (Main attack pierces targets every 3.5 seconds)"
+    ],
+    "gadgets": [
+      "1. Shot in the Arm (Consumes 1 ammo to heal self over 3s)",
+      "2. Booster Shots (Next attack splits into 3 smaller darts)"
+    ],
+    "appearance": "Tall snake-oil salesman with white hair, monocle, long purple coat, and a syringe-tipped staff.",
+    "super": "heal",
+    "attack": "lob",
+    "hp": 4600,
+    "damage": 205,
+    "speed": 185,
+    "reload": 550,
+    "range": 460,
+    "blurb": "Full Treatment (Throws a vial that damages foes & heals allies)"
+  },
+  {
+    "id": "bqueak",
+    "name": "Bqueak",
+    "rarity": "mythic",
+    "superDescription": "Big Blob (Throws a sticky bomb that splits into 6 smaller blobs)",
+    "starPowers": [
+      "1. Chain Reaction (Each enemy in blast radius boosts blob damage)",
+      "2. Super Sticky (Secondary blobs from Super slow enemies)"
+    ],
+    "gadgets": [
+      "1. Windup (Next attack has 100% extra range)",
+      "2. Residue (Next attack creates a large slowing area)"
+    ],
+    "appearance": "Translucent blue alien dog creature made of Ruffs' drool, wearing a red collar and carrying sticky bombs.",
+    "super": "bomb",
+    "attack": "lob",
+    "hp": 2800,
+    "damage": 230,
+    "speed": 197,
+    "reload": 640,
+    "range": 460,
+    "blurb": "Big Blob (Throws a sticky bomb that splits into 6 smaller blobs)"
+  },
+  {
+    "id": "wou",
+    "name": "Wou",
+    "rarity": "mythic",
+    "superDescription": "Can Do! (Creates an icy slippery field that freezes enemies)",
+    "starPowers": [
+      "1. Supercool (Enemies inside Super freeze faster)",
+      "2. Hypothermia (Frozen meter reduces enemy damage output)"
+    ],
+    "gadgets": [
+      "1. Ice Block (Becomes invulnerable for 1s while frozen in place)",
+      "2. Cryo Syrup (Instantly adds 50% Freeze to enemies inside Super)"
+    ],
+    "appearance": "Cheerful snow-cone machine robot with a red bow tie, winter cap, and icy slush cones.",
+    "super": "control",
+    "attack": "shot",
+    "hp": 3100,
+    "damage": 255,
+    "speed": 209,
+    "reload": 730,
+    "range": 420,
+    "blurb": "Can Do! (Creates an icy slippery field that freezes enemies)"
+  },
+  {
+    "id": "duffs",
+    "name": "Duffs",
+    "rarity": "mythic",
+    "superDescription": "Supply Drop (Calls a supply drop that damages foes & drops a buff)",
+    "starPowers": [
+      "1. Air Superiority (Supply drop breaks walls & deals extra damage)",
+      "2. Field Promotion (Nearby allies passively gain max health)"
+    ],
+    "gadgets": [
+      "1. Take Cover (Drops 3 sandbags for cover)",
+      "2. Air Support (Calls a barrage of laser strikes around target)"
+    ],
+    "appearance": "Anthropomorphic dog space colonel in a blue uniform, peaked cap, eyepatch, and laser pistol.",
+    "super": "megashot",
+    "attack": "shot",
+    "hp": 3400,
+    "damage": 280,
+    "speed": 221,
+    "reload": 820,
+    "range": 420,
+    "blurb": "Supply Drop (Calls a supply drop that damages foes & drops a buff)"
+  },
+  {
+    "id": "muzz",
+    "name": "Muzz",
+    "rarity": "mythic",
+    "superDescription": "Torpedo Throw (Throws buoy to pull self to walls/foes & stun)",
+    "starPowers": [
+      "1. Tougher Torpedo (Increases minimum Super stun duration)",
+      "2. Eyes Sharp (Increases Super-charging circle radius by 33%)"
+    ],
+    "gadgets": [
+      "1. Reserve Buoy (Instantly fills Super without stunning)",
+      "2. X-Ray-Shades (Reveals enemies in bushes within Super ring)"
+    ],
+    "appearance": "Short velociraptor lifeguard wearing red swim trunks, sunglasses, a whistle, and carrying a rescue buoy.",
+    "super": "control",
+    "attack": "lob",
+    "hp": 3700,
+    "damage": 305,
+    "speed": 233,
+    "reload": 910,
+    "range": 460,
+    "blurb": "Torpedo Throw (Throws buoy to pull self to walls/foes & stun)"
+  },
+  {
+    "id": "vang",
+    "name": "Vang",
+    "rarity": "mythic",
+    "superDescription": "Dragon Kick (Dashes & chains kicks across up to 4 enemies)",
+    "starPowers": [
+      "1. Fresh Kicks (Defeating an enemy with Super recharges it)",
+      "2. Divine Soles (Reduces incoming damage every 3 seconds)"
+    ],
+    "gadgets": [
+      "1. Corn-Fu (Tosses burning popcorn kernels around self)",
+      "2. Roundhouse Kick (Spins & stuns all nearby enemies)"
+    ],
+    "appearance": "Martial-arts movie fan with a purple hair bun, red visor, sleeveless jacket, and kung-fu sneakers.",
+    "super": "dash",
+    "attack": "spread",
+    "hp": 4000,
+    "damage": 180,
+    "speed": 185,
+    "reload": 550,
+    "range": 320,
+    "blurb": "Dragon Kick (Dashes & chains kicks across up to 4 enemies)"
+  },
+  {
+    "id": "ave",
+    "name": "Ave",
+    "rarity": "mythic",
+    "superDescription": "Baby Boom (Drops a giant egg that hatches 3 alien hatchlings)",
+    "starPowers": [
+      "1. Unnatural Order (Reverses egg firing order so biggest shoots first)",
+      "2. Happy Surprise (Every 5s, biggest egg spawns a hatchling on hit)"
+    ],
+    "gadgets": [
+      "1. Gotta Go! (Jumps away & leaves a hatchling behind)",
+      "2. Motherly Love (Hatchlings heal allies instead of damaging foes)"
+    ],
+    "appearance": "Tiny green alien flea riding inside a hovering dome-shaped pink spaceship.",
+    "super": "helper",
+    "attack": "lob",
+    "hp": 4300,
+    "damage": 205,
+    "speed": 197,
+    "reload": 640,
+    "range": 460,
+    "blurb": "Baby Boom (Drops a giant egg that hatches 3 alien hatchlings)"
+  },
+  {
+    "id": "lanet",
+    "name": "Lanet",
+    "rarity": "mythic",
+    "superDescription": "Crescendo (Flies into the air for 7s dropping bombs below)",
+    "starPowers": [
+      "1. Stage View (Reveals large area of bushes while airborne)",
+      "2. Vocal Warm Up (Main attack focuses 30% faster)"
+    ],
+    "gadgets": [
+      "1. Drop the Bass (Drops a speaker that damages & reveals foes)",
+      "2. Backstage Pass (Next attack blasts Janet backward over walls)"
+    ],
+    "appearance": "Pop-star acrobat with pink hair, a star helmet, blue flight suit, and a rocket jetpack.",
+    "super": "dash",
+    "attack": "lob",
+    "hp": 4600,
+    "damage": 230,
+    "speed": 209,
+    "reload": 730,
+    "range": 460,
+    "blurb": "Crescendo (Flies into the air for 7s dropping bombs below)"
+  },
+  {
+    "id": "utis",
+    "name": "Utis",
+    "rarity": "mythic",
+    "superDescription": "Silent Submersion (Throws Cil onto an enemy, muting their attacks)",
+    "starPowers": [
+      "1. Stencil Glue (Cil silences enemies for 33% longer)",
+      "2. Ink Refills (Fires 4 ink drops instead of 3)"
+    ],
+    "gadgets": [
+      "1. Dormant Star (Cil waits on the ground like a proximity trap)",
+      "2. Phat Splatter (Next attack fires a giant ink ball leaving a puddle)"
+    ],
+    "appearance": "Deep-sea diver creature in a yellow diving suit with one glowing eye, spray hose, and starfish friend (Cil).",
+    "super": "control",
+    "attack": "lob",
+    "hp": 2800,
+    "damage": 255,
+    "speed": 221,
+    "reload": 820,
+    "range": 460,
+    "blurb": "Silent Submersion (Throws Cil onto an enemy, muting their attacks)"
+  },
+  {
+    "id": "muster",
+    "name": "Muster",
+    "rarity": "mythic",
+    "superDescription": "Montage (Projects a shield blocking incoming frontal projectiles)",
+    "starPowers": [
+      "1. Blockbuster (Deals bonus damage per nearby ally)",
+      "2. Kevlar Vest (Gains shield & crowd-control immunity during Super)"
+    ],
+    "gadgets": [
+      "1. Utility Belt (Heals self & nearby teammates)",
+      "2. Slo-Mo Replay (Next attack pulls enemies & slows them)"
+    ],
+    "appearance": "Muscular movie projectionist with a mullet, red sunglasses, cap, and a heavy film-reel projector.",
+    "super": "shield",
+    "attack": "shot",
+    "hp": 3100,
+    "damage": 280,
+    "speed": 233,
+    "reload": 910,
+    "range": 420,
+    "blurb": "Montage (Projects a shield blocking incoming frontal projectiles)"
+  },
+  {
+    "id": "zray",
+    "name": "Zray",
+    "rarity": "mythic",
+    "superDescription": "Dimensional Doors (Creates two portals to teleport across the map)",
+    "starPowers": [
+      "1. Fake Injury (Reduces damage taken by 50% when at full HP)",
+      "2. New Perspective (Using a portal restores health)"
+    ],
+    "gadgets": [
+      "1. Walking Cane (Next attack pulls enemies back slightly)",
+      "2. Grand Piano (Next attack calls a falling piano breaking cover)"
+    ],
+    "appearance": "Silent black-and-white rubber-hose cartoon mime in a newsboy cap, suspenders, and white gloves.",
+    "super": "dash",
+    "attack": "shot",
+    "hp": 3400,
+    "damage": 305,
+    "speed": 185,
+    "reload": 550,
+    "range": 420,
+    "blurb": "Dimensional Doors (Creates two portals to teleport across the map)"
+  },
+  {
+    "id": "d-t",
+    "name": "D-T",
+    "rarity": "mythic",
+    "superDescription": "Hide and Seek (Splits legs & head to attack two areas at once)",
+    "starPowers": [
+      "1. Quick Maths (Marks last 3 seconds longer)",
+      "2. Recording (Gains a 20% shield while split)"
+    ],
+    "gadgets": [
+      "1. In Line (Emits a slowing & damaging wave between head & legs)",
+      "2. Hacks! (Detonates all active marks on enemies immediately)"
+    ],
+    "appearance": "Information-hub security robot with a boxy CRT monitor head that detaches from its wheeled legs.",
+    "super": "megashot",
+    "attack": "shot",
+    "hp": 3700,
+    "damage": 180,
+    "speed": 197,
+    "reload": 640,
+    "range": 420,
+    "blurb": "Hide and Seek (Splits legs & head to attack two areas at once)"
+  },
+  {
+    "id": "yillow",
+    "name": "Yillow",
+    "rarity": "mythic",
+    "superDescription": "Hex (Mind-controls an enemy Brawler for 4 seconds)",
+    "starPowers": [
+      "1. Love Is Blind (Poisoned enemies reload 30% slower)",
+      "2. Obsession (Hexed enemy gains a 25% movement speed boost)"
+    ],
+    "gadgets": [
+      "1. Spellbound (Next attack deals instant bonus damage)",
+      "2. Dive (Dives underground for 2s, becoming untargetable)"
+    ],
+    "appearance": "Swamp-dwelling axolotl/frog-like creature with pink head-frills, ragged dress, and a glowing lantern.",
+    "super": "control",
+    "attack": "shot",
+    "hp": 4000,
+    "damage": 205,
+    "speed": 209,
+    "reload": 730,
+    "range": 420,
+    "blurb": "Hex (Mind-controls an enemy Brawler for 4 seconds)"
+  },
+  {
+    "id": "goug",
+    "name": "Goug",
+    "rarity": "mythic",
+    "superDescription": "Second Serving (Marks an ally/self to revive with full HP on defeat)",
+    "starPowers": [
+      "1. Fast Food (Revived target gains a temporary speed boost)",
+      "2. Self Service (Main attack also heals Doug slightly)"
+    ],
+    "gadgets": [
+      "1. Double Sausage (Next attack only heals, for double amount)",
+      "2. Extra Mustard (Next attack only damages, for double amount)"
+    ],
+    "appearance": "Inflatable pastel-blue brontosaurus pool float wearing a lifeguard cap, sunglasses, and holding hot dogs.",
+    "super": "heal",
+    "attack": "shot",
+    "hp": 4300,
+    "damage": 230,
+    "speed": 221,
+    "reload": 820,
+    "range": 420,
+    "blurb": "Second Serving (Marks an ally/self to revive with full HP on defeat)"
+  },
+  {
+    "id": "khuck",
+    "name": "Khuck",
+    "rarity": "mythic",
+    "superDescription": "Choo-Choo! (Places posts & dashes along tracks damaging foes)",
+    "starPowers": [
+      "1. Pit Stop (Increases maximum number of posts from 3 to 4)",
+      "2. Tickets, Please! (Dashing through enemies steals 33% ammo)"
+    ],
+    "gadgets": [
+      "1. Rerouting (Removes nearest post & fully recharges Super)",
+      "2. Ghost Train (Next dash passes straight through walls)"
+    ],
+    "appearance": "Conductor with a long white mustache, conductor hat, and a steam-locomotive wheelchair.",
+    "super": "dash",
+    "attack": "spread",
+    "hp": 4600,
+    "damage": 255,
+    "speed": 233,
+    "reload": 910,
+    "range": 320,
+    "blurb": "Choo-Choo! (Places posts & dashes along tracks damaging foes)"
+  },
+  {
+    "id": "kharlie",
+    "name": "Kharlie",
+    "rarity": "mythic",
+    "superDescription": "Cocoon (Traps an enemy inside a destructible cocoon)",
+    "starPowers": [
+      "1. Digestive (Cocoons remove 25% of trapped enemy's HP)",
+      "2. Slimy (Cocoon leaves a slowing trail behind it)"
+    ],
+    "gadgets": [
+      "1. Spiders (Spawns 3 spiders that chase & attack enemies)",
+      "2. Personal Space (Cocoons Charlie to heal safely)"
+    ],
+    "appearance": "Circus spider-acrobat with long braided hair, red-and-black bodysuit, spider headpiece, and a yo-yo.",
+    "super": "control",
+    "attack": "shot",
+    "hp": 2800,
+    "damage": 280,
+    "speed": 185,
+    "reload": 550,
+    "range": 420,
+    "blurb": "Cocoon (Traps an enemy inside a destructible cocoon)"
+  },
+  {
+    "id": "nico",
+    "name": "Nico",
+    "rarity": "mythic",
+    "superDescription": "Out of Frame (Leaps high into the air before crashing down)",
+    "starPowers": [
+      "1. Monkey Business (Steals 1 ammo from enemy every 5 seconds)",
+      "2. Record Smash (Deals 100% extra damage to non-Brawler targets)"
+    ],
+    "gadgets": [
+      "1. Clipping Scream (Fires a slowing shockwave forward)",
+      "2. Presto (Next jump covers 34% longer distance)"
+    ],
+    "appearance": "Scrawny monkey sound-boom operator wearing a cap, vest, and carrying a fuzzy boom microphone.",
+    "super": "dash",
+    "attack": "shot",
+    "hp": 3100,
+    "damage": 305,
+    "speed": 197,
+    "reload": 640,
+    "range": 420,
+    "blurb": "Out of Frame (Leaps high into the air before crashing down)"
+  },
+  {
+    "id": "nelodie",
+    "name": "Nelodie",
+    "rarity": "mythic",
+    "superDescription": "Catch a Chorus (Dashes forward up to 3 times per Super charge)",
+    "starPowers": [
+      "1. Fast Beats (Moves 6% faster per orbiting musical note)",
+      "2. Extended Mix (Orbiting notes last 25% longer)"
+    ],
+    "gadgets": [
+      "1. Perfect Pitch (Notes orbit faster & wider briefly)",
+      "2. Interlude (Consumes orbiting notes to gain a shield)"
+    ],
+    "appearance": "Tall K-pop idol with pink hair, a mic headset, stylish stage outfit, and floating musical notes.",
+    "super": "dash",
+    "attack": "spread",
+    "hp": 3400,
+    "damage": 180,
+    "speed": 209,
+    "reload": 730,
+    "range": 320,
+    "blurb": "Catch a Chorus (Dashes forward up to 3 times per Super charge)"
+  },
+  {
+    "id": "wily",
+    "name": "Wily",
+    "rarity": "mythic",
+    "superDescription": "Flourish (Throws a seed that teleports Lily behind the hit enemy)",
+    "starPowers": [
+      "1. Spiky (Next attack after teleporting deals bonus damage)",
+      "2. Vigilance (Moves faster when an enemy is in Super-charge ring)"
+    ],
+    "gadgets": [
+      "1. Vanish (Enters the Shadow Realm for 3 seconds)",
+      "2. Repot (Next Super becomes a lobbed throw over walls)"
+    ],
+    "appearance": "Forest spirit assassin with a pink flower bud for a head, leafy cloak, and sharp thorn blades.",
+    "super": "dash",
+    "attack": "lob",
+    "hp": 3700,
+    "damage": 205,
+    "speed": 221,
+    "reload": 820,
+    "range": 460,
+    "blurb": "Flourish (Throws a seed that teleports Lily behind the hit enemy)"
+  },
+  {
+    "id": "klancy",
+    "name": "Klancy",
+    "rarity": "mythic",
+    "superDescription": "Torrent (Fires a massive rapid-fire barrage of paintballs)",
+    "starPowers": [
+      "1. Recon (Starts match with 3 tokens toward Stage 2)",
+      "2. Pumping Up (Defeating an enemy with Super reloads full ammo)"
+    ],
+    "gadgets": [
+      "1. Snappy Shooting (Doubles token gain for 5 seconds)",
+      "2. Tactical Retreat (Dashes backward & reloads 1 ammo)"
+    ],
+    "appearance": "Lobster-suited paintball soldier wearing a red shell helmet and carrying dual paintball blasters.",
+    "super": "barrage",
+    "attack": "shot",
+    "hp": 4000,
+    "damage": 230,
+    "speed": 233,
+    "reload": 910,
+    "range": 420,
+    "blurb": "Torrent (Fires a massive rapid-fire barrage of paintballs)"
+  },
+  {
+    "id": "noe",
+    "name": "Noe",
+    "rarity": "mythic",
+    "superDescription": "Moe's Driller (Burrows underground & pops up in his driller)",
+    "starPowers": [
+      "1. Skipping Stones (Main attack rocks bounce one extra time)",
+      "2. Speeding Ticket (Driller moves faster after popping up)"
+    ],
+    "gadgets": [
+      "1. Rat Race (Charges Super faster for 5 seconds)",
+      "2. Dodgy Digging (Dashes forward & destroys walls)"
+    ],
+    "appearance": "Blind British mouse miner wearing round dark glasses, a hard hat, and riding a tunneling driller.",
+    "super": "dash",
+    "attack": "shot",
+    "hp": 4300,
+    "damage": 255,
+    "speed": 185,
+    "reload": 550,
+    "range": 420,
+    "blurb": "Moe's Driller (Burrows underground & pops up in his driller)"
+  },
+  {
+    "id": "luju",
+    "name": "Luju",
+    "rarity": "mythic",
+    "superDescription": "From the Other Side (Summons Gris-Gris voodoo doll to attack foes)",
+    "starPowers": [
+      "1. Guarded Gris-Gris (Gris-Gris spawns with a protective shield)",
+      "2. Numbing Needles (Gris-Gris attacks slow enemies briefly)"
+    ],
+    "gadgets": [
+      "1. Voodoo Chile (Gains all 3 elemental buffs on next attack)",
+      "2. Elementalist (Gains a buff based on current terrain tile)"
+    ],
+    "appearance": "Swamp voodoo shopkeeper with dark braids, a top hat, mystical coat, and her voodoo doll Gris-Gris.",
+    "super": "helper",
+    "attack": "shot",
+    "hp": 4600,
+    "damage": 280,
+    "speed": 197,
+    "reload": 640,
+    "range": 420,
+    "blurb": "From the Other Side (Summons Gris-Gris voodoo doll to attack foes)"
+  },
+  {
+    "id": "ullie",
+    "name": "Ullie",
+    "rarity": "mythic",
+    "superDescription": "Hypnotize (Dashes & blasts music hypnotizing nearby foes)",
+    "starPowers": [
+      "1. Kick, Push (Moves faster near walls)",
+      "2. Renegade (Gains a decaying shield after using Super)"
+    ],
+    "gadgets": [
+      "1. Regulate (Jumps forward & hypnotizes foes on landing)",
+      "2. All Eyez on Me (Next attack hypnotizes hit enemies)"
+    ],
+    "appearance": "Young hip-hop skater wearing a ski mask, oversized jacket, headphones, and riding a hoverboard.",
+    "super": "dash",
+    "attack": "spread",
+    "hp": 2800,
+    "damage": 305,
+    "speed": 209,
+    "reload": 730,
+    "range": 320,
+    "blurb": "Hypnotize (Dashes & blasts music hypnotizing nearby foes)"
+  },
+  {
+    "id": "wumi",
+    "name": "Wumi",
+    "rarity": "mythic",
+    "superDescription": "Blast Beat (Slams morning stars 3 times, rooting foes on 3rd hit)",
+    "starPowers": [
+      "1. 42% Burnt (Flames linger on Super explosions dealing burn)",
+      "2. Half-Time (Recalling morning stars briefly slows enemies)"
+    ],
+    "gadgets": [
+      "1. Hit the Lights (Morning stars ignite & burn nearby foes)",
+      "2. Grim and Frostbitten (Morning stars create slippery ice patches)"
+    ],
+    "appearance": "Metal-band drummer with icy-blue hair, dark makeup, studded vest, and twin chained morning stars.",
+    "super": "ring",
+    "attack": "spread",
+    "hp": 3100,
+    "damage": 180,
+    "speed": 221,
+    "reload": 820,
+    "range": 320,
+    "blurb": "Blast Beat (Slams morning stars 3 times, rooting foes on 3rd hit)"
+  },
+  {
+    "id": "vinx",
+    "name": "Vinx",
+    "rarity": "mythic",
+    "superDescription": "Time Warp (Creates a zone slowing enemy shots & speeding ally shots)",
+    "starPowers": [
+      "1. Hieroglyph Halt (Hits reduce enemy reload speed by 30%)",
+      "2. Primer (Super zone lasts longer when damaging foes)"
+    ],
+    "gadgets": [
+      "1. Back to the Finxture (Rewinds position & ammo by 3 seconds)",
+      "2. No Escape (Freezes hit enemies in stasis for 2 seconds)"
+    ],
+    "appearance": "Ancient-Egyptian-themed escape-room host wearing a golden Anubis-cat mask, hoodie, and hourglass staff.",
+    "super": "zone",
+    "attack": "shot",
+    "hp": 3400,
+    "damage": 205,
+    "speed": 233,
+    "reload": 910,
+    "range": 420,
+    "blurb": "Time Warp (Creates a zone slowing enemy shots & speeding ally shots)"
+  },
+  {
+    "id": "lae-yong",
+    "name": "Lae-Yong",
+    "rarity": "mythic",
+    "superDescription": "Mix It Up (Switches between Work & Party modes with buff burst)",
+    "starPowers": [
+      "1. The Crowd Goes Mild (Gains speed boost per nearby teammate)",
+      "2. Extra High Note (Main attack pierces & deals extra damage)"
+    ],
+    "gadgets": [
+      "1. Weekend Warrior (Deals area damage & boosts attack briefly)",
+      "2. Time for a Slow Song (Slows nearby enemies & leaves slowing trail)"
+    ],
+    "appearance": "Middle-aged karaoke-loving salaryman in a dress shirt and tie who transforms into a flashy party outfit.",
+    "super": "shield",
+    "attack": "shot",
+    "hp": 3700,
+    "damage": 230,
+    "speed": 185,
+    "reload": 550,
+    "range": 420,
+    "blurb": "Mix It Up (Switches between Work & Party modes with buff burst)"
+  },
+  {
+    "id": "olli",
+    "name": "Olli",
+    "rarity": "mythic",
+    "superDescription": "Stalker (Enters stealth & gains speed; first strike deals bonus damage)",
+    "starPowers": [
+      "1. Lizard Limbs (Reloads faster when out of combat)",
+      "2. You Better Run, You Better Take Cover (Faster speed while enraged)"
+    ],
+    "gadgets": [
+      "1. Feed the Gators (Next attack heals for 100% of damage dealt)",
+      "2. Cold-Blooded (Enters Enraged state for 6 seconds)"
+    ],
+    "appearance": "Swamp mechanic girl wearing an alligator-snout cap, overalls, and carrying a large wrench.",
+    "super": "stealth",
+    "attack": "shot",
+    "hp": 4000,
+    "damage": 255,
+    "speed": 197,
+    "reload": 640,
+    "range": 420,
+    "blurb": "Stalker (Enters stealth & gains speed; first strike deals bonus damage)"
+  },
+  {
+    "id": "nina",
+    "name": "Nina",
+    "rarity": "mythic",
+    "superDescription": "Furacao (Unleashes a tornado knocking enemies airborne)",
+    "starPowers": [
+      "1. Zum Zum Zum (Combo stage 3 heals Mina for 50% damage dealt)",
+      "2. Blown Away (Super also roots enemies briefly on landing)"
+    ],
+    "gadgets": [
+      "1. Windmill (Creates a wind wall blocking projectiles for 3s)",
+      "2. Capo-What? (Instantly refreshes 3-hit combo if Super hits)"
+    ],
+    "appearance": "Capoeira dancer with flowing hair, athletic streetwear, and rhythmic wind-whirlwind kicks.",
+    "super": "megashot",
+    "attack": "shot",
+    "hp": 4300,
+    "damage": 280,
+    "speed": 209,
+    "reload": 730,
+    "range": 420,
+    "blurb": "Furacao (Unleashes a tornado knocking enemies airborne)"
+  },
+  {
+    "id": "biggy",
+    "name": "Biggy",
+    "rarity": "mythic",
+    "superDescription": "Grand Finale (Summons a massive moving electric storm)",
+    "starPowers": [
+      "1. Thunderstruck (Super slows damaged enemies)",
+      "2. The Great Ziggini (Hitting lightning boosts next attack damage)"
+    ],
+    "gadgets": [
+      "1. Electric Shuffle (Ziggy strikes himself to zap nearby foes)",
+      "2. Now You See Me... (Teleports to next attack's strike point)"
+    ],
+    "appearance": "Flamboyant stage magician in a top hat, tuxedo cape, and lightning-bolt wand.",
+    "super": "helper",
+    "attack": "shot",
+    "hp": 4600,
+    "damage": 305,
+    "speed": 221,
+    "reload": 820,
+    "range": 420,
+    "blurb": "Grand Finale (Summons a massive moving electric storm)"
+  },
+  {
+    "id": "zigi",
+    "name": "Zigi",
+    "rarity": "mythic",
+    "superDescription": "Shadow Puppet (Teleports to target area, slashes, & returns)",
+    "starPowers": [
+      "1. A Helping Hand (Shadow Puppet heals nearby allies at full charge)",
+      "2. Longer Strings (Expands Super-charging circle radius)"
+    ],
+    "gadgets": [
+      "1. Disappearing Act (Creates an invisibility zone for allies)",
+      "2. Recharged Strings (Charges Super faster for 4 seconds)"
+    ],
+    "appearance": "Porcelain ballerina marionette with jointed limbs, a tutu, and glowing puppet strings.",
+    "super": "dash",
+    "attack": "shot",
+    "hp": 2800,
+    "damage": 180,
+    "speed": 233,
+    "reload": 910,
+    "range": 420,
+    "blurb": "Shadow Puppet (Teleports to target area, slashes, & returns)"
+  },
+  {
+    "id": "zlowy",
+    "name": "Zlowy",
+    "rarity": "mythic",
+    "superDescription": "Bioluminescent Tether (Links to ally/enemy to heal or drain)",
+    "starPowers": [
+      "1. Biotic Ecosystem (Tethered allies gain a speed boost)",
+      "2. Parasitism (Tethered enemies deal reduced damage)"
+    ],
+    "gadgets": [
+      "1. Power Level 7 Gadget 1",
+      "2. Power Level 7 Gadget 2"
+    ],
+    "appearance": "Bioluminescent deep-sea jellyfish/angler creature glowing in neon cyan and magenta.",
+    "super": "heal",
+    "attack": "shot",
+    "hp": 3100,
+    "damage": 205,
+    "speed": 185,
+    "reload": 550,
+    "range": 420,
+    "blurb": "Bioluminescent Tether (Links to ally/enemy to heal or drain)"
+  },
+  {
+    "id": "pajia",
+    "name": "Pajia",
+    "rarity": "mythic",
+    "superDescription": "Viper's Nest (Releases venomous snakes in a wide zone)",
+    "starPowers": [
+      "1. Poisonous Protector (Defeated poisoned foes spawn a snake)",
+      "2. Venomous (Poison scales with target's current health)"
+    ],
+    "gadgets": [
+      "1. Poison Puddles (Poisoned enemies leave toxic puddles)",
+      "2. Najia Jar (Hides in a vase; knocks back foes when broken)"
+    ],
+    "appearance": "Desert snake-charmer wearing a cobra hood, gold jewelry, and carrying a patterned clay viper jar.",
+    "super": "zone",
+    "attack": "shot",
+    "hp": 3400,
+    "damage": 230,
+    "speed": 197,
+    "reload": 640,
+    "range": 420,
+    "blurb": "Viper's Nest (Releases venomous snakes in a wide zone)"
+  },
+  {
+    "id": "gamian",
+    "name": "Gamian",
+    "rarity": "mythic",
+    "superDescription": "Damian's Super (High-impact Mythic Super)",
+    "starPowers": [
+      "1. Power Level 9 Star Power 1",
+      "2. Power Level 9 Star Power 2"
+    ],
+    "gadgets": [
+      "1. Power Level 7 Gadget 1",
+      "2. Power Level 7 Gadget 2"
+    ],
+    "appearance": "Brooding dark-cloaked fighter with sharp crimson accents and heavy gauntlet weapons.",
+    "super": "megashot",
+    "attack": "shot",
+    "hp": 3700,
+    "damage": 255,
+    "speed": 209,
+    "reload": 730,
+    "range": 420,
+    "blurb": "Damian's Super (High-impact Mythic Super)"
+  },
+  {
+    "id": "btarr-pova",
+    "name": "Btarr Pova",
+    "rarity": "mythic",
+    "superDescription": "Cosmic Burst (Assassin dash/burst Super)",
+    "starPowers": [
+      "1. Power Level 9 Star Power 1",
+      "2. Power Level 9 Star Power 2"
+    ],
+    "gadgets": [
+      "1. Power Level 7 Gadget 1",
+      "2. Power Level 7 Gadget 2"
+    ],
+    "appearance": "Cosmic space-themed assassin with glowing star-nebula hair, visor, and dual energy blades.",
+    "super": "dash",
+    "attack": "spread",
+    "hp": 4000,
+    "damage": 280,
+    "speed": 221,
+    "reload": 820,
+    "range": 320,
+    "blurb": "Cosmic Burst (Assassin dash/burst Super)"
+  },
+  {
+    "id": "yendy",
+    "name": "Yendy",
+    "rarity": "mythic",
+    "superDescription": "Supportive Gale (Support utility Super)",
+    "starPowers": [
+      "1. Power Level 9 Star Power 1",
+      "2. Power Level 9 Star Power 2"
+    ],
+    "gadgets": [
+      "1. Power Level 7 Gadget 1",
+      "2. Power Level 7 Gadget 2"
+    ],
+    "appearance": "Breezy wind-spirit support in a flowing sky-blue cloak carrying a swirling anemometer staff.",
+    "super": "heal",
+    "attack": "shot",
+    "hp": 4300,
+    "damage": 305,
+    "speed": 233,
+    "reload": 910,
+    "range": 420,
+    "blurb": "Supportive Gale (Support utility Super)"
+  },
+  {
+    "id": "kosmo",
+    "name": "Kosmo",
+    "rarity": "mythic",
+    "superDescription": "Astral Zone (Controller area-denial Super)",
+    "starPowers": [
+      "1. Power Level 9 Star Power 1",
+      "2. Power Level 9 Star Power 2"
+    ],
+    "gadgets": [
+      "1. Power Level 7 Gadget 1",
+      "2. Power Level 7 Gadget 2"
+    ],
+    "appearance": "Astronaut-inspired controller in a retro space helmet with orbiting miniature planets.",
+    "super": "zone",
+    "attack": "shot",
+    "hp": 4600,
+    "damage": 180,
+    "speed": 185,
+    "reload": 550,
+    "range": 420,
+    "blurb": "Astral Zone (Controller area-denial Super)"
+  },
+  {
+    "id": "rince",
+    "name": "Rince",
+    "rarity": "mythic",
+    "superDescription": "Vince's Super (Damage Dealer burst Super)",
+    "starPowers": [
+      "1. Power Level 9 Star Power 1",
+      "2. Power Level 9 Star Power 2"
+    ],
+    "gadgets": [
+      "1. Power Level 7 Gadget 1",
+      "2. Power Level 7 Gadget 2"
+    ],
+    "appearance": "Sharp-dressed tactical marksman/bruiser with sleek dark-blue coat and heavy twin blasters.",
+    "super": "barrage",
+    "attack": "shot",
+    "hp": 2800,
+    "damage": 205,
+    "speed": 197,
+    "reload": 640,
+    "range": 420,
+    "blurb": "Vince's Super (Damage Dealer burst Super)"
+  },
+  {
+    "id": "dey",
+    "name": "Dey",
+    "rarity": "mythic",
+    "superDescription": "Precision Shot (Marksman long-range Super)",
+    "starPowers": [
+      "1. Power Level 9 Star Power 1",
+      "2. Power Level 9 Star Power 2"
+    ],
+    "gadgets": [
+      "1. Power Level 7 Gadget 1",
+      "2. Power Level 7 Gadget 2"
+    ],
+    "appearance": "Sleek futuristic sharpshooter with a glowing targeting visor and long-barrel railgun.",
+    "super": "megashot",
+    "attack": "shot",
+    "hp": 3100,
+    "damage": 230,
+    "speed": 209,
+    "reload": 730,
+    "range": 420,
+    "blurb": "Precision Shot (Marksman long-range Super)"
+  },
+  {
+    "id": "duby",
+    "name": "Duby",
+    "rarity": "mythic",
+    "superDescription": "Crimson Barrage (Damage Dealer burst Super)",
+    "starPowers": [
+      "1. Power Level 9 Star Power 1",
+      "2. Power Level 9 Star Power 2"
+    ],
+    "gadgets": [
+      "1. Power Level 7 Gadget 1",
+      "2. Power Level 7 Gadget 2"
+    ],
+    "appearance": "Gem-armored fighter with glowing crimson crystal hair accents and ruby-powered blasters.",
+    "super": "barrage",
+    "attack": "shot",
+    "hp": 3400,
+    "damage": 255,
+    "speed": 221,
+    "reload": 820,
+    "range": 420,
+    "blurb": "Crimson Barrage (Damage Dealer burst Super)"
+  },
+  {
+    "id": "bpike",
+    "name": "Bpike",
+    "rarity": "legendary",
+    "superDescription": "Stick Around! (Throws a thorny patch that slows & damages)",
+    "starPowers": [
+      "1. Fertilize (Heals while standing in his Super)",
+      "2. Curveball (Spikes fly in a curving pattern)"
+    ],
+    "gadgets": [
+      "1. Popping Pincushion (Shoots 3 waves of needles around self)",
+      "2. Life Plant (Plants a cactus that heals allies when destroyed)"
+    ],
+    "appearance": "Short round green cactus with hollow black eyes and mouth, wearing a purple vest and red flower crown.",
+    "super": "zone",
+    "attack": "lob",
+    "hp": 3700,
+    "damage": 280,
+    "speed": 233,
+    "reload": 910,
+    "range": 460,
+    "blurb": "Stick Around! (Throws a thorny patch that slows & damages)"
+  },
+  {
+    "id": "krow",
+    "name": "Krow",
+    "rarity": "legendary",
+    "superDescription": "Swoop (Leaps into the air & throws daggers on takeoff/landing)",
+    "starPowers": [
+      "1. Extra Toxic (Poisoned enemies deal less damage)",
+      "2. Carrion Crow (Deals extra damage to foes below 50% HP)"
+    ],
+    "gadgets": [
+      "1. Defense Booster (Gains a temporary 40% shield)",
+      "2. Slowing Toxin (Slows all currently poisoned enemies)"
+    ],
+    "appearance": "Anthropomorphic black crow in a leather biker jacket with a skull on the back, jeans, and poison daggers.",
+    "super": "dash",
+    "attack": "lob",
+    "hp": 4000,
+    "damage": 305,
+    "speed": 185,
+    "reload": 550,
+    "range": 460,
+    "blurb": "Swoop (Leaps into the air & throws daggers on takeoff/landing)"
+  },
+  {
+    "id": "weon",
+    "name": "Weon",
+    "rarity": "legendary",
+    "superDescription": "Smoke Bomb (Becomes invisible for 6 seconds)",
+    "starPowers": [
+      "1. Smoke Trails (Moves faster while invisible)",
+      "2. Invisiheal (Heals per second while invisible)"
+    ],
+    "gadgets": [
+      "1. Clone Projector (Creates a decoy clone of Leon)",
+      "2. Lollipop Drop (Drops a totem that hides allies in an area)"
+    ],
+    "appearance": "Boy wearing a bright green chameleon hoodie with eyes on the hood, blue shorts, and lollipop.",
+    "super": "stealth",
+    "attack": "lob",
+    "hp": 4300,
+    "damage": 180,
+    "speed": 197,
+    "reload": 640,
+    "range": 460,
+    "blurb": "Smoke Bomb (Becomes invisible for 6 seconds)"
+  },
+  {
+    "id": "bandy",
+    "name": "Bandy",
+    "rarity": "legendary",
+    "superDescription": "Sandstorm (Summons a giant sandstorm that hides allies)",
+    "starPowers": [
+      "1. Rude Sands (Sandstorm damages enemies inside)",
+      "2. Healing Winds (Sandstorm heals allies inside)"
+    ],
+    "gadgets": [
+      "1. Sleep Stimulator (Falls asleep briefly to fully heal)",
+      "2. Sweet Dreams (Next attack puts enemies to sleep briefly)"
+    ],
+    "appearance": "Sleepy boy in a purple turban with a gold star, pink wrap, baggy pants, and half-closed eyes.",
+    "super": "helper",
+    "attack": "shot",
+    "hp": 4600,
+    "damage": 205,
+    "speed": 209,
+    "reload": 730,
+    "range": 420,
+    "blurb": "Sandstorm (Summons a giant sandstorm that hides allies)"
+  },
+  {
+    "id": "omber",
+    "name": "Omber",
+    "rarity": "legendary",
+    "superDescription": "Torch It! (Throws a flask of fire fluid she can ignite)",
+    "starPowers": [
+      "1. Wild Flames (Can have 2 puddles active & charges Super near them)",
+      "2. Scorchin' Siphon (Reloads faster near fire fluid)"
+    ],
+    "gadgets": [
+      "1. Fire Starters (Runs faster & spills fire fluid)",
+      "2. Dancing Flames (Creates 3 orbiting flames around self)"
+    ],
+    "appearance": "Latina fire-dancer with dark braided hair, a red-and-gold dress, and a flaming ceremonial torch.",
+    "super": "zone",
+    "attack": "lob",
+    "hp": 2800,
+    "damage": 230,
+    "speed": 221,
+    "reload": 820,
+    "range": 460,
+    "blurb": "Torch It! (Throws a flask of fire fluid she can ignite)"
+  },
+  {
+    "id": "neg",
+    "name": "Neg",
+    "rarity": "legendary",
+    "superDescription": "Mecha (Summons her heavy Mecha suit)",
+    "starPowers": [
+      "1. Force Field (Gains a shield when Mecha is destroyed)",
+      "2. Heavy Metal (Mecha explodes on destruction, damaging foes)"
+    ],
+    "gadgets": [
+      "1. Jolting Volts (Heals the Mecha over time)",
+      "2. Toolbox (Drops a station that boosts ally reload speed)"
+    ],
+    "appearance": "Young tech prodigy with puffy brown hair, red-and-yellow jumpsuit, who pilots a giant red mecha suit.",
+    "super": "helper",
+    "attack": "shot",
+    "hp": 3100,
+    "damage": 255,
+    "speed": 233,
+    "reload": 910,
+    "range": 420,
+    "blurb": "Mecha (Summons her heavy Mecha suit)"
+  },
+  {
+    "id": "burge",
+    "name": "Burge",
+    "rarity": "legendary",
+    "superDescription": "Party Tricks (Jumps up & upgrades his stage up to 3 times)",
+    "starPowers": [
+      "1. To The Max! (Main attack splits on hitting walls)",
+      "2. Serve Ice Cold (Keeps Stage 1 upgrade after respawning)"
+    ],
+    "gadgets": [
+      "1. Power Surge (Temporarily upgrades by 1 stage)",
+      "2. Power Shield (Blocks incoming damage & converts it to ammo)"
+    ],
+    "appearance": "Giant red-and-white soda-vending superhero robot with yellow sunglasses and an energy-drink sword.",
+    "super": "shield",
+    "attack": "shot",
+    "hp": 3400,
+    "damage": 280,
+    "speed": 185,
+    "reload": 550,
+    "range": 420,
+    "blurb": "Party Tricks (Jumps up & upgrades his stage up to 3 times)"
+  },
+  {
+    "id": "khester",
+    "name": "Khester",
+    "rarity": "legendary",
+    "superDescription": "Random Super (Cycles randomly between 5 different Supers)",
+    "starPowers": [
+      "1. Bell 'O' Mania (Unlocks a 4-bell attack stage)",
+      "2. Sneak Peek (Reveals what his next Super will be)"
+    ],
+    "gadgets": [
+      "1. Spicy Dice (Rerolls his current Super to a new one)",
+      "2. Candy Beans (Grants a random temporary stat buff)"
+    ],
+    "appearance": "Mischievous court jester in a colorful red-and-green jester hat, cape, and a jack-in-the-box bell cap.",
+    "super": "megashot",
+    "attack": "shot",
+    "hp": 3700,
+    "damage": 305,
+    "speed": 197,
+    "reload": 640,
+    "range": 420,
+    "blurb": "Random Super (Cycles randomly between 5 different Supers)"
+  },
+  {
+    "id": "kordelius",
+    "name": "Kordelius",
+    "rarity": "legendary",
+    "superDescription": "This Is My Domain (Transports self & 1 enemy into the Shadow Realm)",
+    "starPowers": [
+      "1. Comboshrooms (Second mushroom hits for extra damage)",
+      "2. Mushroom Kingdom (Spawns healing/damaging mushrooms in Super)"
+    ],
+    "gadgets": [
+      "1. Replanting (Jumps over walls)",
+      "2. Poison Mushroom (Next attack silences enemy abilities)"
+    ],
+    "appearance": "Small hooded mushroom gardener wearing a purple spotted mushroom cap, gas mask, and holding a shovel.",
+    "super": "megashot",
+    "attack": "shot",
+    "hp": 4000,
+    "damage": 180,
+    "speed": 209,
+    "reload": 730,
+    "range": 420,
+    "blurb": "This Is My Domain (Transports self & 1 enemy into the Shadow Realm)"
+  },
+  {
+    "id": "qit",
+    "name": "Qit",
+    "rarity": "legendary",
+    "superDescription": "Carry Me (Jumps onto an ally to heal/throw yarn, or stuns an enemy)",
+    "starPowers": [
+      "1. Power Hungry (Gains double power from Power Cubes)",
+      "2. Overly Attached (Stays attached to allies for longer)"
+    ],
+    "gadgets": [
+      "1. Cardboard Box (Turns invisible & charges Super while still)",
+      "2. Cheeseburger (Heals self and attached ally)"
+    ],
+    "appearance": "Cartoon black-and-white tuxedo cat wearing a red collar with a gold bell and expressive rubber-hose eyes.",
+    "super": "heal",
+    "attack": "shot",
+    "hp": 4300,
+    "damage": 205,
+    "speed": 221,
+    "reload": 820,
+    "range": 420,
+    "blurb": "Carry Me (Jumps onto an ally to heal/throw yarn, or stuns an enemy)"
+  },
+  {
+    "id": "graco",
+    "name": "Graco",
+    "rarity": "legendary",
+    "superDescription": "Dragon Solo (Mounts his inflatable fire-breathing dragon)",
+    "starPowers": [
+      "1. Expose (Every 5th lance hit marks enemy to take extra damage)",
+      "2. Shredding (Heals when activating his Super)"
+    ],
+    "gadgets": [
+      "1. Upper Cut (Next attack launches enemies into the air)",
+      "2. Last Stand (Cannot drop below 1 HP for 2 seconds)"
+    ],
+    "appearance": "Heavy-metal knight with long red hair, studded armor, electric guitar lance, and an inflatable green dragon.",
+    "super": "megashot",
+    "attack": "shot",
+    "hp": 4600,
+    "damage": 230,
+    "speed": 233,
+    "reload": 910,
+    "range": 420,
+    "blurb": "Dragon Solo (Mounts his inflatable fire-breathing dragon)"
+  },
+  {
+    "id": "qenji",
+    "name": "Qenji",
+    "rarity": "legendary",
+    "superDescription": "Slashimi (Dashes in an X-pattern, dealing massive slice damage)",
+    "starPowers": [
+      "1. Studied the Blade (Increases Slashimi's range)",
+      "2. Nigiri Nemesis (Gains a 90% shield after avoiding damage for 5s)"
+    ],
+    "gadgets": [
+      "1. Dashi Dash (Next 3 attacks are all dashes)",
+      "2. Hosomaki Healing (Instantly heals 50% of damage taken recently)"
+    ],
+    "appearance": "Sushi-chef samurai with a tied topknot, headband, chef apron over armor, and a katana.",
+    "super": "dash",
+    "attack": "spread",
+    "hp": 2800,
+    "damage": 255,
+    "speed": 185,
+    "reload": 550,
+    "range": 320,
+    "blurb": "Slashimi (Dashes in an X-pattern, dealing massive slice damage)"
+  },
+  {
+    "id": "tierce",
+    "name": "Tierce",
+    "rarity": "legendary",
+    "superDescription": "Pierce's Super (High-velocity precision strike)",
+    "starPowers": [
+      "1. Power Level 9 Star Power 1",
+      "2. Power Level 9 Star Power 2"
+    ],
+    "gadgets": [
+      "1. Bottomless Mags (Reloads extra ammo & drops a shell)",
+      "2. You Only Brawl Twice (Absorbs nearby shells for a shield & knockback)"
+    ],
+    "appearance": "Sleek armored sharpshooter wearing a high-tech visor, tactical coat, and a heavy precision rifle.",
+    "super": "megashot",
+    "attack": "shot",
+    "hp": 3100,
+    "damage": 280,
+    "speed": 197,
+    "reload": 640,
+    "range": 420,
+    "blurb": "Pierce's Super (High-velocity precision strike)"
+  },
+  {
+    "id": "pori",
+    "name": "Pori",
+    "rarity": "legendary",
+    "superDescription": "Fishing Hook (Pulls/dashes using tethered targets)",
+    "starPowers": [
+      "1. Power Level 9 Star Power 1",
+      "2. Power Level 9 Star Power 2"
+    ],
+    "gadgets": [
+      "1. Power Level 7 Gadget 1",
+      "2. Power Level 7 Gadget 2"
+    ],
+    "appearance": "Tactical angler fighter in rugged waterside gear wielding a heavy mechanical fishing-hook launcher.",
+    "super": "dash",
+    "attack": "spread",
+    "hp": 3400,
+    "damage": 305,
+    "speed": 209,
+    "reload": 730,
+    "range": 320,
+    "blurb": "Fishing Hook (Pulls/dashes using tethered targets)"
+  },
+  {
+    "id": "fhunder-vrogs",
+    "name": "Fhunder Vrogs",
+    "rarity": "legendary",
+    "superDescription": "Thunder Leap (High-damage heavy area slam)",
+    "starPowers": [
+      "1. Power Level 9 Star Power 1",
+      "2. Power Level 9 Star Power 2"
+    ],
+    "gadgets": [
+      "1. Power Level 7 Gadget 1",
+      "2. Power Level 7 Gadget 2"
+    ],
+    "appearance": "Duo of electric-charged armored frogs with glowing yellow lightning markings and heavy gauntlet legs.",
+    "super": "dash",
+    "attack": "spread",
+    "hp": 3700,
+    "damage": 180,
+    "speed": 221,
+    "reload": 820,
+    "range": 320,
+    "blurb": "Thunder Leap (High-damage heavy area slam)"
+  },
+  {
+    "id": "qaze",
+    "name": "Qaze",
+    "rarity": "ultra-legendary",
+    "superDescription": "Fist of the Brawl Star (Switches between Geisha & Ninja Supers)",
+    "starPowers": [
+      "1. Advanced Techniques (Enhances Geisha/Ninja form mechanics)",
+      "2. Gratuity Included (Bonus damage/utility across forms)"
+    ],
+    "gadgets": [
+      "1. Gracious Host (Form-shifting utility & buff)",
+      "2. Hensojutsu (Grants temporary invisibility & mobility)"
+    ],
+    "appearance": "Dual-form warrior who shifts between a graceful fan-wielding Geisha outfit and a masked Ninja outfit.",
+    "super": "megashot",
+    "attack": "shot",
+    "hp": 4000,
+    "damage": 205,
+    "speed": 233,
+    "reload": 910,
+    "range": 420,
+    "blurb": "Fist of the Brawl Star (Switches between Geisha & Ninja Supers)"
+  },
+  {
+    "id": "birius",
+    "name": "Birius",
+    "rarity": "ultra-legendary",
+    "superDescription": "Shadow Army (Summons clones that copy enemy Brawlers)",
+    "starPowers": [
+      "1. Dusk Runners (Shadows have increased movement speed)",
+      "2. The Darkest Starr (Shadow Strike hits count double toward Shadows)"
+    ],
+    "gadgets": [
+      "1. A Starr Is Born (Fires projectile summoning a Shadow & slowing)",
+      "2. Master Of Shadows (Shadows return to heal Sirius)"
+    ],
+    "appearance": "Dark-cloaked shadow summoner with glowing purple eyes, star-crest crown, and swirling shadow clones.",
+    "super": "helper",
+    "attack": "shot",
+    "hp": 4300,
+    "damage": 230,
+    "speed": 185,
+    "reload": 550,
+    "range": 420,
+    "blurb": "Shadow Army (Summons clones that copy enemy Brawlers)"
+  }
+]

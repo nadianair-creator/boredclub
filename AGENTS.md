@@ -41,3 +41,6 @@ use the editor.
 - Coins, brawlers and battles belong to sign-in accounts: their tables have no browser access, every server function in `src/lib/arena.functions.ts` takes the player id from the verified session (never from input), and amounts, limits and rewards are decided in database functions so a browser cannot grant itself anything. Game rules stay in `src/lib/brawl.ts` for independent tests.
 - Live battles sync over a broadcast room named after the private battle id; each player's own game decides the hits it takes, and coins move only when the loser's signed-in session reports the defeat. Treat every room message as untrusted input.
 - Arena events and maps are data in `src/lib/brawl.ts`; both players derive the map from the event and the private battle id, never from a room message, and trophies change only in the database function that settles a battle.
+
+- The fixed 111-fighter roster lives in `src/lib/fighter-roster.json`; retain the first sixteen legacy IDs when renaming fighters so account unlocks, power and trophies remain attached.
+- Apply combat ability and incoming-damage helpers from `src/lib/brawl.ts` to both player and practice-bot paths so shields, control hits and storm stay consistent.

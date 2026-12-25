@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import roster from './fighter-roster.json';
 
 export const ARENA = { width: 800, height: 500, radius: 22, bulletRadius: 7, bulletSpeed: 520 };
 export const DAILY_REWARD = 50;
@@ -12,31 +13,35 @@ export const MAXED_REFUND = 50;
 export const BATTLE_SECONDS = 90;
 export const STARTER_BRAWLER = 'bolt';
 
-export type Rarity = 'starter' | 'rare' | 'epic' | 'legendary';
+export type Rarity = 'starter' | 'rare' | 'super-rare' | 'epic' | 'mythic' | 'legendary' | 'ultra-legendary';
 export type AttackStyle = 'shot' | 'spread' | 'lob';
-export type SuperKind = 'megashot' | 'ring' | 'heal' | 'dash' | 'shield';
-export type Brawler = { id: string; name: string; rarity: Rarity; hp: number; damage: number; speed: number; reload: number; range: number; attack: AttackStyle; super: SuperKind; blurb: string };
-/** Bored Club's own brawlers. */
-export const brawlers: Brawler[] = [
-  { id: 'bolt', name: 'Bolt', rarity: 'starter', hp: 3200, damage: 210, speed: 210, reload: 650, range: 420, attack: 'shot', super: 'megashot', blurb: 'A steady all-rounder. Everyone starts with Bolt.' },
-  { id: 'ember', name: 'Ember', rarity: 'rare', hp: 2800, damage: 260, speed: 220, reload: 800, range: 380, attack: 'spread', super: 'ring', blurb: 'Hits hard, but can’t take many hits.' },
-  { id: 'brick', name: 'Brick', rarity: 'rare', hp: 4600, damage: 190, speed: 170, reload: 750, range: 300, attack: 'spread', super: 'shield', blurb: 'Slow and very tough. Get in close.' },
-  { id: 'frost', name: 'Frost', rarity: 'rare', hp: 3000, damage: 150, speed: 215, reload: 380, range: 400, attack: 'shot', super: 'heal', blurb: 'Fires fast, light shots.' },
-  { id: 'pixel', name: 'Pixel', rarity: 'rare', hp: 3000, damage: 200, speed: 225, reload: 600, range: 400, attack: 'shot', super: 'dash', blurb: 'Quick on her feet and zips out of trouble.' },
-  { id: 'gloop', name: 'Gloop', rarity: 'rare', hp: 3300, damage: 230, speed: 195, reload: 900, range: 430, attack: 'lob', super: 'heal', blurb: 'Lobs goo right over walls.' },
-  { id: 'sprocket', name: 'Sprocket', rarity: 'rare', hp: 3800, damage: 180, speed: 200, reload: 500, range: 360, attack: 'shot', super: 'shield', blurb: 'A sturdy tinkerer who keeps the shots coming.' },
-  { id: 'vine', name: 'Vine', rarity: 'epic', hp: 3600, damage: 300, speed: 200, reload: 950, range: 460, attack: 'lob', super: 'megashot', blurb: 'Long-range lobs that really sting.' },
-  { id: 'ghost', name: 'Ghost', rarity: 'epic', hp: 2600, damage: 240, speed: 260, reload: 600, range: 360, attack: 'shot', super: 'dash', blurb: 'The fastest brawler in the club.' },
-  { id: 'cinder', name: 'Cinder', rarity: 'epic', hp: 3100, damage: 280, speed: 215, reload: 850, range: 320, attack: 'spread', super: 'dash', blurb: 'Dashes in and blasts up close.' },
-  { id: 'mossy', name: 'Mossy', rarity: 'epic', hp: 4200, damage: 220, speed: 185, reload: 700, range: 380, attack: 'shot', super: 'heal', blurb: 'Tough to wear down — heals mid-fight.' },
-  { id: 'zap', name: 'Zap', rarity: 'epic', hp: 2700, damage: 170, speed: 235, reload: 330, range: 410, attack: 'shot', super: 'ring', blurb: 'A blur of tiny, rapid sparks.' },
-  { id: 'nova', name: 'Nova', rarity: 'legendary', hp: 3400, damage: 350, speed: 225, reload: 900, range: 500, attack: 'shot', super: 'ring', blurb: 'Huge damage from far away.' },
-  { id: 'titan', name: 'Titan', rarity: 'legendary', hp: 5200, damage: 280, speed: 180, reload: 850, range: 340, attack: 'spread', super: 'shield', blurb: 'A walking wall with a big punch.' },
-  { id: 'comet', name: 'Comet', rarity: 'legendary', hp: 3200, damage: 340, speed: 210, reload: 1000, range: 520, attack: 'lob', super: 'megashot', blurb: 'Drops heavy hits from across the map.' },
-  { id: 'rumble', name: 'Rumble', rarity: 'legendary', hp: 4800, damage: 260, speed: 190, reload: 800, range: 330, attack: 'spread', super: 'ring', blurb: 'Shakes the whole arena when the super lands.' },
-];
+export type SuperKind = 'megashot' | 'ring' | 'heal' | 'dash' | 'shield' | 'helper' | 'stealth' | 'control' | 'zone' | 'barrage' | 'bomb';
+export type GadgetKind = 'heal' | 'dash' | 'shield' | 'burst';
+export type PerkKind = 'speed' | 'health' | 'reload' | 'damage';
+export type Brawler = { id: string; name: string; rarity: Rarity; hp: number; damage: number; speed: number; reload: number; range: number; attack: AttackStyle; super: SuperKind; blurb: string; appearance: string; superDescription: string; starPowers: string[]; gadgets: string[] };
+/** The fixed 111-fighter roster from Nadia's latest spreadsheet. First 16 ids preserve existing unlocks. */
+export const brawlers = roster as Brawler[];
+export function gadgetKind(description: string): GadgetKind {
+  if (/heal|restores|hp|tonic|cheeseburger/i.test(description)) return 'heal';
+  if (/dash|jump|speed|teleport|mobility/i.test(description)) return 'dash';
+  if (/shield|invisible|protect|invulnerab/i.test(description)) return 'shield';
+  return 'burst';
+}
+export function perkKind(description: string): PerkKind {
+  if (/speed|movement/i.test(description)) return 'speed';
+  if (/heal|hp|shield|health/i.test(description)) return 'health';
+  if (/reload|ammo|attack speed/i.test(description)) return 'reload';
+  return 'damage';
+}
+export const gadgetNames: Record<GadgetKind, string> = { heal: 'Restore 25% health', dash: 'Quick dash', shield: 'Shield for 3 seconds', burst: 'Three piercing shots' };
+export const perkNames: Record<PerkKind, string> = { speed: '+10% movement speed', health: '+10% max health', reload: '15% faster reload', damage: '+10% damage' };
+export const abilityTitle = (description: string) => description.replace(/^\d+\.\s*/, '').split(' (')[0] ?? description;
+export function withPerk(stats: ReturnType<typeof brawlerStats>, choice = 0) {
+  const perk = perkKind(stats.starPowers[choice] ?? '');
+  return { ...stats, hp: Math.round(stats.hp * (perk === 'health' ? 1.1 : 1)), damage: Math.round(stats.damage * (perk === 'damage' ? 1.1 : 1)), speed: stats.speed * (perk === 'speed' ? 1.1 : 1), reload: stats.reload * (perk === 'reload' ? 0.85 : 1) };
+}
 export const attackNames: Record<AttackStyle, string> = { shot: 'Straight shot', spread: 'Three-way blast', lob: 'Lobs over walls' };
-export const superNames: Record<SuperKind, string> = { megashot: 'Mega shot (triple damage)', ring: 'Ring of sparks', heal: 'Patch up (heals 40%)', dash: 'Dash', shield: 'Shield (half damage for 4s)' };
+export const superNames: Record<SuperKind, string> = { megashot: 'Piercing shot (triple damage)', ring: 'Ring of sparks', heal: 'Heal 40% health', dash: 'Dash with a close-range blast', shield: 'Shield for 4 seconds', helper: 'Helper fires for 6 seconds', stealth: 'Hidden for 4 seconds (revealed up close)', control: 'Slowing piercing blast', zone: 'Spark zone for 6 seconds', barrage: 'Five-shot piercing barrage', bomb: 'Five powerful lobs over walls' };
 export const findBrawler = (id: string) => brawlers.find(brawler => brawler.id === id) ?? null;
 export const isBrawlerId = (id: unknown): id is string => typeof id === 'string' && brawlers.some(brawler => brawler.id === id);
 export const clampPower = (power: number) => Math.min(MAX_POWER, Math.max(1, Math.round(Number.isFinite(power) ? power : 1)));
@@ -138,7 +143,8 @@ export const SUPER_DASH = 180;
 export const SHIELD_SECONDS = 4;
 /** Supers that fire: one triple-damage shot, or twelve sparks in every direction. The others fire nothing. */
 export function superShots(kind: SuperKind, aim: Point): Shot[] {
-  if (kind === 'megashot') return [{ dx: aim.x, dy: aim.y, power: 3, lob: false }];
+  if (kind === 'megashot' || kind === 'control') return [{ dx: aim.x, dy: aim.y, power: kind === 'control' ? 2 : 3, lob: true }];
+  if (kind === 'barrage' || kind === 'bomb') return [-16, -8, 0, 8, 16].map(degrees => { const way = turned(aim, degrees); return { dx: way.x, dy: way.y, power: 0.8, lob: true }; });
   if (kind === 'ring') return Array.from({ length: 12 }, (_, index) => { const way = turned(aim, index * 30); return { dx: way.x, dy: way.y, power: 0.6, lob: false }; });
   return [];
 }
@@ -146,6 +152,46 @@ export function superShots(kind: SuperKind, aim: Point): Shot[] {
 export const chargeAfterHit = (charge: number, shotPower: number) => Math.min(SUPER_CHARGE, charge + Math.min(1, shotPower));
 /** Damage one shot does, after the event's rules and the target's shield. */
 export const shotDamage = (damage: number, shotPower: number, damageScale: number, shielded: boolean) => Math.round(damage * shotPower * damageScale * (shielded ? 0.5 : 1));
+
+export type CombatState = { position: Point; hp: number; shieldUntil: number; hiddenUntil: number; slowUntil: number; helperUntil: number; helperAt: Point; zone: boolean; lastHelper: number };
+export const combatState = (position: Point, hp: number): CombatState => ({ position, hp, shieldUntil: 0, hiddenUntil: 0, slowUntil: 0, helperUntil: 0, helperAt: position, zone: false, lastHelper: 0 });
+/** Shared by the local fighter and the practice bot; seconds are battle-relative. */
+export function activateAbility(state: CombatState, kind: SuperKind, stats: ReturnType<typeof brawlerStats>, aim: Point, walls: Rect[], now: number): Shot[] {
+  if (kind === 'heal') state.hp = Math.min(stats.hp, state.hp + stats.hp * SUPER_HEAL);
+  else if (kind === 'shield') state.shieldUntil = now + SHIELD_SECONDS;
+  else if (kind === 'stealth') state.hiddenUntil = now + 4;
+  else if (kind === 'dash') {
+    for (let step = 0; step < 12; step += 1) state.position = moveStep(state.position, aim, SUPER_DASH / 12, 1, walls);
+    return superShots('ring', aim);
+  } else if (kind === 'helper' || kind === 'zone') {
+    state.helperUntil = now + 6; state.helperAt = { ...state.position }; state.zone = kind === 'zone'; state.lastHelper = now - 1;
+  } else return superShots(kind, aim);
+  return [];
+}
+export function helperShots(state: CombatState, target: Point, now: number): Shot[] {
+  if (now >= state.helperUntil || now - state.lastHelper < 0.7) return [];
+  state.lastHelper = now;
+  return state.zone ? superShots('ring', direction(state.helperAt, target)).map(shot => ({ ...shot, power: 0.3 })) : [{ ...direction(state.helperAt, target), power: 0.7, lob: true }].map(shot => ({ dx: shot.x, dy: shot.y, power: shot.power, lob: shot.lob }));
+}
+export function activateGadget(state: CombatState, kind: GadgetKind, stats: ReturnType<typeof brawlerStats>, aim: Point, walls: Rect[], now: number): Shot[] {
+  if (kind === 'heal') { state.hp = Math.min(stats.hp, state.hp + stats.hp * 0.25); return []; }
+  if (kind === 'shield') { state.shieldUntil = now + 3; return []; }
+  if (kind === 'dash') { for (let step = 0; step < 8; step += 1) state.position = moveStep(state.position, aim, 15, 1, walls); return []; }
+  return superShots('barrage', aim).slice(1, 4);
+}
+/** One incoming-damage path for player and bot, including shields, control shots and storm. */
+export function incomingDamage(state: CombatState, bullets: Bullet[], attacker: ReturnType<typeof brawlerStats>, event: ArenaEvent, walls: Rect[], seconds: number, now: number): Bullet[] {
+  const remaining = bullets.map(bullet => advanceBullet(bullet, seconds)).filter(bullet => {
+    if (!bulletAlive(bullet, walls)) return false;
+    if (!bulletHits(bullet, state.position)) return true;
+    state.hp = Math.max(0, state.hp - shotDamage(attacker.damage, bullet.power, event.damageScale, now < state.shieldUntil));
+    state.hiddenUntil = 0;
+    if (attacker.super === 'control' && bullet.power >= 2) state.slowUntil = now + 2;
+    return false;
+  });
+  if (event.storm && inStorm(state.position, now)) state.hp = Math.max(0, state.hp - STORM.damagePerSecond * seconds);
+  return remaining;
+}
 
 export const TROPHY_WIN = 8;
 export const TROPHY_LOSS = 5;
@@ -165,11 +211,11 @@ export function timeUpResult(myHp: number, myMax: number, rivalHp: number, rival
 }
 
 export type StarDropRoll = { kind: 'coins'; coins: number } | { kind: 'brawler'; brawlerId: string };
-/** 55% bonus coins (20–60); otherwise a brawler: 60% rare, 30% epic, 10% legendary. */
+/** 55% bonus coins; all six unlockable rarities share the remaining 45%. */
 export function rollStarDrop(random: () => number): StarDropRoll {
   if (random() < 0.55) return { kind: 'coins', coins: 20 + Math.floor(random() * 41) };
   const rarityRoll = random();
-  const rarity: Rarity = rarityRoll < 0.6 ? 'rare' : rarityRoll < 0.9 ? 'epic' : 'legendary';
+  const rarity: Rarity = rarityRoll < 0.3 ? 'rare' : rarityRoll < 0.6 ? 'super-rare' : rarityRoll < 0.78 ? 'epic' : rarityRoll < 0.9 ? 'mythic' : rarityRoll < 0.98 ? 'legendary' : 'ultra-legendary';
   const pool = brawlers.filter(brawler => brawler.rarity === rarity);
   return { kind: 'brawler', brawlerId: (pool[Math.floor(random() * pool.length)] ?? pool[0]!).id };
 }
@@ -182,7 +228,7 @@ export const leaderboardInput = z.object({ by: z.enum(['coins', 'trophies']).def
 export const battleIdInput = z.object({ id: z.string().uuid() });
 export const earnInput = z.object({ source: z.enum(['game', 'video']) });
 
-export type BattleMessage = { t: 's'; x: number; y: number; hp: number; sh: boolean } | { t: 'b'; x: number; y: number; dx: number; dy: number; p: number; l: boolean } | { t: 'dead' };
+export type BattleMessage = { t: 's'; x: number; y: number; hp: number; sh: boolean; hidden?: boolean; perk?: number } | { t: 'b'; x: number; y: number; dx: number; dy: number; p: number; l: boolean } | { t: 'dead' };
 const finite = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
 /** Messages from the other player are untrusted: keep only well-formed ones, clamped to the arena. */
 export function parseBattleMessage(raw: unknown): BattleMessage | null {
@@ -191,7 +237,7 @@ export function parseBattleMessage(raw: unknown): BattleMessage | null {
   if (message['t'] === 'dead') return { t: 'dead' };
   if (!finite(message['x']) || !finite(message['y'])) return null;
   const point = clampToArena({ x: message['x'], y: message['y'] });
-  if (message['t'] === 's' && finite(message['hp'])) return { t: 's', ...point, hp: Math.max(0, message['hp']), sh: message['sh'] === true };
+  if (message['t'] === 's' && finite(message['hp'])) return { t: 's', ...point, hp: Math.max(0, message['hp']), sh: message['sh'] === true, ...(message['hidden'] === true ? { hidden: true } : {}), ...(message['perk'] === 0 || message['perk'] === 1 ? { perk: message['perk'] } : {}) };
   if (message['t'] === 'b' && finite(message['dx']) && finite(message['dy'])) {
     const aim = direction({ x: 0, y: 0 }, { x: message['dx'], y: message['dy'] });
     return { t: 'b', ...point, dx: aim.x, dy: aim.y, p: finite(message['p']) ? clamp(message['p'], 0.2, 3) : 1, l: message['l'] === true };
@@ -201,5 +247,5 @@ export function parseBattleMessage(raw: unknown): BattleMessage | null {
 
 export type PlayerBrawler = { id: string; power: number; trophies: number };
 export type PlayerState = { nickname: string; coins: number; totalEarned: number; wins: number; trophies: number; earnedToday: number; dailyAwarded: boolean; brawlers: PlayerBrawler[] };
-export type Fighter = { brawler: string; power: number; name: string };
+export type Fighter = { brawler: string; power: number; name: string; perk?: number; gadget?: number };
 export type BattleView = { id: string; status: 'waiting' | 'active' | 'done'; side: 'a' | 'b'; me: Fighter; rival: Fighter | null; winner: 'me' | 'rival' | null; reward: number; event: EventId; trophies: number };

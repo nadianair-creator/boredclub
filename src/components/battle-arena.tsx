@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Crosshair, Zap } from 'lucide-react';
-import { ARENA, SHIELD_SECONDS, STORM, SUPER_CHARGE, SUPER_DASH, SUPER_HEAL, advanceBullet, arenaCenter, attackShots, brawlerStats, clearLine, bulletAlive, bulletHits, chargeAfterHit, direction, hiddenFrom, inStorm, moveStep, parseBattleMessage, shotDamage, spawnPoint, stormRadius, superNames, superShots, timeUpResult, type ArenaEvent, type ArenaMap, type BattleMessage, type Bullet, type Fighter, type Point, type Shot } from '@/lib/brawl';
+import { ARENA, SUPER_CHARGE, activateAbility, activateGadget, combatState, gadgetKind, helperShots, incomingDamage, withPerk, advanceBullet, arenaCenter, attackShots, brawlerStats, clearLine, bulletAlive, bulletHits, chargeAfterHit, direction, hiddenFrom, inStorm, moveStep, parseBattleMessage, shotDamage, spawnPoint, stormRadius, superNames, superShots, timeUpResult, type ArenaEvent, type ArenaMap, type BattleMessage, type Bullet, type Fighter, type Point, type Shot } from '@/lib/brawl';
 import { supabase } from '@/integrations/supabase/client';
 import { fighterAtlasUrl, fighterCell } from '@/components/brawler-art';
 
@@ -9,11 +9,11 @@ export type Transport = { send: (message: BattleMessage) => void; subscribe: (li
 
 /** A computer-controlled rival that follows the same rules, for practice without another player. */
 export function createBotTransport(bot: Fighter, player: Fighter, map: ArenaMap, event: ArenaEvent): Transport {
-  const stats = brawlerStats(bot.brawler, bot.power);
-  const playerStats = brawlerStats(player.brawler, player.power);
+  const stats = withPerk(brawlerStats(bot.brawler, bot.power), bot.perk);
+  let playerStats = withPerk(brawlerStats(player.brawler, player.power), player.perk);
   const listeners = new Set<(message: BattleMessage) => void>();
   const emit = (message: BattleMessage) => listeners.forEach(listener => listener(message));
-  let position = spawnPoint('b'); let hp = stats.hp; let target = spawnPoint('a');
+  const state = combatState(spawnPoint('b'), stats.hp); let position = state.position; let target = spawnPoint('a'); let charge = 0; let sinceSuper = 0; let gadgetUses = 3; let outgoing: Bullet[] = []; let targetHidden = false;
   let incoming: Bullet[] = []; let sinceShot = 0; let strafe = 1; let sinceTurn = 0; let stopped = false; let elapsed = 0; let detour = 0; let detourWay: Point = { x: 0, y: 1 };
   const pace = stats.speed * 0.6;
   const blocked = (from: Point, way: Point) => { const to = moveStep(from, way, pace, 0.05, map.walls); return Math.hypot(to.x - from.x, to.y - from.y) < pace * 0.05 * 0.8; };
@@ -23,7 +23,7 @@ export function createBotTransport(bot: Fighter, player: Fighter, map: ArenaMap,
     elapsed += STEP;
     const toTarget = direction(position, target);
     const distance = Math.hypot(target.x - position.x, target.y - position.y);
-    const cannotSee = hiddenFrom(target, position, map.bushes);
+    const cannotSee = hiddenFrom(target, position, map.bushes) || (targetHidden && distance > 110);
     sinceTurn += STEP; if (sinceTurn > 1.4) { sinceTurn = 0; strafe = -strafe; }
     const stormClose = event.storm && inStorm(position, elapsed + 3);
     const canHit = stats.attack === 'lob' || clearLine(position, target, map.walls);
@@ -45,20 +45,22 @@ export function createBotTransport(bot: Fighter, player: Fighter, map: ArenaMap,
       }
       detourWay = best.way; detour = best.time;
     } else if (detour <= 0 && !heading && !canHit) { detourWay = sideways; detour = 0.9; }
-    position = moveStep(position, detour > 0 ? detourWay : heading ?? sideways, pace, STEP, map.walls);
+    position = moveStep(position, detour > 0 ? detourWay : heading ?? sideways, pace * (elapsed < state.slowUntil ? 0.5 : 1), STEP, map.walls); state.position = position;
     sinceShot += STEP * 1000;
-    if (sinceShot >= stats.reload * 2 && distance <= stats.range && !cannotSee && canHit) { sinceShot = 0; for (const shot of attackShots(stats.attack, toTarget)) emit({ t: 'b', x: position.x, y: position.y, dx: shot.dx, dy: shot.dy, p: shot.power, l: shot.lob }); }
-    incoming = incoming.map(bullet => advanceBullet(bullet, STEP)).filter(bullet => {
-      if (!bulletAlive(bullet, map.walls)) return false;
-      if (bulletHits(bullet, position)) { hp = Math.max(0, hp - shotDamage(playerStats.damage, bullet.power, event.damageScale, false)); return false; }
-      return true;
-    });
-    if (event.storm && inStorm(position, elapsed)) hp = Math.max(0, hp - STORM.damagePerSecond * STEP);
-    emit({ t: 's', x: position.x, y: position.y, hp, sh: false });
-    if (hp <= 0) { stopped = true; emit({ t: 'dead' }); }
+    const fire = (shots: Shot[], origin = position) => { for (const shot of shots) { emit({ t: 'b', x: origin.x, y: origin.y, dx: shot.dx, dy: shot.dy, p: shot.power, l: shot.lob }); outgoing.push({ ...origin, dx: shot.dx, dy: shot.dy, power: shot.power, lob: shot.lob, travelled: 0, range: stats.range }); } };
+    if (sinceShot >= stats.reload * 2 && distance <= stats.range && !cannotSee && canHit) { sinceShot = 0; state.hiddenUntil = 0; fire(attackShots(stats.attack, toTarget)); }
+    outgoing = outgoing.map(bullet => advanceBullet(bullet, STEP)).filter(bullet => { if (!bulletAlive(bullet, map.walls)) return false; if (bulletHits(bullet, target)) { charge = chargeAfterHit(charge, bullet.power); return false; } return true; });
+    sinceSuper += STEP;
+    if (charge >= SUPER_CHARGE && sinceSuper > 3) { charge = 0; sinceSuper = 0; fire(activateAbility(state, stats.super, stats, toTarget, map.walls, elapsed), state.position); position = state.position; }
+    if (gadgetUses > 0 && sinceSuper > 10 && state.hp < stats.hp * 0.7) { gadgetUses -= 1; sinceSuper = 0; fire(activateGadget(state, gadgetKind(stats.gadgets[bot.gadget ?? 0] ?? ''), stats, toTarget, map.walls, elapsed), state.position); position = state.position; }
+    fire(helperShots(state, target, elapsed), state.helperAt);
+    incoming = incomingDamage(state, incoming, playerStats, event, map.walls, STEP, elapsed);
+    emit({ t: 's', x: position.x, y: position.y, hp: state.hp, sh: elapsed < state.shieldUntil, hidden: elapsed < state.hiddenUntil, perk: bot.perk ?? 0 });
+    if (state.hp <= 0) { stopped = true; emit({ t: 'dead' }); }
+
   }, STEP * 1000);
   return {
-    send: message => { if (message.t === 's') target = { x: message.x, y: message.y }; if (message.t === 'b') incoming.push({ x: message.x, y: message.y, dx: message.dx, dy: message.dy, travelled: 0, range: playerStats.range, power: message.p, lob: message.l }); },
+    send: message => { if (message.t === 's') { target = { x: message.x, y: message.y }; targetHidden = Boolean(message.hidden); playerStats = withPerk(brawlerStats(player.brawler, player.power), message.perk ?? player.perk); } if (message.t === 'b') incoming.push({ x: message.x, y: message.y, dx: message.dx, dy: message.dy, travelled: 0, range: playerStats.range, power: message.p, lob: message.l }); },
     subscribe: listener => { listeners.add(listener); return () => { listeners.delete(listener); }; },
     close: () => { stopped = true; clearInterval(timer); listeners.clear(); },
   };
@@ -86,12 +88,13 @@ export function BattleArena({ me, rival, side, transport, live, map, event, onEn
   const pad = useRef<Record<Pad, boolean>>({ up: false, down: false, left: false, right: false });
   const attack = useRef(false);
   const superPressed = useRef(false);
+  const gadgetPressed = useRef(false);
   const tapAim = useRef<Point | null>(null);
   const finish = useRef(onEnd);
   finish.current = onEnd;
-  const myStats = brawlerStats(me.brawler, me.power);
-  const rivalStats = brawlerStats(rival.brawler, rival.power);
-  const [hud, setHud] = useState({ hp: myStats.hp, rivalHp: rivalStats.hp, seconds: event.seconds, charge: 0 });
+  const myStats = withPerk(brawlerStats(me.brawler, me.power), me.perk);
+  const rivalStats = withPerk(brawlerStats(rival.brawler, rival.power), rival.perk);
+  const [hud, setHud] = useState({ hp: myStats.hp, rivalHp: rivalStats.hp, seconds: event.seconds, charge: 0, gadgets: 3, rivalMax: rivalStats.hp });
   const [artReady, setArtReady] = useState(false);
 
   useEffect(() => {
@@ -104,30 +107,30 @@ export function BattleArena({ me, rival, side, transport, live, map, event, onEn
     const style = getComputedStyle(element);
     const color = (name: string) => style.getPropertyValue(name).trim() || 'gray';
     const colors = { floor: color('--arena-floor'), tile: color('--arena-tile'), line: color('--arena-line'), me: color('--blue-deep'), rival: color('--destructive'), text: color('--foreground'), hurt: color('--destructive'), track: color('--muted'), wall: color('--wall'), bush: color('--bush'), storm: color('--storm') };
-    const mine = brawlerStats(me.brawler, me.power); const theirs = brawlerStats(rival.brawler, rival.power);
-    let position = spawnPoint(side); let hp = mine.hp;
-    let rivalTarget = spawnPoint(side === 'a' ? 'b' : 'a'); let rivalShown = rivalTarget; let rivalHp = theirs.hp; let rivalShield = false;
+    const mine = withPerk(brawlerStats(me.brawler, me.power), me.perk); let theirs = withPerk(brawlerStats(rival.brawler, rival.power), rival.perk);
+    const state = combatState(spawnPoint(side), mine.hp); let position = state.position; let hp = state.hp; let gadgetUses = 3; let lastGadget = -Infinity;
+    let rivalTarget = spawnPoint(side === 'a' ? 'b' : 'a'); let rivalShown = rivalTarget; let rivalHp = theirs.hp; let rivalShield = false; let rivalHiddenAbility = false;
     let myBullets: Bullet[] = []; let enemyBullets: Bullet[] = [];
-    let charge = 0; let shieldUntil = 0; let lastAim = direction(position, rivalTarget);
+    let charge = 0; let lastAim = direction(position, rivalTarget);
     const keys = new Set<string>();
     const started = performance.now(); let last = started; let lastShot = -Infinity; let lastSend = 0; let lastHud = 0; let lastHeard = started; let ended = false; let frame = 0;
-    const showHud = (now: number) => setHud({ hp: Math.max(0, Math.round(hp)), rivalHp: Math.max(0, Math.round(rivalHp)), seconds: Math.max(0, Math.ceil(event.seconds - (now - started) / 1000)), charge });
+    const showHud = (now: number) => setHud({ hp: Math.max(0, Math.round(hp)), rivalHp: Math.max(0, Math.round(rivalHp)), seconds: Math.max(0, Math.ceil(event.seconds - (now - started) / 1000)), charge, gadgets: gadgetUses, rivalMax: theirs.hp });
     const end = (result: BattleResult) => { if (ended) return; ended = true; showHud(performance.now()); finish.current(result); };
     const unsubscribe = transport.subscribe(message => {
       if (ended) return;
       lastHeard = performance.now();
-      if (message.t === 's') { rivalTarget = { x: message.x, y: message.y }; rivalHp = Math.min(theirs.hp, message.hp); rivalShield = message.sh; if (rivalHp <= 0) end('win'); }
+      if (message.t === 's') { rivalTarget = { x: message.x, y: message.y }; theirs = withPerk(brawlerStats(rival.brawler, rival.power), message.perk ?? rival.perk); rivalHp = Math.min(theirs.hp, message.hp); rivalShield = message.sh; rivalHiddenAbility = Boolean(message.hidden); if (rivalHp <= 0) end('win'); }
       else if (message.t === 'b') enemyBullets.push({ x: message.x, y: message.y, dx: message.dx, dy: message.dy, travelled: 0, range: theirs.range, power: message.p, lob: message.l });
       else end('win');
     });
-    const moveKeys = ['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd', ' ', 'e'];
-    const keyDown = (keyEvent: KeyboardEvent) => { const key = keyEvent.key.toLowerCase(); if (!moveKeys.includes(key) || (keyEvent.target instanceof HTMLElement && /^(INPUT|TEXTAREA)$/.test(keyEvent.target.tagName))) return; keyEvent.preventDefault(); if (key === 'e') superPressed.current = true; else keys.add(key); };
+    const moveKeys = ['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd', ' ', 'e', 'g'];
+    const keyDown = (keyEvent: KeyboardEvent) => { const key = keyEvent.key.toLowerCase(); if (!moveKeys.includes(key) || (keyEvent.target instanceof HTMLElement && /^(INPUT|TEXTAREA)$/.test(keyEvent.target.tagName))) return; keyEvent.preventDefault(); if (key === 'e') superPressed.current = true; else if (key === 'g') gadgetPressed.current = true; else keys.add(key); };
     const keyUp = (keyEvent: KeyboardEvent) => { keys.delete(keyEvent.key.toLowerCase()); };
     window.addEventListener('keydown', keyDown); window.addEventListener('keyup', keyUp);
-    const fire = (shots: Shot[]) => {
+    const fire = (shots: Shot[], origin = position) => {
       for (const shot of shots) {
-        myBullets.push({ x: position.x, y: position.y, dx: shot.dx, dy: shot.dy, travelled: 0, range: mine.range, power: shot.power, lob: shot.lob });
-        transport.send({ t: 'b', x: position.x, y: position.y, dx: shot.dx, dy: shot.dy, p: shot.power, l: shot.lob });
+        myBullets.push({ x: origin.x, y: origin.y, dx: shot.dx, dy: shot.dy, travelled: 0, range: mine.range, power: shot.power, lob: shot.lob });
+        transport.send({ t: 'b', x: origin.x, y: origin.y, dx: shot.dx, dy: shot.dy, p: shot.power, l: shot.lob });
       }
     };
 
@@ -166,8 +169,10 @@ export function BattleArena({ me, rival, side, transport, live, map, event, onEn
         context.fillStyle = health / max < 0.3 ? colors.hurt : fill; context.fillRect(point.x - 34, point.y - 84, 68 * Math.max(0, health / max), 8);
         context.fillStyle = colors.text; context.font = '900 15px sans-serif'; context.textAlign = 'center'; context.fillText(name, point.x, point.y - 91);
       };
-      if (!hiddenFrom(rivalShown, position, map.bushes)) fighter(rivalShown, colors.rival, rival.name, rival.brawler, rivalHp, theirs.hp, rivalShield);
-      fighter(position, colors.me, 'You', me.brawler, hp, mine.hp, now < shieldUntil);
+      if (!hiddenFrom(rivalShown, position, map.bushes) && !(rivalHiddenAbility && Math.hypot(rivalShown.x - position.x, rivalShown.y - position.y) > 110)) fighter(rivalShown, colors.rival, rival.name, rival.brawler, rivalHp, theirs.hp, rivalShield);
+      context.globalAlpha = elapsed < state.hiddenUntil ? 0.45 : 1;
+      fighter(position, colors.me, 'You', me.brawler, hp, mine.hp, elapsed < state.shieldUntil); context.globalAlpha = 1;
+      if (elapsed < state.helperUntil) { context.strokeStyle = colors.me; context.lineWidth = 4; context.beginPath(); context.arc(state.helperAt.x, state.helperAt.y, state.zone ? 95 : 18, 0, Math.PI * 2); context.stroke(); context.fillStyle = colors.text; context.font = 'bold 16px sans-serif'; context.fillText(state.zone ? 'SPARK ZONE' : 'HELPER', state.helperAt.x, state.helperAt.y - 22); }
       const shots = (list: Bullet[], fill: string) => { context.fillStyle = fill; for (const bullet of list) { context.beginPath(); context.arc(bullet.x, bullet.y, ARENA.bulletRadius * (bullet.power > 1.5 ? 1.8 : bullet.lob ? 1.3 : 1), 0, Math.PI * 2); context.fill(); } };
       shots(myBullets, colors.me); shots(enemyBullets, colors.rival);
       context.globalAlpha = 0.72; context.fillStyle = colors.bush;
@@ -188,34 +193,32 @@ export function BattleArena({ me, rival, side, transport, live, map, event, onEn
       const elapsed = (now - started) / 1000;
       const held = pad.current;
       const input = { x: (keys.has('arrowright') || keys.has('d') || held.right ? 1 : 0) - (keys.has('arrowleft') || keys.has('a') || held.left ? 1 : 0), y: (keys.has('arrowdown') || keys.has('s') || held.down ? 1 : 0) - (keys.has('arrowup') || keys.has('w') || held.up ? 1 : 0) };
-      position = moveStep(position, input, mine.speed, seconds, map.walls);
+      position = moveStep(position, input, mine.speed * (elapsed < state.slowUntil ? 0.5 : 1), seconds, map.walls); state.position = position; state.hp = hp;
       const blend = 1 - Math.exp(-seconds * 14);
       rivalShown = { x: rivalShown.x + (rivalTarget.x - rivalShown.x) * blend, y: rivalShown.y + (rivalTarget.y - rivalShown.y) * blend };
-      const rivalHidden = hiddenFrom(rivalShown, position, map.bushes);
+      const rivalHidden = hiddenFrom(rivalShown, position, map.bushes) || (rivalHiddenAbility && Math.hypot(rivalShown.x - position.x, rivalShown.y - position.y) > 110);
       if (!rivalHidden) lastAim = direction(position, rivalShown);
       if (tapAim.current) lastAim = direction(position, tapAim.current);
-      if ((tapAim.current || attack.current || keys.has(' ')) && now - lastShot >= mine.reload) { lastShot = now; fire(attackShots(mine.attack, lastAim)); }
+      if ((tapAim.current || attack.current || keys.has(' ')) && now - lastShot >= mine.reload) { lastShot = now; state.hiddenUntil = 0; fire(attackShots(mine.attack, lastAim)); }
       tapAim.current = null;
       if (superPressed.current && charge >= SUPER_CHARGE) {
         charge = 0;
-        if (mine.super === 'heal') hp = Math.min(mine.hp, hp + mine.hp * SUPER_HEAL);
-        else if (mine.super === 'shield') shieldUntil = now + SHIELD_SECONDS * 1000;
-        else if (mine.super === 'dash') { const way = Math.hypot(input.x, input.y) > 0 ? input : lastAim; for (let step = 0; step < 12; step += 1) position = moveStep(position, way, SUPER_DASH / 12, 1, map.walls); }
-        else fire(superShots(mine.super, lastAim));
+        fire(activateAbility(state, mine.super, mine, lastAim, map.walls, elapsed), state.position); position = state.position; hp = state.hp;
       }
       superPressed.current = false;
+      if (gadgetPressed.current && gadgetUses > 0 && now - lastGadget >= 5000) {
+        gadgetUses -= 1; lastGadget = now;
+        fire(activateGadget(state, gadgetKind(mine.gadgets[me.gadget ?? 0] ?? ''), mine, lastAim, map.walls, elapsed), state.position); position = state.position; hp = state.hp;
+      }
+      gadgetPressed.current = false;
+      fire(helperShots(state, rivalShown, elapsed), state.helperAt);
       myBullets = myBullets.map(bullet => advanceBullet(bullet, seconds)).filter(bullet => {
         if (!bulletAlive(bullet, map.walls)) return false;
         if (bulletHits(bullet, rivalShown)) { charge = chargeAfterHit(charge, bullet.power); return false; }
         return true;
       });
-      enemyBullets = enemyBullets.map(bullet => advanceBullet(bullet, seconds)).filter(bullet => {
-        if (!bulletAlive(bullet, map.walls)) return false;
-        if (bulletHits(bullet, position)) { hp = Math.max(0, hp - shotDamage(theirs.damage, bullet.power, event.damageScale, now < shieldUntil)); return false; }
-        return true;
-      });
-      if (event.storm && inStorm(position, elapsed)) hp = Math.max(0, hp - STORM.damagePerSecond * seconds);
-      if (now - lastSend >= SEND_MS) { lastSend = now; transport.send({ t: 's', x: position.x, y: position.y, hp, sh: now < shieldUntil }); }
+      enemyBullets = incomingDamage(state, enemyBullets, theirs, event, map.walls, seconds, elapsed); hp = state.hp;
+      if (now - lastSend >= SEND_MS) { lastSend = now; transport.send({ t: 's', x: position.x, y: position.y, hp, sh: elapsed < state.shieldUntil, hidden: elapsed < state.hiddenUntil, perk: me.perk ?? 0 }); }
       const left = event.seconds - elapsed;
       if (now - lastHud >= 200) { lastHud = now; showHud(now); }
       draw(now);
@@ -227,7 +230,7 @@ export function BattleArena({ me, rival, side, transport, live, map, event, onEn
     draw(started);
     frame = requestAnimationFrame(tick);
     return () => { disposed = true; artwork.onload = null; ended = true; cancelAnimationFrame(frame); unsubscribe(); window.removeEventListener('keydown', keyDown); window.removeEventListener('keyup', keyUp); };
-  }, [me.brawler, me.power, rival.brawler, rival.power, rival.name, side, transport, live, map, event]);
+  }, [me.brawler, me.power, me.perk, me.gadget, rival.brawler, rival.power, rival.name, side, transport, live, map, event]);
 
   const hold = (direction: Pad) => ({ onPointerDown: (pointer: React.PointerEvent<HTMLButtonElement>) => { pointer.currentTarget.setPointerCapture(pointer.pointerId); pad.current[direction] = true; }, onPointerUp: () => { pad.current[direction] = false; }, onLostPointerCapture: () => { pad.current[direction] = false; }, onPointerCancel: () => { pad.current[direction] = false; } });
   const stopAttack = () => { attack.current = false; };
@@ -236,7 +239,7 @@ export function BattleArena({ me, rival, side, transport, live, map, event, onEn
     <div className="battle-hud">
       <p aria-label="Your health"><strong>You</strong> {hud.hp} / {myStats.hp}<span className="hud-health-track"><span style={{ width: `${hud.hp / myStats.hp * 100}%` }} /></span></p>
       <p aria-label="Time left" className="battle-clock">{hud.seconds}s</p>
-      <p aria-label="Rival health"><strong>{rival.name}</strong> {hud.rivalHp} / {rivalStats.hp}<span className="hud-health-track"><span style={{ width: `${hud.rivalHp / rivalStats.hp * 100}%` }} /></span></p>
+      <p aria-label="Rival health"><strong>{rival.name}</strong> {hud.rivalHp} / {hud.rivalMax}<span className="hud-health-track"><span style={{ width: `${hud.rivalHp / hud.rivalMax * 100}%` }} /></span></p>
     </div>
     <canvas ref={canvas} width={ARENA.width} height={ARENA.height} className="battle-canvas" aria-label="Battle arena. Tap or click to shoot." onPointerDown={pointer => {
       const box = pointer.currentTarget.getBoundingClientRect();
@@ -249,8 +252,9 @@ export function BattleArena({ me, rival, side, transport, live, map, event, onEn
         <button type="button" aria-label="Move down" className="pad-down" {...hold('down')}><ArrowDown size={20} /></button>
         <button type="button" aria-label="Move right" className="pad-right" {...hold('right')}><ArrowRight size={20} /></button>
       </div>
-      <p className="panel-hint">Move with the arrows or W A S D. Hold Space or Attack to fire, or tap the arena to aim yourself. Landing hits charges your super ({superNames[myStats.super]}) — press E or Super when it’s full. Walls block straight shots, and bushes hide you until someone gets close.</p>
+      <p className="panel-hint">Move with the arrows or W A S D. Hold Space or Attack to fire, or tap the arena to aim yourself. Landing hits charges your super ({superNames[myStats.super]}) — press E or Super when it’s full. Press G or Gadget for your selected trick (three uses, five seconds between uses). Walls block straight shots, and bushes hide you until someone gets close.</p>
       <div className="battle-buttons">
+        <button type="button" className="soft-button battle-gadget" disabled={hud.gadgets <= 0} onClick={() => { gadgetPressed.current = true; }}>Gadget · {hud.gadgets}</button>
         <button type="button" className="soft-button battle-super" aria-label={`Super move, ${percent}% charged`} disabled={percent < 100} onClick={() => { superPressed.current = true; }}><Zap size={18} /> {percent < 100 ? `Super ${percent}%` : 'Super!'}</button>
         <button type="button" className="dark-button battle-attack" onPointerDown={pointer => { pointer.currentTarget.setPointerCapture(pointer.pointerId); attack.current = true; }} onPointerUp={stopAttack} onLostPointerCapture={stopAttack} onPointerCancel={stopAttack}><Crosshair size={26} /> Attack</button>
       </div>

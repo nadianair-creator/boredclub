@@ -293,3 +293,16 @@ h2 { letter-spacing: -1px; }
 .arcade-panel .battle-attack { background:var(--destructive); color:var(--background); }.arcade-panel .battle-super { background:var(--arena-gold); color:var(--background); }.arcade-panel .battle-super:disabled { opacity:.55; }
 .arcade-panel .battle-result { background:radial-gradient(ellipse,var(--secondary),var(--background)); border:3px solid var(--arena-gold); padding:36px 20px; }.arcade-panel .battle-result h4 { font-size:36px; text-transform:uppercase; color:var(--arena-gold); }
 @media(max-width:700px) { .arcade-lobby { grid-template-columns:minmax(110px,.7fr) minmax(0,1fr); gap:12px; }.arcade-fighter { padding:32px 4px 14px; }.arcade-fighter .brawler-art { width:170px; height:170px; }.arcade-fighter>strong { font-size:24px; }.arcade-panel .event-card { grid-template-columns:24px minmax(0,1fr); gap:7px; padding:8px; }.arcade-panel .event-card strong { font-size:12px; }.arcade-panel .event-card>span:last-child { font-size:10px; }.arcade-panel .event-emblem svg { width:22px; }.arcade-panel .battle-controls { gap:8px; }.arcade-panel .battle-pad { grid-template-columns:repeat(3,36px); grid-template-rows:repeat(2,36px); }.arcade-panel .battle-attack,.arcade-panel .battle-super { width:68px; height:68px; }.arcade-panel .battle-buttons { gap:6px; }.arcade-panel .battle-clock { font-size:20px; padding:6px; } }
+
+/* Roster and loadout retain the purple arcade palette. */
+.fighter-search { width:100%; max-width:400px; margin:12px 0; }
+.loadout-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; margin:14px 0; }
+.loadout-columns h4 { margin-bottom:8px; font-size:14px; }
+.loadout-option { display:flex; flex-direction:column; align-items:flex-start; gap:4px; width:100%; margin-top:8px; white-space:normal; text-align:left; }
+.loadout-option span { font-size:12px; color:var(--muted-foreground); }
+.loadout-option[aria-pressed='true'] { border-color:var(--primary); background:var(--secondary); }
+.fighter-pagination { margin-top:16px; flex-wrap:wrap; }
+.brawler-card.super-rare small,.brawler-card.mythic small { color:var(--blue-deep); }
+.brawler-card.ultra-legendary small { color:var(--primary); }
+.battle-gadget { border:2px solid var(--primary); min-height:42px; }
+@media(max-width:480px) { .loadout-columns { grid-template-columns:minmax(0,1fr); } .arcade-panel .battle-buttons { max-width:146px; } .battle-gadget { flex-basis:100%; } }

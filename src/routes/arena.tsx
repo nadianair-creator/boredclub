@@ -12,9 +12,10 @@ import { lovable } from '@/integrations/lovable/index';
 import { supabase } from '@/integrations/supabase/client';
 import { leaderboardQueryOptions, playerKey } from '@/lib/arena-queries';
 import { cancelBattle, getBattle, joinBattle, loseBattle, openStarDrop, setNickname } from '@/lib/arena.functions';
-import { DAILY_EARN_CAP, DAILY_REWARD, EARN_AMOUNT, MAX_POWER, STARTER_BRAWLER, STAR_DROP_COST, TROPHY_LOSS, TROPHY_WIN, WIN_REWARD, arenaEvents, attackNames, brawlerStats, brawlers, findBrawler, findEvent, mapForBattle, nicknameInput, rankFor, superNames, type BattleView, type EventId, type Fighter, type PlayerState } from '@/lib/brawl';
+import { DAILY_EARN_CAP, DAILY_REWARD, EARN_AMOUNT, MAX_POWER, STARTER_BRAWLER, STAR_DROP_COST, TROPHY_LOSS, TROPHY_WIN, WIN_REWARD, abilityTitle, gadgetKind, gadgetNames, perkKind, perkNames, arenaEvents, attackNames, brawlerStats, brawlers, findBrawler, findEvent, mapForBattle, nicknameInput, rankFor, superNames, type BattleView, type EventId, type Fighter, type PlayerState } from '@/lib/brawl';
 
 export const Route = createFileRoute('/arena')({
+  validateSearch: (raw: Record<string, unknown>): { q?: string; page?: number } => ({ ...(typeof raw['q'] === 'string' && raw['q'] ? { q: raw['q'] } : {}), ...(typeof raw['page'] === 'number' && Number.isFinite(raw['page']) ? { page: raw['page'] } : {}) }),
   head: () => ({ meta: [{ title: 'Arena — coins, star drops and brawlers | Bored Club' }, { name: 'description', content: 'Collect coins at Bored Club, open star drops, unlock brawlers and fight other players live.' }, { property: 'og:title', content: 'Arena — coins, star drops and brawlers | Bored Club' }, { property: 'og:description', content: 'Collect coins, open star drops, unlock brawlers and fight other players live.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' }] }),
   loader: ({ context }) => context.queryClient.ensureQueryData(leaderboardQueryOptions()),
   component: ArenaPage,
@@ -25,8 +26,15 @@ export const Route = createFileRoute('/arena')({
 function ArenaPage() {
   const { userId, checking, player, loading, error } = usePlayer();
   const [picked, setPicked] = useState(STARTER_BRAWLER);
+  const [perk, setPerk] = useState(0); const [gadget, setGadget] = useState(0);
+  const search = Route.useSearch(); const navigate = Route.useNavigate();
+  const filtered = brawlers.filter(item => item.name.toLowerCase().includes((search.q ?? "").toLowerCase()));
+  const pages = Math.max(1, Math.ceil(filtered.length / 12));
+  const page = Math.min(pages, Math.max(1, Math.floor(search.page ?? 1)));
+  const visible = filtered.slice((page - 1) * 12, page * 12);
   const owned = player?.brawlers ?? [{ id: STARTER_BRAWLER, power: 1, trophies: 0 }];
-  const chosen = owned.find(item => item.id === picked) ?? owned[0] ?? { id: STARTER_BRAWLER, power: 1, trophies: 0 };
+  const chosen = owned.find(item => item.id === picked) ?? { id: picked, power: 1, trophies: 0 };
+  const selected = findBrawler(chosen.id)!;
   return (
     <div className="site-shell" data-testid={checking ? 'arena-loading' : 'arena-ready'}>
       <SiteHeader active="arena" />
@@ -34,24 +42,35 @@ function ArenaPage() {
         <div className="eyebrow page-eyebrow">THE ARENA</div>
         <h2 className="page-title">Bored Brawl <span>✳</span></h2>
         <p className="page-lead">Pick your fighter. Choose your event. Own the arena.</p>
-        <BattleSection userId={userId} player={player} chosen={chosen} />
+        <BattleSection userId={userId} player={player} chosen={{ ...chosen, perk, gadget }} />
+        <section className="arena-panel fighter-loadout" aria-label="Fighter abilities">
+          <h3>{selected.name} · Abilities</h3>
+          <p className="panel-hint"><strong>{abilityTitle(selected.superDescription)}</strong> — Arena version: {superNames[selected.super]}.</p>
+          <div className="loadout-columns"><div><h4>Choose a star power</h4>{selected.starPowers.map((item, index) => <button key={item} type="button" className="soft-button loadout-option" aria-pressed={perk === index} onClick={() => setPerk(index)}><strong>{abilityTitle(item)}</strong><span>{perkNames[perkKind(item)]}</span></button>)}</div>
+          <div><h4>Choose a gadget</h4>{selected.gadgets.map((item, index) => <button key={item} type="button" className="soft-button loadout-option" aria-pressed={gadget === index} onClick={() => setGadget(index)}><strong>{abilityTitle(item)}</strong><span>{gadgetNames[gadgetKind(item)]} · 3 uses</span></button>)}</div></div>
+          <p className="panel-hint">These are simplified Arena versions, not exact copies of every spreadsheet effect. Stats are balanced for Bored Club. Try any fighter in practice; live battles require an unlocked fighter.</p>
+        </section>
         {checking ? <p role="status" className="panel-hint">Checking your account…</p> : !userId ? <SignInPanel /> : loading ? <p role="status" className="panel-hint">Loading your coins…</p> : player ? <PlayerPanel userId={userId} player={player} /> : <p role="alert" className="form-error">{error instanceof Error ? 'We couldn’t load your coins. Please refresh the page.' : 'We couldn’t load your coins.'}</p>}
         <section className="arena-panel" aria-label="Brawlers">
-          <h3><Swords size={18} /> Brawlers</h3>
-          <p className="panel-hint">Pick the brawler you want to fight with. Locked brawlers come from star drops; getting one you already own powers it up (level {MAX_POWER} is the top).</p>
-          <div className="brawler-grid">{brawlers.map(brawler => {
+          <h3><Swords size={18} /> All {brawlers.length} fighters</h3>
+          <p className="panel-hint">Every fighter is free to try in practice. Unlock fighters for live battles with star drops; getting one you already own powers it up (level {MAX_POWER} is the top).</p>
+          <input className="text-field fighter-search" aria-label="Search fighters" placeholder="Find a fighter…" value={search.q ?? ''} onChange={event => { void navigate({ to: '.', search: ({ q: _q, ...previous }) => ({ ...previous, ...(event.target.value ? { q: event.target.value } : {}), page: 1 }), replace: true, resetScroll: false }); }} />
+          <p className="panel-hint">{filtered.length} fighters · Page {page} of {pages}</p>
+          <div className="brawler-grid">{visible.map(brawler => {
             const mine = owned.find(item => item.id === brawler.id);
             const stats = brawlerStats(brawler.id, mine?.power ?? 1);
-            return <button key={brawler.id} type="button" className={`brawler-card ${brawler.rarity} ${chosen.id === brawler.id ? 'selected' : ''}`} disabled={!mine} aria-pressed={chosen.id === brawler.id} aria-label={`${brawler.name}, ${brawler.rarity}${mine ? `, power ${mine.power}, ${mine.trophies} trophies` : ', locked'}`} onClick={() => setPicked(brawler.id)}>
+            return <button key={brawler.id} type="button" className={`brawler-card ${brawler.rarity} ${chosen.id === brawler.id ? 'selected' : ''}`} aria-pressed={chosen.id === brawler.id} aria-label={`${brawler.name}, ${brawler.rarity}${mine ? `, power ${mine.power}, ${mine.trophies} trophies` : ', locked'}`} onClick={() => { setPicked(brawler.id); setPerk(0); setGadget(0); }}>
               <span className="brawler-face" aria-hidden="true"><BrawlerArt id={brawler.id} /></span>
               <strong>{brawler.name}</strong>
-              <small>{brawler.rarity}{mine ? ` · power ${mine.power}` : ' · locked'}</small>
+              <small>{brawler.rarity}{mine ? ` · power ${mine.power}` : ' · practice only'}</small>
               <span className="brawler-blurb">{brawler.blurb}</span>
               <span className="brawler-stats">Health {stats.hp} · Damage {stats.damage}</span>
-              <span className="brawler-stats">{attackNames[brawler.attack]} · Super: {superNames[brawler.super]}</span>
+              <span className="brawler-stats">{attackNames[brawler.attack]} · {superNames[brawler.super]}</span>
               {mine && <span className="brawler-trophies">{mine.trophies} trophies · {rankFor(mine.trophies).name}</span>}
             </button>;
           })}</div>
+          {filtered.length === 0 && <p role="status">No fighters match that name.</p>}
+          <div className="inline-form fighter-pagination"><button type="button" className="soft-button" disabled={page <= 1} onClick={() => { void navigate({ to: '.', search: previous => ({ ...previous, page: page - 1 }), resetScroll: false }); }}>Previous fighters</button><button type="button" className="soft-button" disabled={page >= pages} onClick={() => { void navigate({ to: '.', search: previous => ({ ...previous, page: page + 1 }), resetScroll: false }); }}>Next fighters</button></div>
         </section>
         <section className="arena-panel" aria-label="How to get coins">
           <h3><Coins size={18} /> How to get coins</h3>
@@ -131,7 +150,7 @@ function PlayerPanel({ userId, player }: { userId: string; player: PlayerState }
     </section>
     <section className="arena-panel" aria-label="Star drops">
       <h3><Star size={18} /> Star drops</h3>
-      <p className="panel-hint">Each star drop costs {STAR_DROP_COST} coins and holds either bonus coins or a brawler — rare, epic or (if you’re lucky) legendary.</p>
+      <p className="panel-hint">Each star drop costs {STAR_DROP_COST} coins and holds either bonus coins or a fighter — rare, super rare, epic, mythic, legendary or ultra legendary.</p>
       <button className="dark-button" disabled={dropMutation.isPending || player.coins < STAR_DROP_COST} onClick={() => { setDrop(''); dropMutation.mutate({}); }}><Star size={17} /> {dropMutation.isPending ? 'Opening…' : `Open a star drop · ${STAR_DROP_COST} coins`}</button>
       {player.coins < STAR_DROP_COST && <p className="panel-hint">You need {STAR_DROP_COST - player.coins} more coins.</p>}
       {drop && <p role="status" className="star-drop-result">{drop}</p>}
@@ -142,7 +161,7 @@ function PlayerPanel({ userId, player }: { userId: string; player: PlayerState }
 
 type Fight = { mode: 'practice'; me: Fighter; rival: Fighter; round: number; event: EventId; seed: string } | { mode: 'live'; view: BattleView & { rival: Fighter } };
 const resultText: Record<BattleResult, string> = { win: 'You won!', lose: 'You lost this one.', draw: 'It’s a draw.', left: 'Your rival left the battle.' };
-function BattleSection({ userId, player, chosen }: { userId: string | null; player: PlayerState | null; chosen: { id: string; power: number } }) {
+function BattleSection({ userId, player, chosen }: { userId: string | null; player: PlayerState | null; chosen: { id: string; power: number; perk: number; gadget: number } }) {
   const queryClient = useQueryClient();
   const [eventId, setEventId] = useState<EventId>('duel');
   const [fight, setFight] = useState<Fight | null>(null);
@@ -153,7 +172,7 @@ function BattleSection({ userId, player, chosen }: { userId: string | null; play
   const lose = useServerFn(loseBattle);
   const poll = useServerFn(getBattle);
   const start = (view: BattleView) => {
-    if (view.status === 'active' && view.rival) { setWaitingId(null); setResult(null); setFight({ mode: 'live', view: { ...view, rival: view.rival } }); }
+    if (view.status === 'active' && view.rival) { setWaitingId(null); setResult(null); setFight({ mode: 'live', view: { ...view, me: { ...view.me, perk: chosen.perk, gadget: chosen.gadget }, rival: view.rival } }); }
     else if (view.status === 'waiting') setWaitingId(view.id);
     else setWaitingId(null);
   };
@@ -183,7 +202,7 @@ function BattleSection({ userId, player, chosen }: { userId: string | null; play
   const practice = () => {
     const rivalBrawler = brawlers[Math.floor(Math.random() * brawlers.length)] ?? brawlers[0]!;
     setResult(null); setWaitingId(null);
-    setFight(previous => ({ mode: 'practice', me: { brawler: chosen.id, power: chosen.power, name }, rival: { brawler: rivalBrawler.id, power: chosen.power, name: `${rivalBrawler.name} bot` }, round: (previous?.mode === 'practice' ? previous.round : 0) + 1, event: eventId, seed: String(Math.random()) }));
+    setFight(previous => ({ mode: 'practice', me: { brawler: chosen.id, power: chosen.power, name, perk: chosen.perk, gadget: chosen.gadget }, rival: { brawler: rivalBrawler.id, power: chosen.power, name: `${rivalBrawler.name} bot` }, round: (previous?.mode === 'practice' ? previous.round : 0) + 1, event: eventId, seed: String(Math.random()) }));
   };
   const leave = () => { setFight(null); setResult(null); };
   const picked = findBrawler(chosen.id);
@@ -194,7 +213,7 @@ function BattleSection({ userId, player, chosen }: { userId: string | null; play
         <div className="arcade-fighter">
           <span className="arcade-power">POWER {chosen.power}</span>
           <BrawlerArt id={chosen.id} />
-          <strong>{picked?.name ?? 'Bolt'}</strong>
+          <strong>{picked?.name ?? 'Bhelly'}</strong>
           <span>{picked ? attackNames[picked.attack] : 'Straight shot'}</span>
         </div>
         <div className="arcade-event-picker">
@@ -203,7 +222,7 @@ function BattleSection({ userId, player, chosen }: { userId: string | null; play
         </div>
       </div>
       <div className="inline-form arena-actions">
-        {userId && player && <button className="dark-button" disabled={joinMutation.isPending || Boolean(waitingId)} onClick={() => joinMutation.mutate({ data: { brawler: chosen.id, event: eventId } })}><Swords size={17} /> Find a live battle</button>}
+        {userId && player && <button className="dark-button" disabled={joinMutation.isPending || Boolean(waitingId) || !player.brawlers.some(item => item.id === chosen.id)} onClick={() => joinMutation.mutate({ data: { brawler: chosen.id, event: eventId } })}><Swords size={17} /> Find a live battle</button>}
         <button className="dark-button arcade-play" disabled={Boolean(waitingId)} onClick={practice}><Swords size={22} /> Practice against a bot</button>
       </div>
       {!userId && <p className="panel-hint">Sign in above to fight real players and win coins and trophies. Practice is free and gives neither.</p>}
