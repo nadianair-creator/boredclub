@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowRight, Gamepad2, Play, Sparkles, Shuffle, Zap } from 'lucide-react';
 
 type Challenge = { kind: string; question: string; choices: string[]; message: string; answer?: number; game?: boolean; videoId?: string };
@@ -11,6 +11,24 @@ const challenges: Challenge[] = [
   { kind: 'TINY CHALLENGE', question: 'Make up a name for your imaginary game.', choices: ['Neon Cat Quest', 'The Floor Is Blue', 'I made up my own!'], message: 'Sounds like a future favorite. Game on.' },
   { kind: 'TINY GAME', question: 'Catch the blue spark five times.', choices: [], game: true, message: 'Five sparks caught. Nice moves!' },
   { kind: 'VIDEO BREAK', question: 'A tiny trip to the zoo.', choices: [], videoId: 'jNQXAC9IVRw', message: 'Ready for your next adventure?' },
+  { kind: 'PICK ONE', question: 'Your sidekick is an animal. Who joins you?', choices: ['A dragon with tiny wings', 'A detective penguin', 'A cat that controls lightning'], message: 'Your new duo is ready for an adventure.' },
+  { kind: 'QUICK QUIZ', question: 'Which animal has three hearts?', choices: ['Octopus', 'Tiger', 'Koala'], answer: 0, message: 'An octopus has three hearts. That’s a lot of love!' },
+  { kind: 'PICK ONE', question: 'Which strange power would you choose?', choices: ['Talk to plants', 'Pause time for ten seconds', 'Turn any floor into a trampoline'], message: 'Now imagine the first thing you’d do with it.' },
+  { kind: 'TINY CHALLENGE', question: 'Invent a victory pose for your next win.', choices: ['Superhero stance!', 'Tiny happy dance!', 'My own secret pose!'], message: 'Keep that pose ready for your next victory.' },
+  { kind: 'QUICK QUIZ', question: 'What is the largest planet in our solar system?', choices: ['Earth', 'Jupiter', 'Mercury'], answer: 1, message: 'Jupiter! More than 1,300 Earths could fit inside it.' },
+  { kind: 'PICK ONE', question: 'You discover a secret door. Where does it lead?', choices: ['A floating city', 'An underwater arcade', 'A library of magic spells'], message: 'A secret adventure is officially on the menu.' },
+  { kind: 'QUICK QUIZ', question: 'Which fruit has its seeds on the outside?', choices: ['Banana', 'Mango', 'Strawberry'], answer: 2, message: 'Strawberry! Tiny seeds, big surprise.' },
+  { kind: 'TINY CHALLENGE', question: 'Can you find something shaped like a circle?', choices: ['Found one nearby', 'I drew one in the air'], message: 'Round one complete. Nice spotting!' },
+  { kind: 'PICK ONE', question: 'Design a ridiculous racing vehicle.', choices: ['A rocket-powered bathtub', 'A giant roller skate', 'A flying pizza slice'], message: 'That race would definitely not be boring.' },
+  { kind: 'QUICK QUIZ', question: 'How many legs does a spider have?', choices: ['Six', 'Eight', 'Ten'], answer: 1, message: 'Eight legs! Plenty for a victory dance.' },
+  { kind: 'PICK ONE', question: 'What would your dream game level be made of?', choices: ['Glowing crystals', 'Bouncy clouds', 'Chocolate mountains'], message: 'Your dream level sounds worth exploring.' },
+  { kind: 'TINY CHALLENGE', question: 'Think of three things that start with B.', choices: ['Got all three!', 'Bears, bananas, bubbles!'], message: 'Brain warm-up complete. Boredom, beware!' },
+  { kind: 'QUICK QUIZ', question: 'What do bees collect to make honey?', choices: ['Nectar', 'Sand', 'Dew'], answer: 0, message: 'Nectar from flowers. Sweet teamwork!' },
+  { kind: 'PICK ONE', question: 'Which treasure would you keep?', choices: ['A map that changes every day', 'A never-empty snack bag', 'Shoes that let you double-jump'], message: 'A treasure like that deserves an adventure.' },
+  { kind: 'QUICK QUIZ', question: 'Which of these is a mammal?', choices: ['Shark', 'Dolphin', 'Octopus'], answer: 1, message: 'Dolphin! It breathes air, just like you.' },
+  { kind: 'TINY CHALLENGE', question: 'Make up a silly name for a new planet.', choices: ['Wobbletopia', 'Planet Pickle', 'I invented a better one!'], message: 'Your planet is officially ready for imaginary visitors.' },
+  { kind: 'PICK ONE', question: 'You can shrink one thing to pocket size. What is it?', choices: ['My whole bedroom', 'A friendly dinosaur', 'A roller coaster'], message: 'Small enough for a pocket. Big enough for fun.' },
+  { kind: 'QUICK QUIZ', question: 'Which colour do blue and yellow paint make?', choices: ['Purple', 'Orange', 'Green'], answer: 2, message: 'Green! You’re ready to create something colourful.' },
 ];
 
 export function OpeningChallenge({ onEnter }: { onEnter: () => void }) {
@@ -21,9 +39,16 @@ export function OpeningChallenge({ onEnter }: { onEnter: () => void }) {
   const [hits, setHits] = useState(0);
   const [spark, setSpark] = useState(4);
   const [videoStarted, setVideoStarted] = useState(false);
+  const seen = useRef(new Set<number>());
   const challenge = challenges[index] ?? challenges[0]!;
-  useEffect(() => { setIndex(Math.floor(Math.random() * challenges.length)); setReady(true); }, []);
+  useEffect(() => {
+    const first = Math.floor(Math.random() * challenges.length);
+    seen.current = new Set([first]);
+    setIndex(first);
+    setReady(true);
+  }, []);
   const selectChallenge = (nextIndex: number) => {
+    seen.current.add(nextIndex);
     setIndex(nextIndex);
     setComplete(false);
     setWrong(false);
@@ -31,7 +56,18 @@ export function OpeningChallenge({ onEnter }: { onEnter: () => void }) {
     setSpark(4);
     setVideoStarted(false);
   };
-  const another = () => selectChallenge((index + 1 + Math.floor(Math.random() * (challenges.length - 1))) % challenges.length);
+  const pickChallenge = (mode?: 'games' | 'videos' | 'questions') => {
+    const candidates = challenges.flatMap((pick, candidate) => {
+      const matches = mode === 'games' ? pick.game : mode === 'videos' ? pick.videoId : mode === 'questions' ? !pick.game && !pick.videoId : true;
+      return matches ? [candidate] : [];
+    });
+    const different = candidates.filter(candidate => candidate !== index);
+    const unseen = different.filter(candidate => !seen.current.has(candidate));
+    const pool = unseen.length ? unseen : different.length ? different : candidates;
+    if (!unseen.length) for (const candidate of candidates) seen.current.delete(candidate);
+    selectChallenge(pool[Math.floor(Math.random() * pool.length)] ?? index);
+  };
+  const another = () => pickChallenge();
   return <main className="opening-screen" data-testid={ready ? 'opening-ready' : 'opening-loading'}>
     <section className="opening-content" aria-label="Opening challenge">
       <p className="opening-brand">Bored<span>Club.</span></p>
@@ -40,9 +76,9 @@ export function OpeningChallenge({ onEnter }: { onEnter: () => void }) {
       <h1>A little challenge.<br /><span>Then, game on.</span></h1>
       <p className="opening-intro">Play a tiny game, watch a video, or try a fun question.</p>
       <div className="opening-modes" role="group" aria-label="Choose your opening activity">
-        <button disabled={!ready} aria-pressed={Boolean(challenge.game)} onClick={() => selectChallenge(challenges.findIndex(pick => pick.game))}><Gamepad2 size={18} /> Games</button>
-        <button disabled={!ready} aria-pressed={Boolean(challenge.videoId)} onClick={() => selectChallenge(challenges.findIndex(pick => pick.videoId))}><Play size={18} /> Videos</button>
-        <button disabled={!ready} aria-pressed={!challenge.game && !challenge.videoId} onClick={() => selectChallenge(Math.floor(Math.random() * 6))}><Sparkles size={18} /> Questions</button>
+        <button disabled={!ready} aria-pressed={Boolean(challenge.game)} onClick={() => pickChallenge('games')}><Gamepad2 size={18} /> Games</button>
+        <button disabled={!ready} aria-pressed={Boolean(challenge.videoId)} onClick={() => pickChallenge('videos')}><Play size={18} /> Videos</button>
+        <button disabled={!ready} aria-pressed={!challenge.game && !challenge.videoId} onClick={() => pickChallenge('questions')}><Sparkles size={18} /> Questions</button>
       </div>
       <div className="opening-question">
         <p className="opening-kind"><Sparkles size={15} /> {challenge.kind}</p>

@@ -17,7 +17,7 @@ describe('Opening challenge', () => {
     expect(screen.getByRole('status')).toHaveTextContent('0 / 5 sparks caught');
     expect(screen.queryByTitle('Opening video: Me at the zoo')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /^Questions$/ }));
-    expect(screen.getByRole('button', { name: 'Never lose a match' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Saturn' })).toBeInTheDocument();
   });
   it('shows a challenge before the website, and allows skipping it', () => {
     render(<OpeningChallengeGate><p>Main website</p></OpeningChallengeGate>);
@@ -35,8 +35,9 @@ describe('Opening challenge', () => {
     expect(enter).toHaveBeenCalledOnce();
   });
   it('a quiz only completes with the correct answer', () => {
-    vi.spyOn(Math, 'random').mockReturnValue(0.2);
+    vi.spyOn(Math, 'random').mockReturnValue(0);
     render(<OpeningChallenge onEnter={() => {}} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Another challenge' }));
     fireEvent.click(screen.getByRole('button', { name: 'Mars' }));
     expect(screen.queryByRole('button', { name: 'Enter Bored Club' })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Saturn' }));
@@ -56,6 +57,7 @@ describe('Opening challenge', () => {
   it('completes the tiny game only after five catches', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0.8);
     render(<OpeningChallenge onEnter={() => {}} />);
+    fireEvent.click(screen.getByRole('button', { name: /^Games$/ }));
     for (let hit = 0; hit < 4; hit++) fireEvent.click(screen.getByRole('button', { name: 'Catch blue spark' }));
     expect(screen.queryByRole('button', { name: 'Enter Bored Club' })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Catch blue spark' }));
@@ -65,10 +67,41 @@ describe('Opening challenge', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0.99);
     const enter = vi.fn();
     render(<OpeningChallenge onEnter={enter} />);
+    fireEvent.click(screen.getByRole('button', { name: /^Videos$/ }));
     expect(screen.queryByTitle('Opening video: Me at the zoo')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Watch here' }));
     expect(screen.getByTitle('Opening video: Me at the zoo')).toHaveAttribute('src', 'https://www.youtube.com/embed/jNQXAC9IVRw?playsinline=1&rel=0');
     fireEvent.click(screen.getByRole('button', { name: 'I’m ready to explore' }));
     expect(enter).toHaveBeenCalledOnce();
+  });
+  it('cycles through all 24 questions before repeating and never repeats the current question', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    render(<OpeningChallenge onEnter={() => {}} />);
+    const titles = new Set([screen.getByRole('heading', { level: 2 }).textContent]);
+    for (let pick = 1; pick < 24; pick++) {
+      fireEvent.click(screen.getByRole('button', { name: /^Questions$/ }));
+      const title = screen.getByRole('heading', { level: 2 }).textContent;
+      expect(titles.has(title)).toBe(false);
+      titles.add(title);
+      expect(screen.queryByRole('button', { name: 'Watch here' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Catch blue spark' })).not.toBeInTheDocument();
+    }
+    const previous = screen.getByRole('heading', { level: 2 }).textContent;
+    fireEvent.click(screen.getByRole('button', { name: /^Questions$/ }));
+    expect(screen.getByRole('heading', { level: 2 }).textContent).not.toBe(previous);
+  });
+  it('Another challenge visits every activity before repeating', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    render(<OpeningChallenge onEnter={() => {}} />);
+    const titles = new Set([screen.getByRole('heading', { level: 2 }).textContent]);
+    for (let pick = 1; pick < 26; pick++) {
+      fireEvent.click(screen.getByRole('button', { name: 'Another challenge' }));
+      const title = screen.getByRole('heading', { level: 2 }).textContent;
+      expect(titles.has(title)).toBe(false);
+      titles.add(title);
+    }
+    const previous = screen.getByRole('heading', { level: 2 }).textContent;
+    fireEvent.click(screen.getByRole('button', { name: 'Another challenge' }));
+    expect(screen.getByRole('heading', { level: 2 }).textContent).not.toBe(previous);
   });
 });
