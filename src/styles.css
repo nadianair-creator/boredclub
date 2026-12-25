@@ -261,3 +261,35 @@ h2 { letter-spacing: -1px; }
 @media(max-width:800px) { .brawler-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }.event-grid { grid-template-columns:minmax(0,1fr); } }
 @media(max-width:700px) { .arena-panel { padding:18px 16px; }.battle-controls { grid-template-columns:auto auto; justify-content:space-between; }.battle-controls>.panel-hint { display:none; }.leaderboard li { grid-template-columns:26px minmax(0,1fr) auto; }.leader-wins { display:none; }.header nav { gap:12px; } }
 @media(max-width:480px) { .header nav { gap:12px; justify-content:space-between; }.nav-link>svg { display:none; } }
+
+/* Bored Brawl: original arcade presentation, scoped to the Arena. */
+.arena-page { --arena-floor:oklch(.32 .095 285); --arena-tile:oklch(.35 .105 285); --arena-line:oklch(.42 .10 285); --arena-gold:oklch(.87 .17 85); }
+.arcade-panel { border:3px solid var(--secondary); background:linear-gradient(135deg,var(--blue),var(--secondary) 60%,var(--card)); box-shadow:0 8px 0 var(--shadow); overflow:hidden; }
+.arcade-panel>h3 { font:900 24px 'Manrope',sans-serif; text-transform:uppercase; letter-spacing:1px; }
+.arcade-lobby { display:grid; grid-template-columns:minmax(160px,.7fr) minmax(0,1.3fr); gap:28px; align-items:center; }
+.arcade-fighter { position:relative; display:flex; flex-direction:column; align-items:center; padding:24px 10px 16px; border-radius:18px; background:radial-gradient(ellipse,var(--gaming-glow),transparent 70%),repeating-conic-gradient(from 0deg,var(--secondary) 0deg 12deg,var(--blue) 12deg 24deg); border:2px solid var(--border); }
+.arcade-fighter .brawler-art { width:230px; height:230px; max-width:100%; filter:drop-shadow(0 10px 0 var(--shadow)); }
+.arcade-fighter>strong { font:900 32px 'Manrope',sans-serif; text-transform:uppercase; text-shadow:2px 3px var(--shadow); }
+.arcade-fighter>span:last-child { font-size:12px; color:var(--blue-deep); margin-top:4px; }
+.arcade-power { position:absolute; top:10px; left:10px; padding:6px 10px; background:var(--background); border:2px solid var(--blue-deep); border-radius:8px; font-size:11px; font-weight:900; }
+.arcade-event-picker { min-width:0; }
+.arcade-panel .event-grid { grid-template-columns:1fr; gap:10px; }
+.arcade-panel .event-card { display:grid; grid-template-columns:42px minmax(0,1fr); column-gap:12px; border:2px solid var(--border); border-bottom-width:5px; padding:12px; background:var(--card); }
+.arcade-panel .event-card .event-emblem { grid-row:1/3; display:grid; place-items:center; margin:0; color:var(--blue-deep); }
+.arcade-panel .event-card strong { font:900 16px 'Manrope',sans-serif; text-transform:uppercase; }
+.arcade-panel .event-card>span:last-child { font-size:11px; }
+.arcade-panel .event-card[aria-pressed='true'] { background:var(--blue); border-color:var(--blue-deep); }
+.arcade-play { min-height:58px; font-size:17px; font-weight:900; text-transform:uppercase; background:var(--arena-gold); border:2px solid var(--arena-gold); border-bottom:5px solid var(--shadow); color:var(--primary-foreground); flex:1; }
+.arcade-panel .battle-hud { background:var(--background); border:2px solid var(--border); border-radius:12px; padding:12px; align-items:center; font-size:12px; }
+.arcade-panel .battle-hud strong { display:block; color:var(--blue-deep); text-transform:uppercase; font-weight:900; font-size:15px; }
+.arcade-panel .battle-hud p:last-child strong { color:var(--destructive); }
+.hud-health-track { display:block; margin-top:5px; height:8px; background:var(--muted); border-radius:3px; overflow:hidden; }.hud-health-track>span { display:block; height:100%; background:var(--blue-deep); }.battle-hud p:last-child .hud-health-track>span { background:var(--destructive); margin-left:auto; }
+.arcade-panel .battle-clock { padding:10px; font:900 24px 'Manrope',sans-serif; color:var(--arena-gold); }
+.arcade-panel .battle-canvas { --wall:oklch(.65 .12 300); --bush:oklch(.72 .13 245); --storm:oklch(.55 .23 315); border:3px solid var(--background); box-shadow:0 6px 0 var(--shadow); border-radius:14px; }
+.arcade-panel .battle-pad { padding:8px; background:var(--blue); border:3px solid var(--blue-deep); border-radius:50%; box-shadow:0 5px 0 var(--shadow); }
+.arcade-panel .battle-pad button { border-radius:50%; background:var(--blue); border:2px solid var(--blue-deep); }
+.arcade-panel .battle-pad button:active { background:var(--blue-deep); color:var(--background); }
+.arcade-panel .battle-attack,.arcade-panel .battle-super { width:88px; height:88px; border-radius:50%; padding:8px; flex-direction:column; gap:3px; border:3px solid var(--background); box-shadow:0 5px 0 var(--shadow); font-weight:900; font-size:12px; }
+.arcade-panel .battle-attack { background:var(--destructive); color:var(--background); }.arcade-panel .battle-super { background:var(--arena-gold); color:var(--background); }.arcade-panel .battle-super:disabled { opacity:.55; }
+.arcade-panel .battle-result { background:radial-gradient(ellipse,var(--secondary),var(--background)); border:3px solid var(--arena-gold); padding:36px 20px; }.arcade-panel .battle-result h4 { font-size:36px; text-transform:uppercase; color:var(--arena-gold); }
+@media(max-width:700px) { .arcade-lobby { grid-template-columns:minmax(110px,.7fr) minmax(0,1fr); gap:12px; }.arcade-fighter { padding:32px 4px 14px; }.arcade-fighter .brawler-art { width:170px; height:170px; }.arcade-fighter>strong { font-size:24px; }.arcade-panel .event-card { grid-template-columns:24px minmax(0,1fr); gap:7px; padding:8px; }.arcade-panel .event-card strong { font-size:12px; }.arcade-panel .event-card>span:last-child { font-size:10px; }.arcade-panel .event-emblem svg { width:22px; }.arcade-panel .battle-controls { gap:8px; }.arcade-panel .battle-pad { grid-template-columns:repeat(3,36px); grid-template-rows:repeat(2,36px); }.arcade-panel .battle-attack,.arcade-panel .battle-super { width:68px; height:68px; }.arcade-panel .battle-buttons { gap:6px; }.arcade-panel .battle-clock { font-size:20px; padding:6px; } }

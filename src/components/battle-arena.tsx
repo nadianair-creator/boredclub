@@ -103,7 +103,7 @@ export function BattleArena({ me, rival, side, transport, live, map, event, onEn
     artwork.src = fighterAtlasUrl;
     const style = getComputedStyle(element);
     const color = (name: string) => style.getPropertyValue(name).trim() || 'gray';
-    const colors = { floor: color('--card'), line: color('--border'), me: color('--primary'), rival: color('--blue-deep'), text: color('--foreground'), hurt: color('--destructive'), track: color('--muted'), wall: color('--wall'), bush: color('--bush'), storm: color('--storm') };
+    const colors = { floor: color('--arena-floor'), tile: color('--arena-tile'), line: color('--arena-line'), me: color('--blue-deep'), rival: color('--destructive'), text: color('--foreground'), hurt: color('--destructive'), track: color('--muted'), wall: color('--wall'), bush: color('--bush'), storm: color('--storm') };
     const mine = brawlerStats(me.brawler, me.power); const theirs = brawlerStats(rival.brawler, rival.power);
     let position = spawnPoint(side); let hp = mine.hp;
     let rivalTarget = spawnPoint(side === 'a' ? 'b' : 'a'); let rivalShown = rivalTarget; let rivalHp = theirs.hp; let rivalShield = false;
@@ -136,13 +136,18 @@ export function BattleArena({ me, rival, side, transport, live, map, event, onEn
       context.globalAlpha = 1;
       context.fillStyle = colors.floor; context.fillRect(0, 0, ARENA.width, ARENA.height);
       context.strokeStyle = colors.line; context.lineWidth = 1;
-      for (let x = 100; x < ARENA.width; x += 100) { context.beginPath(); context.moveTo(x, 0); context.lineTo(x, ARENA.height); context.stroke(); }
-      for (let y = 100; y < ARENA.height; y += 100) { context.beginPath(); context.moveTo(0, y); context.lineTo(ARENA.width, y); context.stroke(); }
+      for (let x = 0; x < ARENA.width; x += 50) for (let y = 0; y < ARENA.height; y += 50) {
+        if ((x / 50 + y / 50) % 2 === 0) { context.fillStyle = colors.tile; context.fillRect(x, y, 50, 50); }
+        context.strokeRect(x, y, 50, 50);
+      }
+      context.strokeStyle = colors.me; context.lineWidth = 4; context.strokeRect(5, 5, ARENA.width - 10, ARENA.height - 10);
       for (const wall of map.walls) {
         context.globalAlpha = 0.3; context.fillStyle = colors.text; context.fillRect(wall.x + 5, wall.y + 7, wall.w, wall.h);
         context.globalAlpha = 1; context.fillStyle = colors.wall; context.fillRect(wall.x, wall.y, wall.w, wall.h);
         context.strokeStyle = colors.line; context.lineWidth = 2; context.strokeRect(wall.x, wall.y, wall.w, wall.h);
         context.globalAlpha = 0.25; context.fillStyle = colors.text; context.fillRect(wall.x + 2, wall.y + 2, wall.w - 4, 5); context.globalAlpha = 1;
+        context.strokeStyle = colors.line;
+        for (let y = wall.y + 24; y < wall.y + wall.h; y += 24) { context.beginPath(); context.moveTo(wall.x, y); context.lineTo(wall.x + wall.w, y); context.stroke(); }
       }
       const fighter = (point: Point, fill: string, name: string, id: string, health: number, max: number, shielded: boolean) => {
         // The feet stay anchored to the unchanged collision position.
@@ -151,22 +156,26 @@ export function BattleArena({ me, rival, side, transport, live, map, event, onEn
         if (shielded) { context.strokeStyle = colors.text; context.lineWidth = 3; context.beginPath(); context.ellipse(point.x, point.y - 15, 34, 42, 0, 0, Math.PI * 2); context.stroke(); }
         if (artwork.complete && artwork.naturalWidth > 0) {
           const cell = fighterCell(id);
-          context.drawImage(artwork, cell.x, cell.y, 256, 256, point.x - 44, point.y - 65, 88, 88);
+          context.drawImage(artwork, cell.x, cell.y, 256, 256, point.x - 54, point.y - 78, 108, 108);
         } else {
           context.fillStyle = fill; context.fillRect(point.x - 12, point.y - 25, 24, 28);
           context.beginPath(); context.arc(point.x, point.y - 34, 12, 0, Math.PI * 2); context.fill();
           context.fillRect(point.x - 12, point.y + 3, 8, 12); context.fillRect(point.x + 4, point.y + 3, 8, 12);
         }
-        context.fillStyle = colors.track; context.fillRect(point.x - 30, point.y - 72, 60, 6);
-        context.fillStyle = health / max < 0.3 ? colors.hurt : fill; context.fillRect(point.x - 30, point.y - 72, 60 * Math.max(0, health / max), 6);
-        context.fillStyle = colors.text; context.font = '700 13px sans-serif'; context.textAlign = 'center'; context.fillText(name, point.x, point.y - 79);
+        context.fillStyle = colors.track; context.fillRect(point.x - 34, point.y - 84, 68, 8);
+        context.fillStyle = health / max < 0.3 ? colors.hurt : fill; context.fillRect(point.x - 34, point.y - 84, 68 * Math.max(0, health / max), 8);
+        context.fillStyle = colors.text; context.font = '900 15px sans-serif'; context.textAlign = 'center'; context.fillText(name, point.x, point.y - 91);
       };
       if (!hiddenFrom(rivalShown, position, map.bushes)) fighter(rivalShown, colors.rival, rival.name, rival.brawler, rivalHp, theirs.hp, rivalShield);
       fighter(position, colors.me, 'You', me.brawler, hp, mine.hp, now < shieldUntil);
       const shots = (list: Bullet[], fill: string) => { context.fillStyle = fill; for (const bullet of list) { context.beginPath(); context.arc(bullet.x, bullet.y, ARENA.bulletRadius * (bullet.power > 1.5 ? 1.8 : bullet.lob ? 1.3 : 1), 0, Math.PI * 2); context.fill(); } };
       shots(myBullets, colors.me); shots(enemyBullets, colors.rival);
       context.globalAlpha = 0.72; context.fillStyle = colors.bush;
-      for (const bush of map.bushes) { context.beginPath(); context.roundRect(bush.x, bush.y, bush.w, bush.h, 18); context.fill(); }
+      for (const bush of map.bushes) {
+        context.beginPath(); context.roundRect(bush.x, bush.y, bush.w, bush.h, 18); context.fill();
+        context.strokeStyle = colors.bush; context.lineWidth = 4;
+        for (let x = bush.x + 12; x < bush.x + bush.w - 5; x += 18) for (let y = bush.y + 15; y < bush.y + bush.h - 5; y += 20) { context.beginPath(); context.moveTo(x - 5, y); context.lineTo(x, y - 8); context.lineTo(x + 5, y); context.stroke(); }
+      }
       if (event.storm) {
         context.globalAlpha = 0.38; context.fillStyle = colors.storm;
         context.beginPath(); context.rect(0, 0, ARENA.width, ARENA.height); context.arc(arenaCenter.x, arenaCenter.y, stormRadius(elapsed), 0, Math.PI * 2, true); context.fill('evenodd');
@@ -220,14 +229,14 @@ export function BattleArena({ me, rival, side, transport, live, map, event, onEn
     return () => { disposed = true; artwork.onload = null; ended = true; cancelAnimationFrame(frame); unsubscribe(); window.removeEventListener('keydown', keyDown); window.removeEventListener('keyup', keyUp); };
   }, [me.brawler, me.power, rival.brawler, rival.power, rival.name, side, transport, live, map, event]);
 
-  const hold = (direction: Pad) => ({ onPointerDown: () => { pad.current[direction] = true; }, onPointerUp: () => { pad.current[direction] = false; }, onPointerLeave: () => { pad.current[direction] = false; }, onPointerCancel: () => { pad.current[direction] = false; } });
+  const hold = (direction: Pad) => ({ onPointerDown: (pointer: React.PointerEvent<HTMLButtonElement>) => { pointer.currentTarget.setPointerCapture(pointer.pointerId); pad.current[direction] = true; }, onPointerUp: () => { pad.current[direction] = false; }, onLostPointerCapture: () => { pad.current[direction] = false; }, onPointerCancel: () => { pad.current[direction] = false; } });
   const stopAttack = () => { attack.current = false; };
   const percent = Math.round((hud.charge / SUPER_CHARGE) * 100);
   return <div className="battle" data-testid="battle-arena" data-art-ready={artReady}>
     <div className="battle-hud">
-      <p aria-label="Your health"><strong>You</strong> {hud.hp} / {myStats.hp}</p>
+      <p aria-label="Your health"><strong>You</strong> {hud.hp} / {myStats.hp}<span className="hud-health-track"><span style={{ width: `${hud.hp / myStats.hp * 100}%` }} /></span></p>
       <p aria-label="Time left" className="battle-clock">{hud.seconds}s</p>
-      <p aria-label="Rival health"><strong>{rival.name}</strong> {hud.rivalHp} / {rivalStats.hp}</p>
+      <p aria-label="Rival health"><strong>{rival.name}</strong> {hud.rivalHp} / {rivalStats.hp}<span className="hud-health-track"><span style={{ width: `${hud.rivalHp / rivalStats.hp * 100}%` }} /></span></p>
     </div>
     <canvas ref={canvas} width={ARENA.width} height={ARENA.height} className="battle-canvas" aria-label="Battle arena. Tap or click to shoot." onPointerDown={pointer => {
       const box = pointer.currentTarget.getBoundingClientRect();
@@ -243,7 +252,7 @@ export function BattleArena({ me, rival, side, transport, live, map, event, onEn
       <p className="panel-hint">Move with the arrows or W A S D. Hold Space or Attack to fire, or tap the arena to aim yourself. Landing hits charges your super ({superNames[myStats.super]}) — press E or Super when it’s full. Walls block straight shots, and bushes hide you until someone gets close.</p>
       <div className="battle-buttons">
         <button type="button" className="soft-button battle-super" aria-label={`Super move, ${percent}% charged`} disabled={percent < 100} onClick={() => { superPressed.current = true; }}><Zap size={18} /> {percent < 100 ? `Super ${percent}%` : 'Super!'}</button>
-        <button type="button" className="dark-button battle-attack" onPointerDown={() => { attack.current = true; }} onPointerUp={stopAttack} onPointerLeave={stopAttack} onPointerCancel={stopAttack}><Crosshair size={18} /> Attack</button>
+        <button type="button" className="dark-button battle-attack" onPointerDown={pointer => { pointer.currentTarget.setPointerCapture(pointer.pointerId); attack.current = true; }} onPointerUp={stopAttack} onLostPointerCapture={stopAttack} onPointerCancel={stopAttack}><Crosshair size={26} /> Attack</button>
       </div>
     </div>
   </div>;

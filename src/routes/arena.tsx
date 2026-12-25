@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { createFileRoute, type ErrorComponentProps } from '@tanstack/react-router';
 import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
-import { Coins, Gift, LogOut, Star, Swords, Trophy } from 'lucide-react';
+import { Coins, Crosshair, Gift, LogOut, Star, Swords, Trophy } from 'lucide-react';
 import { BrawlerArt } from '@/components/brawler-art';
 import { Button } from '@/components/ui/button';
 import { SiteHeader, SiteFooter } from '@/components/site-header';
@@ -32,10 +32,10 @@ function ArenaPage() {
       <SiteHeader active="arena" />
       <main className="page-main arena-page">
         <div className="eyebrow page-eyebrow">THE ARENA</div>
-        <h2 className="page-title">Coins &amp; brawlers <span>✳</span></h2>
-        <p className="page-lead">Collect coins, open star drops to unlock brawlers, then fight other players live for trophies across different events and maps.</p>
-        {checking ? <p role="status" className="panel-hint">Checking your account…</p> : !userId ? <SignInPanel /> : loading ? <p role="status" className="panel-hint">Loading your coins…</p> : player ? <PlayerPanel userId={userId} player={player} /> : <p role="alert" className="form-error">{error instanceof Error ? 'We couldn’t load your coins. Please refresh the page.' : 'We couldn’t load your coins.'}</p>}
+        <h2 className="page-title">Bored Brawl <span>✳</span></h2>
+        <p className="page-lead">Pick your fighter. Choose your event. Own the arena.</p>
         <BattleSection userId={userId} player={player} chosen={chosen} />
+        {checking ? <p role="status" className="panel-hint">Checking your account…</p> : !userId ? <SignInPanel /> : loading ? <p role="status" className="panel-hint">Loading your coins…</p> : player ? <PlayerPanel userId={userId} player={player} /> : <p role="alert" className="form-error">{error instanceof Error ? 'We couldn’t load your coins. Please refresh the page.' : 'We couldn’t load your coins.'}</p>}
         <section className="arena-panel" aria-label="Brawlers">
           <h3><Swords size={18} /> Brawlers</h3>
           <p className="panel-hint">Pick the brawler you want to fight with. Locked brawlers come from star drops; getting one you already own powers it up (level {MAX_POWER} is the top).</p>
@@ -187,14 +187,24 @@ function BattleSection({ userId, player, chosen }: { userId: string | null; play
   };
   const leave = () => { setFight(null); setResult(null); };
   const picked = findBrawler(chosen.id);
-  return <section className="arena-panel" aria-label="Battle">
+  return <section className="arena-panel arcade-panel" aria-label="Battle">
     <h3><Swords size={18} /> Battle</h3>
     {!fight && <>
-      <p className="panel-hint">Fighting with <strong>{picked?.name ?? 'Bolt'}</strong> (power {chosen.power}). Pick an event — each one plays on its own set of maps with walls and bushes. Knock out your rival, or have more health left when time runs out.</p>
-      <div className="event-grid" role="group" aria-label="Event">{arenaEvents.map(item => <button key={item.id} type="button" className="event-card" aria-pressed={eventId === item.id} disabled={Boolean(waitingId)} onClick={() => setEventId(item.id)}><strong>{item.name}</strong><span>{item.blurb}</span></button>)}</div>
+      <div className="arcade-lobby">
+        <div className="arcade-fighter">
+          <span className="arcade-power">POWER {chosen.power}</span>
+          <BrawlerArt id={chosen.id} />
+          <strong>{picked?.name ?? 'Bolt'}</strong>
+          <span>{picked ? attackNames[picked.attack] : 'Straight shot'}</span>
+        </div>
+        <div className="arcade-event-picker">
+          <p className="eyebrow">CHOOSE YOUR EVENT</p>
+          <div className="event-grid" role="group" aria-label="Event">{arenaEvents.map(item => <button key={item.id} type="button" className={`event-card event-${item.id}`} aria-pressed={eventId === item.id} disabled={Boolean(waitingId)} onClick={() => setEventId(item.id)}><span className="event-emblem" aria-hidden="true">{item.id === 'duel' ? <Swords size={26} /> : item.id === 'storm' ? <Star size={26} /> : <Crosshair size={26} />}</span><strong>{item.name}</strong><span>{item.blurb}</span></button>)}</div>
+        </div>
+      </div>
       <div className="inline-form arena-actions">
         {userId && player && <button className="dark-button" disabled={joinMutation.isPending || Boolean(waitingId)} onClick={() => joinMutation.mutate({ data: { brawler: chosen.id, event: eventId } })}><Swords size={17} /> Find a live battle</button>}
-        <button className="soft-button" disabled={Boolean(waitingId)} onClick={practice}>Practice against a bot</button>
+        <button className="dark-button arcade-play" disabled={Boolean(waitingId)} onClick={practice}><Swords size={22} /> Practice against a bot</button>
       </div>
       {!userId && <p className="panel-hint">Sign in above to fight real players and win coins and trophies. Practice is free and gives neither.</p>}
       {waitingId && <div className="arena-waiting"><p role="status">Looking for another player in {findEvent(eventId).name}…</p><p className="panel-hint">Live battles need someone else looking at the same time — ask a friend to open the Arena, pick the same event and press “Find a live battle” too.</p><button className="soft-button" onClick={stopLooking}>Stop looking</button></div>}
