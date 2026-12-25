@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Crosshair, Zap } from 'lucide-react';
+import { Crosshair, Zap } from 'lucide-react';
 import { ARENA, SUPER_CHARGE, activateAbility, activateGadget, combatState, gadgetKind, helperShots, incomingDamage, withPerk, advanceBullet, arenaCenter, attackShots, brawlerStats, clearLine, bulletAlive, bulletHits, chargeAfterHit, direction, hiddenFrom, inStorm, moveStep, parseBattleMessage, shotDamage, spawnPoint, stormRadius, superNames, superShots, timeUpResult, type ArenaEvent, type ArenaMap, type BattleMessage, type Bullet, type Fighter, type Point, type Shot } from '@/lib/brawl';
 import { supabase } from '@/integrations/supabase/client';
 import { fighterAtlasUrl, fighterCell } from '@/components/brawler-art';
@@ -82,10 +82,11 @@ export function createLiveTransport(battleId: string): Transport {
 
 const SEND_MS = 110;
 const SILENCE_MS = 8000;
-type Pad = 'up' | 'down' | 'left' | 'right';
 export function BattleArena({ me, rival, side, transport, live, map, event, onEnd }: { me: Fighter; rival: Fighter; side: 'a' | 'b'; transport: Transport; live: boolean; map: ArenaMap; event: ArenaEvent; onEnd: (result: BattleResult) => void }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const pad = useRef<Record<Pad, boolean>>({ up: false, down: false, left: false, right: false });
+  const joystick = useRef<Point>({ x: 0, y: 0 });
+  const joystickPointer = useRef<number | null>(null);
+  const [stick, setStick] = useState<Point>({ x: 0, y: 0 });
   const attack = useRef(false);
   const superPressed = useRef(false);
   const gadgetPressed = useRef(false);
@@ -126,7 +127,8 @@ export function BattleArena({ me, rival, side, transport, live, map, event, onEn
     const moveKeys = ['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd', ' ', 'e', 'g'];
     const keyDown = (keyEvent: KeyboardEvent) => { const key = keyEvent.key.toLowerCase(); if (!moveKeys.includes(key) || (keyEvent.target instanceof HTMLElement && /^(INPUT|TEXTAREA)$/.test(keyEvent.target.tagName))) return; keyEvent.preventDefault(); if (key === 'e') superPressed.current = true; else if (key === 'g') gadgetPressed.current = true; else keys.add(key); };
     const keyUp = (keyEvent: KeyboardEvent) => { keys.delete(keyEvent.key.toLowerCase()); };
-    window.addEventListener('keydown', keyDown); window.addEventListener('keyup', keyUp);
+    const clearControls = () => { keys.clear(); joystick.current = { x: 0, y: 0 }; joystickPointer.current = null; setStick({ x: 0, y: 0 }); attack.current = false; superPressed.current = false; gadgetPressed.current = false; };
+    window.addEventListener('keydown', keyDown); window.addEventListener('keyup', keyUp); window.addEventListener('blur', clearControls);
     const fire = (shots: Shot[], origin = position) => {
       for (const shot of shots) {
         myBullets.push({ x: origin.x, y: origin.y, dx: shot.dx, dy: shot.dy, travelled: 0, range: mine.range, power: shot.power, lob: shot.lob });
@@ -191,8 +193,7 @@ export function BattleArena({ me, rival, side, transport, live, map, event, onEn
       if (ended) return;
       const seconds = Math.min(0.05, (now - last) / 1000); last = now;
       const elapsed = (now - started) / 1000;
-      const held = pad.current;
-      const input = { x: (keys.has('arrowright') || keys.has('d') || held.right ? 1 : 0) - (keys.has('arrowleft') || keys.has('a') || held.left ? 1 : 0), y: (keys.has('arrowdown') || keys.has('s') || held.down ? 1 : 0) - (keys.has('arrowup') || keys.has('w') || held.up ? 1 : 0) };
+      const input = { x: (keys.has('arrowright') || keys.has('d') ? 1 : 0) - (keys.has('arrowleft') || keys.has('a') ? 1 : 0) + joystick.current.x, y: (keys.has('arrowdown') || keys.has('s') ? 1 : 0) - (keys.has('arrowup') || keys.has('w') ? 1 : 0) + joystick.current.y };
       position = moveStep(position, input, mine.speed * (elapsed < state.slowUntil ? 0.5 : 1), seconds, map.walls); state.position = position; state.hp = hp;
       const blend = 1 - Math.exp(-seconds * 14);
       rivalShown = { x: rivalShown.x + (rivalTarget.x - rivalShown.x) * blend, y: rivalShown.y + (rivalTarget.y - rivalShown.y) * blend };
@@ -229,10 +230,24 @@ export function BattleArena({ me, rival, side, transport, live, map, event, onEn
     };
     draw(started);
     frame = requestAnimationFrame(tick);
-    return () => { disposed = true; artwork.onload = null; ended = true; cancelAnimationFrame(frame); unsubscribe(); window.removeEventListener('keydown', keyDown); window.removeEventListener('keyup', keyUp); };
+    return () => { disposed = true; artwork.onload = null; ended = true; cancelAnimationFrame(frame); unsubscribe(); window.removeEventListener('keydown', keyDown); window.removeEventListener('keyup', keyUp); window.removeEventListener('blur', clearControls); };
   }, [me.brawler, me.power, me.perk, me.gadget, rival.brawler, rival.power, rival.name, side, transport, live, map, event]);
 
-  const hold = (direction: Pad) => ({ onPointerDown: (pointer: React.PointerEvent<HTMLButtonElement>) => { pointer.currentTarget.setPointerCapture(pointer.pointerId); pad.current[direction] = true; }, onPointerUp: () => { pad.current[direction] = false; }, onLostPointerCapture: () => { pad.current[direction] = false; }, onPointerCancel: () => { pad.current[direction] = false; } });
+  const moveStick = (pointer: React.PointerEvent<HTMLButtonElement>) => {
+    if (joystickPointer.current !== pointer.pointerId) return;
+    const box = pointer.currentTarget.getBoundingClientRect();
+    const radius = box.width * 0.28;
+    const x = pointer.clientX - box.left - box.width / 2;
+    const y = pointer.clientY - box.top - box.height / 2;
+    const distance = Math.hypot(x, y);
+    const scale = distance > radius ? radius / distance : 1;
+    setStick({ x: x * scale, y: y * scale });
+    joystick.current = distance < 8 ? { x: 0, y: 0 } : { x: x * scale / radius, y: y * scale / radius };
+  };
+  const stopStick = (pointer: React.PointerEvent<HTMLButtonElement>) => {
+    if (joystickPointer.current !== pointer.pointerId) return;
+    joystickPointer.current = null; joystick.current = { x: 0, y: 0 }; setStick({ x: 0, y: 0 });
+  };
   const stopAttack = () => { attack.current = false; };
   const percent = Math.round((hud.charge / SUPER_CHARGE) * 100);
   return <div className="battle" data-testid="battle-arena" data-art-ready={artReady}>
@@ -246,13 +261,11 @@ export function BattleArena({ me, rival, side, transport, live, map, event, onEn
       tapAim.current = { x: (pointer.clientX - box.left) * (ARENA.width / box.width), y: (pointer.clientY - box.top) * (ARENA.height / box.height) };
     }} />
     <div className="battle-controls">
-      <div className="battle-pad" role="group" aria-label="Move">
-        <button type="button" aria-label="Move up" className="pad-up" {...hold('up')}><ArrowUp size={20} /></button>
-        <button type="button" aria-label="Move left" className="pad-left" {...hold('left')}><ArrowLeft size={20} /></button>
-        <button type="button" aria-label="Move down" className="pad-down" {...hold('down')}><ArrowDown size={20} /></button>
-        <button type="button" aria-label="Move right" className="pad-right" {...hold('right')}><ArrowRight size={20} /></button>
-      </div>
-      <p className="panel-hint">Move with the arrows or W A S D. Hold Space or Attack to fire, or tap the arena to aim yourself. Landing hits charges your super ({superNames[myStats.super]}) — press E or Super when it’s full. Press G or Gadget for your selected trick (three uses, five seconds between uses). Walls block straight shots, and bushes hide you until someone gets close.</p>
+      <button type="button" className="battle-joystick" aria-label="Movement joystick" onPointerDown={pointer => { if (joystickPointer.current !== null) return; pointer.preventDefault(); joystickPointer.current = pointer.pointerId; pointer.currentTarget.setPointerCapture(pointer.pointerId); moveStick(pointer); }} onPointerMove={moveStick} onPointerUp={stopStick} onLostPointerCapture={stopStick} onPointerCancel={stopStick}>
+        <span className="joystick-knob" style={{ transform: `translate(${stick.x}px, ${stick.y}px)` }} /><span className="joystick-label">MOVE</span>
+      </button>
+      <p className="battle-keyboard-hint">↑ ↓ ← →<span>Arrow keys to move</span></p>
+      <p className="panel-hint">Drag the joystick on iPad, or use arrow keys or W A S D on a laptop. Hold Space or Attack to fire, or tap the arena to aim yourself. Landing hits charges your super ({superNames[myStats.super]}) — press E or Super when it’s full. Press G or Gadget for your selected trick (three uses, five seconds between uses). Walls block straight shots, and bushes hide you until someone gets close.</p>
       <div className="battle-buttons">
         <button type="button" className="soft-button battle-gadget" disabled={hud.gadgets <= 0} onClick={() => { gadgetPressed.current = true; }}>Gadget · {hud.gadgets}</button>
         <button type="button" className="soft-button battle-super" aria-label={`Super move, ${percent}% charged`} disabled={percent < 100} onClick={() => { superPressed.current = true; }}><Zap size={18} /> {percent < 100 ? `Super ${percent}%` : 'Super!'}</button>

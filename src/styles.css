@@ -286,9 +286,12 @@ h2 { letter-spacing: -1px; }
 .hud-health-track { display:block; margin-top:5px; height:8px; background:var(--muted); border-radius:3px; overflow:hidden; }.hud-health-track>span { display:block; height:100%; background:var(--blue-deep); }.battle-hud p:last-child .hud-health-track>span { background:var(--destructive); margin-left:auto; }
 .arcade-panel .battle-clock { padding:10px; font:900 24px 'Manrope',sans-serif; color:var(--arena-gold); }
 .arcade-panel .battle-canvas { --wall:oklch(.65 .12 300); --bush:oklch(.72 .13 245); --storm:oklch(.55 .23 315); border:3px solid var(--background); box-shadow:0 6px 0 var(--shadow); border-radius:14px; }
-.arcade-panel .battle-pad { padding:8px; background:var(--blue); border:3px solid var(--blue-deep); border-radius:50%; box-shadow:0 5px 0 var(--shadow); }
-.arcade-panel .battle-pad button { border-radius:50%; background:var(--blue); border:2px solid var(--blue-deep); }
-.arcade-panel .battle-pad button:active { background:var(--blue-deep); color:var(--background); }
+.battle-joystick { display:none; position:relative; width:124px; height:124px; flex-shrink:0; border:3px solid var(--blue-deep); border-radius:50%; background:var(--blue); box-shadow:inset 0 0 20px var(--gaming-glow),0 5px 0 var(--shadow); touch-action:none; user-select:none; }
+.joystick-knob { position:absolute; top:calc(50% - 24px); left:calc(50% - 24px); width:48px; height:48px; border-radius:50%; background:var(--blue-deep); border:3px solid var(--foreground); box-shadow:0 4px 0 var(--shadow); pointer-events:none; }
+.joystick-label { position:absolute; bottom:8px; left:0; width:100%; color:var(--foreground); font-size:10px; font-weight:900; pointer-events:none; }
+.battle-keyboard-hint { color:var(--blue-deep); text-align:center; font-size:24px; font-weight:900; }
+.battle-keyboard-hint span { display:block; font-size:11px; color:var(--foreground); }
+@media(any-pointer:coarse) { .battle-joystick { display:block; }.battle-keyboard-hint { display:none; } }
 .arcade-panel .battle-attack,.arcade-panel .battle-super { width:88px; height:88px; border-radius:50%; padding:8px; flex-direction:column; gap:3px; border:3px solid var(--background); box-shadow:0 5px 0 var(--shadow); font-weight:900; font-size:12px; }
 .arcade-panel .battle-attack { background:var(--destructive); color:var(--background); }.arcade-panel .battle-super { background:var(--arena-gold); color:var(--background); }.arcade-panel .battle-super:disabled { opacity:.55; }
 .arcade-panel .battle-result { background:radial-gradient(ellipse,var(--secondary),var(--background)); border:3px solid var(--arena-gold); padding:36px 20px; }.arcade-panel .battle-result h4 { font-size:36px; text-transform:uppercase; color:var(--arena-gold); }
