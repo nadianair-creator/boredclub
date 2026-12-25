@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { createFileRoute, type ErrorComponentProps } from '@tanstack/react-router';
 import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
-import { Coins, Gift, Lock, LogOut, Star, Swords, Trophy } from 'lucide-react';
+import { Coins, Gift, LogOut, Star, Swords, Trophy } from 'lucide-react';
+import { BrawlerArt } from '@/components/brawler-art';
 import { Button } from '@/components/ui/button';
 import { SiteHeader, SiteFooter } from '@/components/site-header';
 import { BattleArena, createBotTransport, createLiveTransport, type BattleResult } from '@/components/battle-arena';
@@ -42,7 +43,7 @@ function ArenaPage() {
             const mine = owned.find(item => item.id === brawler.id);
             const stats = brawlerStats(brawler.id, mine?.power ?? 1);
             return <button key={brawler.id} type="button" className={`brawler-card ${brawler.rarity} ${chosen.id === brawler.id ? 'selected' : ''}`} disabled={!mine} aria-pressed={chosen.id === brawler.id} aria-label={`${brawler.name}, ${brawler.rarity}${mine ? `, power ${mine.power}, ${mine.trophies} trophies` : ', locked'}`} onClick={() => setPicked(brawler.id)}>
-              <span className="brawler-face" aria-hidden="true">{mine ? brawler.name.slice(0, 1) : <Lock size={20} />}</span>
+              <span className="brawler-face" aria-hidden="true"><BrawlerArt id={brawler.id} /></span>
               <strong>{brawler.name}</strong>
               <small>{brawler.rarity}{mine ? ` · power ${mine.power}` : ' · locked'}</small>
               <span className="brawler-blurb">{brawler.blurb}</span>
