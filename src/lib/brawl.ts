@@ -7,6 +7,7 @@ export const EARN_AMOUNT = 5;
 export const EARN_MIN_SECONDS = 20;
 export const DAILY_EARN_CAP = 400;
 export const STAR_DROP_COST = 100;
+export const ABILITY_COST = 1000;
 export const WIN_REWARD = 25;
 export const MAX_POWER = 10;
 export const MAXED_REFUND = 50;
@@ -37,6 +38,7 @@ export const gadgetNames: Record<GadgetKind, string> = { heal: 'Restore 25% heal
 export const perkNames: Record<PerkKind, string> = { speed: '+10% movement speed', health: '+10% max health', reload: '15% faster reload', damage: '+10% damage' };
 export const abilityTitle = (description: string) => description.replace(/^\d+\.\s*/, '').split(' (')[0] ?? description;
 export function withPerk(stats: ReturnType<typeof brawlerStats>, choice = 0) {
+  if (choice !== 0 && choice !== 1) return stats;
   const perk = perkKind(stats.starPowers[choice] ?? '');
   return { ...stats, hp: Math.round(stats.hp * (perk === 'health' ? 1.1 : 1)), damage: Math.round(stats.damage * (perk === 'damage' ? 1.1 : 1)), speed: stats.speed * (perk === 'speed' ? 1.1 : 1), reload: stats.reload * (perk === 'reload' ? 0.85 : 1) };
 }
@@ -223,7 +225,9 @@ export function rollStarDrop(random: () => number): StarDropRoll {
 const blockedWords = ['fuck', 'shit', 'bitch', 'nigg', 'fag', 'cunt', 'rape', 'nazi', 'porn', 'sex'];
 export const nicknameInput = z.object({ nickname: z.string().trim().regex(/^[A-Za-z0-9 _-]{3,16}$/, 'Use 3–16 letters, numbers, spaces, - or _.').refine(value => !blockedWords.some(word => value.toLowerCase().replace(/[^a-z]/g, '').includes(word)), 'Please choose a friendlier nickname.') });
 export const eventIds = ['duel', 'storm', 'glass'] as const;
-export const brawlerInput = z.object({ brawler: z.string().refine(isBrawlerId, 'Unknown brawler.'), event: z.enum(eventIds).default('duel') });
+const abilitySlot = z.number().int().min(-1).max(1);
+export const abilityInput = z.object({ brawler: z.string().refine(isBrawlerId, 'Unknown brawler.'), kind: z.enum(['perk', 'gadget']), slot: z.number().int().min(0).max(1) });
+export const brawlerInput = z.object({ brawler: z.string().refine(isBrawlerId, 'Unknown brawler.'), event: z.enum(eventIds).default('duel'), perk: abilitySlot.default(-1), gadget: abilitySlot.default(-1) });
 export const leaderboardInput = z.object({ by: z.enum(['coins', 'trophies']).default('coins') });
 export const battleIdInput = z.object({ id: z.string().uuid() });
 export const earnInput = z.object({ source: z.enum(['game', 'video']) });
@@ -246,6 +250,12 @@ export function parseBattleMessage(raw: unknown): BattleMessage | null {
 }
 
 export type PlayerBrawler = { id: string; power: number; trophies: number };
-export type PlayerState = { nickname: string; coins: number; totalEarned: number; wins: number; trophies: number; earnedToday: number; dailyAwarded: boolean; brawlers: PlayerBrawler[] };
+export type OwnedAbility = { brawler: string; kind: 'perk' | 'gadget'; slot: number };
+export const ownsAbility = (abilities: OwnedAbility[], brawler: string, kind: OwnedAbility['kind'], slot: number) => abilities.some(item => item.brawler === brawler && item.kind === kind && item.slot === slot);
+export function battleLoadout(abilities: OwnedAbility[], brawler: string, perk: number, gadget: number, practice: boolean) {
+  const allowed = (kind: OwnedAbility['kind'], slot: number) => (slot === 0 || slot === 1) && (practice || ownsAbility(abilities, brawler, kind, slot)) ? slot : -1;
+  return { perk: allowed('perk', perk), gadget: allowed('gadget', gadget) };
+}
+export type PlayerState = { nickname: string; coins: number; totalEarned: number; wins: number; trophies: number; earnedToday: number; dailyAwarded: boolean; brawlers: PlayerBrawler[]; abilities: OwnedAbility[] };
 export type Fighter = { brawler: string; power: number; name: string; perk?: number; gadget?: number };
 export type BattleView = { id: string; status: 'waiting' | 'active' | 'done'; side: 'a' | 'b'; me: Fighter; rival: Fighter | null; winner: 'me' | 'rival' | null; reward: number; event: EventId; trophies: number };

@@ -81,3 +81,11 @@ it('limits gadgets to three uses with five seconds between activations', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Gadget · 1' })); tick(10500);
   expect(screen.getByRole('button', { name: 'Gadget · 0' })).toBeDisabled();
 });
+
+it('does not activate a gadget in a live loadout with no purchased gadget', () => {
+  cleanup();
+  render(<BattleArena me={{ brawler: 'bolt', power: 1, name: 'You', perk: -1, gadget: -1 }} rival={{ brawler: 'frost', power: 1, name: 'Rival', perk: -1, gadget: -1 }} side="a" transport={transport} live={true} map={arenaMaps[0]!} event={arenaEvents[0]!} onEnd={() => {}} />);
+  expect(screen.getByRole('button', { name: 'Gadget · 0' })).toBeDisabled();
+  fireEvent.keyDown(window, { key: 'g' }); tick(240);
+  expect(send.mock.calls.some(([message]) => message.t === 'b')).toBe(false);
+});

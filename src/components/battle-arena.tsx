@@ -10,7 +10,7 @@ export type Transport = { send: (message: BattleMessage) => void; subscribe: (li
 /** A computer-controlled rival that follows the same rules, for practice without another player. */
 export function createBotTransport(bot: Fighter, player: Fighter, map: ArenaMap, event: ArenaEvent): Transport {
   const stats = withPerk(brawlerStats(bot.brawler, bot.power), bot.perk);
-  let playerStats = withPerk(brawlerStats(player.brawler, player.power), player.perk);
+  const playerStats = withPerk(brawlerStats(player.brawler, player.power), player.perk);
   const listeners = new Set<(message: BattleMessage) => void>();
   const emit = (message: BattleMessage) => listeners.forEach(listener => listener(message));
   const state = combatState(spawnPoint('b'), stats.hp); let position = state.position; let target = spawnPoint('a'); let charge = 0; let sinceSuper = 0; let gadgetUses = 3; let outgoing: Bullet[] = []; let targetHidden = false;
@@ -60,7 +60,7 @@ export function createBotTransport(bot: Fighter, player: Fighter, map: ArenaMap,
 
   }, STEP * 1000);
   return {
-    send: message => { if (message.t === 's') { target = { x: message.x, y: message.y }; targetHidden = Boolean(message.hidden); playerStats = withPerk(brawlerStats(player.brawler, player.power), message.perk ?? player.perk); } if (message.t === 'b') incoming.push({ x: message.x, y: message.y, dx: message.dx, dy: message.dy, travelled: 0, range: playerStats.range, power: message.p, lob: message.l }); },
+    send: message => { if (message.t === 's') { target = { x: message.x, y: message.y }; targetHidden = Boolean(message.hidden); } if (message.t === 'b') incoming.push({ x: message.x, y: message.y, dx: message.dx, dy: message.dy, travelled: 0, range: playerStats.range, power: message.p, lob: message.l }); },
     subscribe: listener => { listeners.add(listener); return () => { listeners.delete(listener); }; },
     close: () => { stopped = true; clearInterval(timer); listeners.clear(); },
   };
@@ -95,7 +95,7 @@ export function BattleArena({ me, rival, side, transport, live, map, event, onEn
   finish.current = onEnd;
   const myStats = withPerk(brawlerStats(me.brawler, me.power), me.perk);
   const rivalStats = withPerk(brawlerStats(rival.brawler, rival.power), rival.perk);
-  const [hud, setHud] = useState({ hp: myStats.hp, rivalHp: rivalStats.hp, seconds: event.seconds, charge: 0, gadgets: 3, rivalMax: rivalStats.hp });
+  const [hud, setHud] = useState({ hp: myStats.hp, rivalHp: rivalStats.hp, seconds: event.seconds, charge: 0, gadgets: me.gadget === -1 ? 0 : 3, rivalMax: rivalStats.hp });
   const [artReady, setArtReady] = useState(false);
 
   useEffect(() => {
@@ -108,8 +108,8 @@ export function BattleArena({ me, rival, side, transport, live, map, event, onEn
     const style = getComputedStyle(element);
     const color = (name: string) => style.getPropertyValue(name).trim() || 'gray';
     const colors = { floor: color('--arena-floor'), tile: color('--arena-tile'), line: color('--arena-line'), me: color('--blue-deep'), rival: color('--destructive'), text: color('--foreground'), hurt: color('--destructive'), track: color('--muted'), wall: color('--wall'), bush: color('--bush'), storm: color('--storm') };
-    const mine = withPerk(brawlerStats(me.brawler, me.power), me.perk); let theirs = withPerk(brawlerStats(rival.brawler, rival.power), rival.perk);
-    const state = combatState(spawnPoint(side), mine.hp); let position = state.position; let hp = state.hp; let gadgetUses = 3; let lastGadget = -Infinity;
+    const mine = withPerk(brawlerStats(me.brawler, me.power), me.perk); const theirs = withPerk(brawlerStats(rival.brawler, rival.power), rival.perk);
+    const state = combatState(spawnPoint(side), mine.hp); let position = state.position; let hp = state.hp; let gadgetUses = me.gadget === -1 ? 0 : 3; let lastGadget = -Infinity;
     let rivalTarget = spawnPoint(side === 'a' ? 'b' : 'a'); let rivalShown = rivalTarget; let rivalHp = theirs.hp; let rivalShield = false; let rivalHiddenAbility = false;
     let myBullets: Bullet[] = []; let enemyBullets: Bullet[] = [];
     let charge = 0; let lastAim = direction(position, rivalTarget);
@@ -120,7 +120,7 @@ export function BattleArena({ me, rival, side, transport, live, map, event, onEn
     const unsubscribe = transport.subscribe(message => {
       if (ended) return;
       lastHeard = performance.now();
-      if (message.t === 's') { rivalTarget = { x: message.x, y: message.y }; theirs = withPerk(brawlerStats(rival.brawler, rival.power), message.perk ?? rival.perk); rivalHp = Math.min(theirs.hp, message.hp); rivalShield = message.sh; rivalHiddenAbility = Boolean(message.hidden); if (rivalHp <= 0) end('win'); }
+      if (message.t === 's') { rivalTarget = { x: message.x, y: message.y }; rivalHp = Math.min(theirs.hp, message.hp); rivalShield = message.sh; rivalHiddenAbility = Boolean(message.hidden); if (rivalHp <= 0) end('win'); }
       else if (message.t === 'b') enemyBullets.push({ x: message.x, y: message.y, dx: message.dx, dy: message.dy, travelled: 0, range: theirs.range, power: message.p, lob: message.l });
       else end('win');
     });

@@ -20,8 +20,12 @@ export type Database = {
           brawler_b: string | null
           created_at: string
           event: string
+          gadget_a: number
+          gadget_b: number
           id: string
           last_seen: string
+          perk_a: number
+          perk_b: number
           player_a: string
           player_b: string | null
           power_a: number
@@ -39,8 +43,12 @@ export type Database = {
           brawler_b?: string | null
           created_at?: string
           event?: string
+          gadget_a?: number
+          gadget_b?: number
           id?: string
           last_seen?: string
+          perk_a?: number
+          perk_b?: number
           player_a: string
           player_b?: string | null
           power_a: number
@@ -57,8 +65,12 @@ export type Database = {
           brawler_b?: string | null
           created_at?: string
           event?: string
+          gadget_a?: number
+          gadget_b?: number
           id?: string
           last_seen?: string
+          perk_a?: number
+          perk_b?: number
           player_a?: string
           player_b?: string | null
           power_a?: number
@@ -164,6 +176,36 @@ export type Database = {
           name?: string
         }
         Relationships: []
+      }
+      player_abilities: {
+        Row: {
+          brawler_id: string
+          kind: string
+          player_code: string
+          slot: number
+        }
+        ComputedFields: never
+        Insert: {
+          brawler_id: string
+          kind: string
+          player_code: string
+          slot: number
+        }
+        Update: {
+          brawler_id?: string
+          kind?: string
+          player_code?: string
+          slot?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "player_abilities_player_code_brawler_id_fkey"
+            columns: ["player_code", "brawler_id"]
+            isOneToOne: false
+            referencedRelation: "player_brawlers"
+            referencedColumns: ["player_code", "brawler_id"]
+          },
+        ]
       }
       player_brawlers: {
         Row: {
@@ -315,6 +357,16 @@ export type Database = {
         Args: { p: string; p_brawler: string; p_event: string }
         Returns: string
       }
+      battle_join_loadout: {
+        Args: {
+          p: string
+          p_brawler: string
+          p_event: string
+          p_gadget: number
+          p_perk: number
+        }
+        Returns: string
+      }
       battle_lose: {
         Args: { b: string; p: string; p_cap: number; p_reward: number }
         Returns: boolean
@@ -339,6 +391,10 @@ export type Database = {
           p_won: boolean
         }
         Returns: number
+      }
+      player_buy_ability: {
+        Args: { p: string; p_brawler: string; p_kind: string; p_slot: number }
+        Returns: boolean
       }
       player_earn: {
         Args: {

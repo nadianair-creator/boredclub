@@ -1,16 +1,27 @@
-import { BATTLE_SECONDS, TROPHY_LOSS, TROPHY_WIN, findEvent, DAILY_EARN_CAP, DAILY_REWARD, EARN_AMOUNT, EARN_MIN_SECONDS, MAXED_REFUND, MAX_POWER, STARTER_BRAWLER, STAR_DROP_COST, WIN_REWARD, findBrawler, rollStarDrop, type BattleView, type PlayerState } from './brawl';
+import { ABILITY_COST, BATTLE_SECONDS, TROPHY_LOSS, TROPHY_WIN, findEvent, DAILY_EARN_CAP, DAILY_REWARD, EARN_AMOUNT, EARN_MIN_SECONDS, MAXED_REFUND, MAX_POWER, STARTER_BRAWLER, STAR_DROP_COST, WIN_REWARD, findBrawler, rollStarDrop, type BattleView, type PlayerState } from './brawl';
 
 // Every helper takes the user id verified by the sign-in check; never a client-sent one.
 async function admin() { return (await import('@/integrations/supabase/client.server')).supabaseAdmin; }
 async function readPlayer(userId: string, dailyAwarded = false): Promise<PlayerState> {
   const db = await admin();
-  const [player, owned] = await Promise.all([
+  const [player, owned, abilities] = await Promise.all([
     db.from('players').select('nickname,coins,total_earned,wins,trophies,earn_day,earned_today').eq('player_code', userId).maybeSingle(),
     db.from('player_brawlers').select('brawler_id,power,trophies').eq('player_code', userId).order('created_at'),
+    db.from('player_abilities').select('brawler_id,kind,slot').eq('player_code', userId).order('brawler_id').order('kind').order('slot').limit(500),
   ]);
-  if (player.error || owned.error || !player.data) throw new Error('Could not load your coins. Please try again.');
+  if (player.error || owned.error || abilities.error || !player.data) throw new Error('Could not load your coins. Please try again.');
   const today = new Date().toISOString().slice(0, 10);
-  return { nickname: player.data.nickname, coins: player.data.coins, totalEarned: player.data.total_earned, wins: player.data.wins, trophies: player.data.trophies, earnedToday: player.data.earn_day === today ? player.data.earned_today : 0, dailyAwarded, brawlers: owned.data.map(row => ({ id: row.brawler_id, power: row.power, trophies: row.trophies })) };
+  return { nickname: player.data.nickname, coins: player.data.coins, totalEarned: player.data.total_earned, wins: player.data.wins, trophies: player.data.trophies, earnedToday: player.data.earn_day === today ? player.data.earned_today : 0, dailyAwarded, brawlers: owned.data.map(row => ({ id: row.brawler_id, power: row.power, trophies: row.trophies })), abilities: abilities.data.flatMap(row => row.kind === 'perk' || row.kind === 'gadget' ? [{ brawler: row.brawler_id, kind: row.kind, slot: row.slot }] : []) };
+}
+export async function buyAbility(userId: string, brawler: string, kind: 'perk' | 'gadget', slot: number) {
+  const db = await admin();
+  const { data, error } = await db.rpc('player_buy_ability', { p: userId, p_brawler: brawler, p_kind: kind, p_slot: slot });
+  if (error) {
+    if (error.message.includes('not_enough_coins')) return { ok: false as const, message: `You need ${ABILITY_COST.toLocaleString('en-US')} coins for this ability.` };
+    if (error.message.includes('not_owned')) return { ok: false as const, message: 'Unlock this fighter with a star drop first. You can still try its abilities in practice.' };
+    throw new Error('Could not buy this ability. Please try again.');
+  }
+  return { ok: true as const, player: await readPlayer(userId), message: data ? 'Ability unlocked! It is now available in live fights.' : 'You already own this ability. No coins were spent.' };
 }
 export async function enterPlayer(userId: string) {
   const db = await admin();
@@ -54,7 +65,7 @@ export async function topPlayers(by: 'coins' | 'trophies') {
 
 export async function battleView(userId: string, id: string): Promise<BattleView | null> {
   const db = await admin();
-  const { data: battle, error } = await db.from('battles').select('id,player_a,brawler_a,power_a,player_b,brawler_b,power_b,status,winner,reward,started_at,event,trophies_won,trophies_lost').eq('id', id).maybeSingle();
+  const { data: battle, error } = await db.from('battles').select('id,player_a,brawler_a,power_a,perk_a,gadget_a,player_b,brawler_b,power_b,perk_b,gadget_b,status,winner,reward,started_at,event,trophies_won,trophies_lost').eq('id', id).maybeSingle();
   if (error) throw new Error('Could not load the battle. Please try again.');
   if (!battle || (battle.player_a !== userId && battle.player_b !== userId)) return null;
   const side = battle.player_a === userId ? 'a' : 'b';
@@ -67,15 +78,16 @@ export async function battleView(userId: string, id: string): Promise<BattleView
   const ids = [battle.player_a, battle.player_b].filter((value): value is string => Boolean(value));
   const { data: names } = await db.from('players').select('player_code,nickname').in('player_code', ids);
   const nameOf = (code: string | null) => names?.find(row => row.player_code === code)?.nickname ?? 'Player';
-  const a = { brawler: battle.brawler_a, power: battle.power_a, name: nameOf(battle.player_a) };
-  const b = battle.player_b && battle.brawler_b && battle.power_b ? { brawler: battle.brawler_b, power: battle.power_b, name: nameOf(battle.player_b) } : null;
+  const a = { brawler: battle.brawler_a, power: battle.power_a, name: nameOf(battle.player_a), perk: battle.perk_a, gadget: battle.gadget_a };
+  const b = battle.player_b && battle.brawler_b && battle.power_b ? { brawler: battle.brawler_b, power: battle.power_b, name: nameOf(battle.player_b), perk: battle.perk_b, gadget: battle.gadget_b } : null;
   const status = battle.status === 'active' || battle.status === 'done' ? battle.status : 'waiting';
   if (side === 'b' && !b) return null;
   return { id: battle.id, status, side, me: side === 'a' ? a : b!, rival: side === 'a' ? b : a, winner: battle.winner ? (battle.winner === userId ? 'me' : 'rival') : null, reward: battle.winner === userId ? battle.reward : 0, event: findEvent(battle.event).id, trophies: !battle.winner ? 0 : battle.winner === userId ? battle.trophies_won : -battle.trophies_lost };
 }
-export async function joinQueue(userId: string, brawler: string, event: string) {
+export async function joinQueue(userId: string, brawler: string, event: string, perk: number, gadget: number) {
   const db = await admin();
-  const { data, error } = await db.rpc('battle_join_event', { p: userId, p_brawler: brawler, p_event: findEvent(event).id });
+  const { data, error } = await db.rpc('battle_join_loadout', { p: userId, p_brawler: brawler, p_event: findEvent(event).id, p_perk: perk, p_gadget: gadget });
+  if (error?.message.includes('ability_not_owned')) throw new Error('Buy the selected abilities before using them in a live battle.');
   if (error || !data) throw new Error(error?.message.includes('not_owned') ? 'You haven’t unlocked that brawler yet.' : 'Could not find a battle. Please try again.');
   const view = await battleView(userId, data);
   if (!view) throw new Error('Could not find a battle. Please try again.');

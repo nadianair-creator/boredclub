@@ -11,8 +11,8 @@ import { usePlayer } from '@/hooks/use-player';
 import { lovable } from '@/integrations/lovable/index';
 import { supabase } from '@/integrations/supabase/client';
 import { leaderboardQueryOptions, playerKey } from '@/lib/arena-queries';
-import { cancelBattle, getBattle, joinBattle, loseBattle, openStarDrop, setNickname } from '@/lib/arena.functions';
-import { DAILY_EARN_CAP, DAILY_REWARD, EARN_AMOUNT, MAX_POWER, STARTER_BRAWLER, STAR_DROP_COST, TROPHY_LOSS, TROPHY_WIN, WIN_REWARD, abilityTitle, gadgetKind, gadgetNames, perkKind, perkNames, arenaEvents, attackNames, brawlerStats, brawlers, findBrawler, findEvent, mapForBattle, nicknameInput, rankFor, superNames, type BattleView, type EventId, type Fighter, type PlayerState } from '@/lib/brawl';
+import { cancelBattle, getBattle, joinBattle, loseBattle, openStarDrop, purchaseAbility, setNickname } from '@/lib/arena.functions';
+import { ABILITY_COST, battleLoadout, ownsAbility, DAILY_EARN_CAP, DAILY_REWARD, EARN_AMOUNT, MAX_POWER, STARTER_BRAWLER, STAR_DROP_COST, TROPHY_LOSS, TROPHY_WIN, WIN_REWARD, abilityTitle, gadgetKind, gadgetNames, perkKind, perkNames, arenaEvents, attackNames, brawlerStats, brawlers, findBrawler, findEvent, mapForBattle, nicknameInput, rankFor, superNames, type Brawler, type BattleView, type EventId, type Fighter, type PlayerState } from '@/lib/brawl';
 
 export const Route = createFileRoute('/arena')({
   validateSearch: (raw: Record<string, unknown>): { q?: string; page?: number } => ({ ...(typeof raw['q'] === 'string' && raw['q'] ? { q: raw['q'] } : {}), ...(typeof raw['page'] === 'number' && Number.isFinite(raw['page']) ? { page: raw['page'] } : {}) }),
@@ -43,13 +43,7 @@ function ArenaPage() {
         <h2 className="page-title">Bored Brawl <span>✳</span></h2>
         <p className="page-lead">Pick your fighter. Choose your event. Own the arena.</p>
         <BattleSection userId={userId} player={player} chosen={{ ...chosen, perk, gadget }} />
-        <section className="arena-panel fighter-loadout" aria-label="Fighter abilities">
-          <h3>{selected.name} · Abilities</h3>
-          <p className="panel-hint"><strong>{abilityTitle(selected.superDescription)}</strong> — Arena version: {superNames[selected.super]}.</p>
-          <div className="loadout-columns"><div><h4>Choose a star power</h4>{selected.starPowers.map((item, index) => <button key={item} type="button" className="soft-button loadout-option" aria-pressed={perk === index} onClick={() => setPerk(index)}><strong>{abilityTitle(item)}</strong><span>{perkNames[perkKind(item)]}</span></button>)}</div>
-          <div><h4>Choose a gadget</h4>{selected.gadgets.map((item, index) => <button key={item} type="button" className="soft-button loadout-option" aria-pressed={gadget === index} onClick={() => setGadget(index)}><strong>{abilityTitle(item)}</strong><span>{gadgetNames[gadgetKind(item)]} · 3 uses</span></button>)}</div></div>
-          <p className="panel-hint">These are simplified Arena versions, not exact copies of every spreadsheet effect. Stats are balanced for Bored Club. Try any fighter in practice; live battles require an unlocked fighter.</p>
-        </section>
+        <AbilityShop key={`${userId ?? 'guest'}-${selected.id}`} userId={userId} player={player} selected={selected} perk={perk} gadget={gadget} onPerk={setPerk} onGadget={setGadget} />
         {checking ? <p role="status" className="panel-hint">Checking your account…</p> : !userId ? <SignInPanel /> : loading ? <p role="status" className="panel-hint">Loading your coins…</p> : player ? <PlayerPanel userId={userId} player={player} /> : <p role="alert" className="form-error">{error instanceof Error ? 'We couldn’t load your coins. Please refresh the page.' : 'We couldn’t load your coins.'}</p>}
         <section className="arena-panel" aria-label="Brawlers">
           <h3><Swords size={18} /> All {brawlers.length} fighters</h3>
@@ -109,6 +103,34 @@ function SignInPanel() {
       </Button>
     </div>
     {problem && <p role="alert" className="form-error">{problem}</p>}
+  </section>;
+}
+
+function AbilityShop({ userId, player, selected, perk, gadget, onPerk, onGadget }: { userId: string | null; player: PlayerState | null; selected: Brawler; perk: number; gadget: number; onPerk: (slot: number) => void; onGadget: (slot: number) => void }) {
+  const queryClient = useQueryClient();
+  const buy = useServerFn(purchaseAbility);
+  const [message, setMessage] = useState('');
+  const purchase = useMutation({ mutationFn: buy, onSuccess: result => { setMessage(result.message); if (result.ok) { queryClient.setQueryData(playerKey(userId), result.player); void queryClient.invalidateQueries({ queryKey: playerKey(userId) }); } } });
+  const fighterOwned = Boolean(player?.brawlers.some(item => item.id === selected.id));
+  const price = ABILITY_COST.toLocaleString('en-US');
+  const options = (kind: 'perk' | 'gadget', items: string[], choice: number, choose: (slot: number) => void) => items.map((item, slot) => {
+    const owned = ownsAbility(player?.abilities ?? [], selected.id, kind, slot);
+    const title = abilityTitle(item);
+    const label = kind === 'perk' ? 'star power' : 'gadget';
+    return <div key={item} className="ability-shop-item">
+      <button type="button" className="soft-button loadout-option" aria-pressed={choice === slot} onClick={() => choose(slot)}><strong>{title}</strong><span>{kind === 'perk' ? perkNames[perkKind(item)] : `${gadgetNames[gadgetKind(item)]} · 3 uses`}</span><span>{owned ? 'Owned · available in live fights' : 'Free trial in practice · locked in live fights'}</span></button>
+      {!owned && <button type="button" className="dark-button ability-buy" aria-label={`Buy ${title} ${label} for ${price} coins`} disabled={!userId || !fighterOwned || !player || player.coins < ABILITY_COST || purchase.isPending} onClick={() => { setMessage(''); purchase.mutate({ data: { brawler: selected.id, kind, slot } }); }}><Coins size={16} /> Buy · {price} coins</button>}
+    </div>;
+  });
+  return <section className="arena-panel fighter-loadout" aria-label="Fighter abilities">
+    <h3>{selected.name} · Abilities</h3>
+    <p className="panel-hint"><strong>{abilityTitle(selected.superDescription)}</strong> — Arena version: {superNames[selected.super]}. Your super stays free.</p>
+    <p className="panel-hint">Each gadget and star power costs {price} coins once, for this fighter. Try every ability free in practice. Live fights use only your purchased choices.</p>
+    <div className="loadout-columns"><div><h4>Choose a star power</h4>{options('perk', selected.starPowers, perk, onPerk)}</div><div><h4>Choose a gadget</h4>{options('gadget', selected.gadgets, gadget, onGadget)}</div></div>
+    {!userId ? <p className="panel-hint">Sign in to buy abilities and keep them on your account.</p> : !fighterOwned ? <p className="panel-hint">Unlock this fighter with a star drop before buying its abilities. Practice trials are still free.</p> : player && player.coins < ABILITY_COST ? <p className="panel-hint">You need {(ABILITY_COST - player.coins).toLocaleString('en-US')} more coins to buy an ability.</p> : null}
+    {message && <p role="status">{message}</p>}
+    {purchase.error && <p role="alert" className="form-error">Could not buy this ability. Please try again.</p>}
+    <p className="panel-hint">These are simplified Arena versions, not exact copies of every spreadsheet effect. Stats are balanced for Bored Club.</p>
   </section>;
 }
 
@@ -172,7 +194,7 @@ function BattleSection({ userId, player, chosen }: { userId: string | null; play
   const lose = useServerFn(loseBattle);
   const poll = useServerFn(getBattle);
   const start = (view: BattleView) => {
-    if (view.status === 'active' && view.rival) { setWaitingId(null); setResult(null); setFight({ mode: 'live', view: { ...view, me: { ...view.me, perk: chosen.perk, gadget: chosen.gadget }, rival: view.rival } }); }
+    if (view.status === 'active' && view.rival) { setWaitingId(null); setResult(null); setFight({ mode: 'live', view: { ...view, rival: view.rival } }); }
     else if (view.status === 'waiting') setWaitingId(view.id);
     else setWaitingId(null);
   };
@@ -206,6 +228,7 @@ function BattleSection({ userId, player, chosen }: { userId: string | null; play
   };
   const leave = () => { setFight(null); setResult(null); };
   const picked = findBrawler(chosen.id);
+  const liveLoadout = battleLoadout(player?.abilities ?? [], chosen.id, chosen.perk, chosen.gadget, false);
   return <section className="arena-panel arcade-panel" aria-label="Battle">
     <h3><Swords size={18} /> Battle</h3>
     {!fight && <>
@@ -222,10 +245,11 @@ function BattleSection({ userId, player, chosen }: { userId: string | null; play
         </div>
       </div>
       <div className="inline-form arena-actions">
-        {userId && player && <button className="dark-button" disabled={joinMutation.isPending || Boolean(waitingId) || !player.brawlers.some(item => item.id === chosen.id)} onClick={() => joinMutation.mutate({ data: { brawler: chosen.id, event: eventId } })}><Swords size={17} /> Find a live battle</button>}
+        {userId && player && <button className="dark-button" disabled={joinMutation.isPending || Boolean(waitingId) || !player.brawlers.some(item => item.id === chosen.id)} onClick={() => joinMutation.mutate({ data: { brawler: chosen.id, event: eventId, ...liveLoadout } })}><Swords size={17} /> Find a live battle</button>}
         <button className="dark-button arcade-play" disabled={Boolean(waitingId)} onClick={practice}><Swords size={22} /> Practice against a bot</button>
       </div>
       {!userId && <p className="panel-hint">Sign in above to fight real players and win coins and trophies. Practice is free and gives neither.</p>}
+      {userId && (liveLoadout.perk === -1 || liveLoadout.gadget === -1) && <p className="panel-hint">Unpurchased choices are left out of live fights. You can still fight without them or try them free in practice.</p>}
       {waitingId && <div className="arena-waiting"><p role="status">Looking for another player in {findEvent(eventId).name}…</p><p className="panel-hint">Live battles need someone else looking at the same time — ask a friend to open the Arena, pick the same event and press “Find a live battle” too.</p><button className="soft-button" onClick={stopLooking}>Stop looking</button></div>}
       {joinMutation.error && <p role="alert" className="form-error">{joinMutation.error.message}</p>}
     </>}

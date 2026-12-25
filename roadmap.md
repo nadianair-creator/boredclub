@@ -1,5 +1,5 @@
 # Current work
-- [ ] Make gadgets and star powers account-owned coin purchases; waiting on Nadia’s prices and whether practice allows free trials.
+- [x] Each gadget and star power costs 1,000 coins once per fighter; account purchases, free practice trials, purchased live loadouts, insufficient balances, and repeat-request safety checked.
 - [x] Replace the roster with all 111 fighters from the latest appearance spreadsheet; selectable adapted supers, perks and gadgets, legacy unlock IDs preserved, practice/search/pagination checked on desktop, iPad and phone.
 - [x] Give the Arena a more arcade-like lobby, stronger battlefield visuals and touch-friendly controls; practice entry, event selection, movement, attack and exit checked at desktop, iPad and phone widths.
 - [x] Add a simple opening screen mixing fun questions, a five-catch tiny game, and an optional YouTube video. Entry, skipping, navigation, reopening, and phone layout checked; 43 tests pass.

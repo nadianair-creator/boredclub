@@ -1,8 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { ARENA, activateAbility, activateGadget, combatState, helperShots, incomingDamage, withPerk, brawlerInput, DAILY_REWARD, STAR_DROP_COST, SUPER_CHARGE, TROPHY_LOSS, TROPHY_WIN, WIN_REWARD, arenaEvents, arenaMaps, attackShots, brawlerStats, brawlers, bulletAlive, bulletHits, chargeAfterHit, hiddenFrom, inStorm, mapForBattle, moveStep, nicknameInput, parseBattleMessage, rankFor, rollStarDrop, shotDamage, spawnPoint, superShots, timeUpResult, touchesWall } from '@/lib/brawl';
+import { ABILITY_COST, abilityInput, battleLoadout, ARENA, activateAbility, activateGadget, combatState, helperShots, incomingDamage, withPerk, brawlerInput, DAILY_REWARD, STAR_DROP_COST, SUPER_CHARGE, TROPHY_LOSS, TROPHY_WIN, WIN_REWARD, arenaEvents, arenaMaps, attackShots, brawlerStats, brawlers, bulletAlive, bulletHits, chargeAfterHit, hiddenFrom, inStorm, mapForBattle, moveStep, nicknameInput, parseBattleMessage, rankFor, rollStarDrop, shotDamage, spawnPoint, superShots, timeUpResult, touchesWall } from '@/lib/brawl';
 
 const sequence = (...values: number[]) => { let index = 0; return () => values[index++] ?? 0; };
 describe('Coins and brawlers rules', () => {
+  it('each gadget and star power costs 1,000 coins', () => { expect(ABILITY_COST).toBe(1000); });
+  it('practice trials allow both abilities without a purchase', () => { expect(battleLoadout([], 'bolt', 0, 1, true)).toEqual({ perk: 0, gadget: 1 }); });
+  it('live fights use only abilities bought for this fighter and slot', () => {
+    const abilities = [{ brawler: 'bolt', kind: 'perk' as const, slot: 0 }, { brawler: 'ember', kind: 'gadget' as const, slot: 1 }];
+    expect(battleLoadout(abilities, 'bolt', 0, 1, false)).toEqual({ perk: 0, gadget: -1 });
+    expect(battleLoadout(abilities, 'bolt', 1, 0, false)).toEqual({ perk: -1, gadget: -1 });
+    expect(battleLoadout(abilities, 'ember', 0, 1, false)).toEqual({ perk: -1, gadget: 1 });
+  });
+  it('no equipped star power leaves base stats unchanged', () => { const stats = brawlerStats('bolt', 1); expect(withPerk(stats, -1)).toEqual(stats); });
+  it('rejects invalid purchase slots and gives older live join requests no paid abilities', () => {
+    expect(abilityInput.safeParse({ brawler: 'bolt', kind: 'gadget', slot: 2 }).success).toBe(false);
+    expect(abilityInput.safeParse({ brawler: 'bolt', kind: 'perk', slot: -1 }).success).toBe(false);
+    expect(brawlerInput.parse({ brawler: 'bolt' })).toMatchObject({ perk: -1, gadget: -1 });
+  });
   it('keeps the prices and rewards players are told about', () => {
     expect(DAILY_REWARD).toBe(50);
     expect(STAR_DROP_COST).toBe(100);

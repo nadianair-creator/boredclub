@@ -1,7 +1,7 @@
 import { createServerFn } from '@tanstack/react-start';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
-import { battleIdInput, brawlerInput, earnInput, leaderboardInput, nicknameInput } from './brawl';
-import { battleView, earnForPlaying, enterPlayer, joinQueue, leaveQueue, openDrop, renamePlayer, reportDefeat, topPlayers } from './arena.server';
+import { abilityInput, battleIdInput, brawlerInput, earnInput, leaderboardInput, nicknameInput } from './brawl';
+import { buyAbility, battleView, earnForPlaying, enterPlayer, joinQueue, leaveQueue, openDrop, renamePlayer, reportDefeat, topPlayers } from './arena.server';
 
 export const getLeaderboard = createServerFn({ method: 'GET' }).inputValidator(input => leaderboardInput.parse(input ?? {})).handler(async ({ data }) => topPlayers(data.by));
 export const enterArena = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => enterPlayer(context.userId));
@@ -12,9 +12,12 @@ export const earnCoins = createServerFn({ method: 'POST' }).middleware([requireS
   .inputValidator(input => earnInput.parse(input))
   .handler(async ({ context }) => earnForPlaying(context.userId));
 export const openStarDrop = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => openDrop(context.userId));
+export const purchaseAbility = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
+  .inputValidator(input => abilityInput.parse(input))
+  .handler(async ({ data, context }) => buyAbility(context.userId, data.brawler, data.kind, data.slot));
 export const joinBattle = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
   .inputValidator(input => brawlerInput.parse(input))
-  .handler(async ({ data, context }) => joinQueue(context.userId, data.brawler, data.event));
+  .handler(async ({ data, context }) => joinQueue(context.userId, data.brawler, data.event, data.perk, data.gadget));
 export const getBattle = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
   .inputValidator(input => battleIdInput.parse(input))
   .handler(async ({ data, context }) => battleView(context.userId, data.id));

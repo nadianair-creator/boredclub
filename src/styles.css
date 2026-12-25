@@ -308,4 +308,5 @@ h2 { letter-spacing: -1px; }
 .brawler-card.super-rare small,.brawler-card.mythic small { color:var(--blue-deep); }
 .brawler-card.ultra-legendary small { color:var(--primary); }
 .battle-gadget { border:2px solid var(--primary); min-height:42px; }
+.ability-shop-item { margin-top:8px; }.ability-shop-item .loadout-option { margin-top:0; }.ability-buy { width:100%; margin-top:6px; }.ability-buy:disabled { opacity:.5; }
 @media(max-width:480px) { .loadout-columns { grid-template-columns:minmax(0,1fr); } .arcade-panel .battle-buttons { max-width:146px; } .battle-gadget { flex-basis:100%; } }
