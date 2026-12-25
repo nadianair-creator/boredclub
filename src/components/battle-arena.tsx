@@ -3,6 +3,7 @@ import { Crosshair, Zap } from 'lucide-react';
 import { ARENA, SUPER_CHARGE, activateAbility, activateGadget, combatState, gadgetKind, helperShots, incomingDamage, withPerk, advanceBullet, arenaCenter, attackShots, brawlerStats, clearLine, bulletAlive, bulletHits, chargeAfterHit, direction, hiddenFrom, inStorm, moveStep, parseBattleMessage, shotDamage, spawnPoint, stormRadius, superNames, superShots, timeUpResult, type ArenaEvent, type ArenaMap, type BattleMessage, type Bullet, type Fighter, type Point, type Shot } from '@/lib/brawl';
 import { supabase } from '@/integrations/supabase/client';
 import { fighterAtlasUrl, fighterCell } from '@/components/brawler-art';
+import { drawProjectile, projectileStyle } from '@/components/projectile-art';
 
 export type BattleResult = 'win' | 'lose' | 'draw' | 'left';
 export type Transport = { send: (message: BattleMessage) => void; subscribe: (listener: (message: BattleMessage) => void) => () => void; close: () => void };
@@ -109,6 +110,8 @@ export function BattleArena({ me, rival, side, transport, live, map, event, onEn
     const color = (name: string) => style.getPropertyValue(name).trim() || 'gray';
     const colors = { floor: color('--arena-floor'), tile: color('--arena-tile'), line: color('--arena-line'), me: color('--blue-deep'), rival: color('--destructive'), text: color('--foreground'), hurt: color('--destructive'), track: color('--muted'), wall: color('--wall'), bush: color('--bush'), storm: color('--storm') };
     const mine = withPerk(brawlerStats(me.brawler, me.power), me.perk); const theirs = withPerk(brawlerStats(rival.brawler, rival.power), rival.perk);
+    const myShotStyle = projectileStyle(mine); const rivalShotStyle = projectileStyle(theirs);
+    const shotPalette = { gold: color('--arena-gold'), blue: colors.me, purple: color('--primary'), fire: color('--shot-fire'), leaf: color('--shot-leaf'), ice: color('--shot-ice'), ink: color('--background'), light: colors.text };
     const state = combatState(spawnPoint(side), mine.hp); let position = state.position; let hp = state.hp; let gadgetUses = me.gadget === -1 ? 0 : 3; let lastGadget = -Infinity;
     let rivalTarget = spawnPoint(side === 'a' ? 'b' : 'a'); let rivalShown = rivalTarget; let rivalHp = theirs.hp; let rivalShield = false; let rivalHiddenAbility = false;
     let myBullets: Bullet[] = []; let enemyBullets: Bullet[] = [];
@@ -175,8 +178,8 @@ export function BattleArena({ me, rival, side, transport, live, map, event, onEn
       context.globalAlpha = elapsed < state.hiddenUntil ? 0.45 : 1;
       fighter(position, colors.me, 'You', me.brawler, hp, mine.hp, elapsed < state.shieldUntil); context.globalAlpha = 1;
       if (elapsed < state.helperUntil) { context.strokeStyle = colors.me; context.lineWidth = 4; context.beginPath(); context.arc(state.helperAt.x, state.helperAt.y, state.zone ? 95 : 18, 0, Math.PI * 2); context.stroke(); context.fillStyle = colors.text; context.font = 'bold 16px sans-serif'; context.fillText(state.zone ? 'SPARK ZONE' : 'HELPER', state.helperAt.x, state.helperAt.y - 22); }
-      const shots = (list: Bullet[], fill: string) => { context.fillStyle = fill; for (const bullet of list) { context.beginPath(); context.arc(bullet.x, bullet.y, ARENA.bulletRadius * (bullet.power > 1.5 ? 1.8 : bullet.lob ? 1.3 : 1), 0, Math.PI * 2); context.fill(); } };
-      shots(myBullets, colors.me); shots(enemyBullets, colors.rival);
+      for (const bullet of myBullets) drawProjectile(context, bullet, myShotStyle, colors.me, shotPalette, elapsed);
+      for (const bullet of enemyBullets) drawProjectile(context, bullet, rivalShotStyle, colors.rival, shotPalette, elapsed);
       context.globalAlpha = 0.72; context.fillStyle = colors.bush;
       for (const bush of map.bushes) {
         context.beginPath(); context.roundRect(bush.x, bush.y, bush.w, bush.h, 18); context.fill();
@@ -250,7 +253,7 @@ export function BattleArena({ me, rival, side, transport, live, map, event, onEn
   };
   const stopAttack = () => { attack.current = false; };
   const percent = Math.round((hud.charge / SUPER_CHARGE) * 100);
-  return <div className="battle" data-testid="battle-arena" data-art-ready={artReady}>
+  return <div className="battle" data-testid="battle-arena" data-art-ready={artReady} data-shot-style={projectileStyle(myStats)}>
     <div className="battle-hud">
       <p aria-label="Your health"><strong>You</strong> {hud.hp} / {myStats.hp}<span className="hud-health-track"><span style={{ width: `${hud.hp / myStats.hp * 100}%` }} /></span></p>
       <p aria-label="Time left" className="battle-clock">{hud.seconds}s</p>
