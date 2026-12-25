@@ -38,3 +38,5 @@ use the editor.
 - Shorts history is private, bounded Cloud data scoped only to a server-issued HttpOnly partitioned viewer cookie; never accept viewer identity from client input or expose history via public policies. Count actual visible playback, not scrolls, and keep recommendation rules in `src/lib/shorts.ts` independently testable.
 
 - Keep the opening challenge in a root-level wrapper around the route outlet with in-memory entry state, so each full opening shows it once without changing shared links or interrupting in-app navigation.
+- Coins, brawlers and battles belong to sign-in accounts: their tables have no browser access, every server function in `src/lib/arena.functions.ts` takes the player id from the verified session (never from input), and amounts, limits and rewards are decided in database functions so a browser cannot grant itself anything. Game rules stay in `src/lib/brawl.ts` for independent tests.
+- Live battles sync over a broadcast room named after the private battle id; each player's own game decides the hits it takes, and coins move only when the loser's signed-in session reports the defeat. Treat every room message as untrusted input.

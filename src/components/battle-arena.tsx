@@ -21,9 +21,9 @@ export function createBotTransport(bot: Fighter, player: Fighter): Transport {
     const distance = Math.hypot(target.x - position.x, target.y - position.y);
     sinceTurn += STEP; if (sinceTurn > 1.4) { sinceTurn = 0; strafe = -strafe; }
     const input = distance > stats.range * 0.7 ? toTarget : { x: -toTarget.y * strafe, y: toTarget.x * strafe };
-    position = moveStep(position, input, stats.speed * 0.8, STEP);
+    position = moveStep(position, input, stats.speed * 0.6, STEP);
     sinceShot += STEP * 1000;
-    if (sinceShot >= stats.reload * 1.5 && distance <= stats.range) { sinceShot = 0; emit({ t: 'b', x: position.x, y: position.y, dx: toTarget.x, dy: toTarget.y }); }
+    if (sinceShot >= stats.reload * 2 && distance <= stats.range) { sinceShot = 0; emit({ t: 'b', x: position.x, y: position.y, dx: toTarget.x, dy: toTarget.y }); }
     incoming = incoming.map(bullet => advanceBullet(bullet, STEP)).filter(bullet => {
       if (!bulletAlive(bullet)) return false;
       if (bulletHits(bullet, position)) { hp = Math.max(0, hp - playerStats.damage); return false; }

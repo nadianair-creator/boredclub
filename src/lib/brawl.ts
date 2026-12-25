@@ -15,14 +15,14 @@ export const STARTER_BRAWLER = 'bolt';
 export type Rarity = 'starter' | 'rare' | 'epic' | 'legendary';
 export type Brawler = { id: string; name: string; rarity: Rarity; hp: number; damage: number; speed: number; reload: number; range: number; blurb: string };
 export const brawlers: Brawler[] = [
-  { id: 'bolt', name: 'Bolt', rarity: 'starter', hp: 3200, damage: 420, speed: 210, reload: 650, range: 420, blurb: 'A steady all-rounder. Everyone starts with Bolt.' },
-  { id: 'ember', name: 'Ember', rarity: 'rare', hp: 2800, damage: 520, speed: 220, reload: 800, range: 380, blurb: 'Hits hard, but can’t take many hits.' },
-  { id: 'brick', name: 'Brick', rarity: 'rare', hp: 4600, damage: 380, speed: 170, reload: 750, range: 300, blurb: 'Slow and very tough. Get in close.' },
-  { id: 'frost', name: 'Frost', rarity: 'rare', hp: 3000, damage: 300, speed: 215, reload: 380, range: 400, blurb: 'Fires fast, light shots.' },
-  { id: 'vine', name: 'Vine', rarity: 'epic', hp: 3600, damage: 600, speed: 200, reload: 950, range: 460, blurb: 'Long-range shots that really sting.' },
-  { id: 'ghost', name: 'Ghost', rarity: 'epic', hp: 2600, damage: 480, speed: 260, reload: 600, range: 360, blurb: 'The fastest brawler in the club.' },
-  { id: 'nova', name: 'Nova', rarity: 'legendary', hp: 3400, damage: 700, speed: 225, reload: 900, range: 500, blurb: 'Huge damage from far away.' },
-  { id: 'titan', name: 'Titan', rarity: 'legendary', hp: 5200, damage: 560, speed: 180, reload: 850, range: 340, blurb: 'A walking wall with a big punch.' },
+  { id: 'bolt', name: 'Bolt', rarity: 'starter', hp: 3200, damage: 210, speed: 210, reload: 650, range: 420, blurb: 'A steady all-rounder. Everyone starts with Bolt.' },
+  { id: 'ember', name: 'Ember', rarity: 'rare', hp: 2800, damage: 260, speed: 220, reload: 800, range: 380, blurb: 'Hits hard, but can’t take many hits.' },
+  { id: 'brick', name: 'Brick', rarity: 'rare', hp: 4600, damage: 190, speed: 170, reload: 750, range: 300, blurb: 'Slow and very tough. Get in close.' },
+  { id: 'frost', name: 'Frost', rarity: 'rare', hp: 3000, damage: 150, speed: 215, reload: 380, range: 400, blurb: 'Fires fast, light shots.' },
+  { id: 'vine', name: 'Vine', rarity: 'epic', hp: 3600, damage: 300, speed: 200, reload: 950, range: 460, blurb: 'Long-range shots that really sting.' },
+  { id: 'ghost', name: 'Ghost', rarity: 'epic', hp: 2600, damage: 240, speed: 260, reload: 600, range: 360, blurb: 'The fastest brawler in the club.' },
+  { id: 'nova', name: 'Nova', rarity: 'legendary', hp: 3400, damage: 350, speed: 225, reload: 900, range: 500, blurb: 'Huge damage from far away.' },
+  { id: 'titan', name: 'Titan', rarity: 'legendary', hp: 5200, damage: 280, speed: 180, reload: 850, range: 340, blurb: 'A walking wall with a big punch.' },
 ];
 export const findBrawler = (id: string) => brawlers.find(brawler => brawler.id === id) ?? null;
 export const isBrawlerId = (id: unknown): id is string => typeof id === 'string' && brawlers.some(brawler => brawler.id === id);

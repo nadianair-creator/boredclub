@@ -21,7 +21,7 @@ describe('Coins and brawlers rules', () => {
   it('each power level adds 5% health and damage, capped at level 10', () => {
     expect(brawlerStats('bolt', 1).hp).toBe(3200);
     expect(brawlerStats('bolt', 3).hp).toBe(3520);
-    expect(brawlerStats('bolt', 3).damage).toBe(462);
+    expect(brawlerStats('bolt', 3).damage).toBe(231);
     expect(brawlerStats('bolt', 99).hp).toBe(brawlerStats('bolt', 10).hp);
   });
   it('moves at the same speed diagonally and never leaves the arena', () => {

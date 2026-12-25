@@ -259,3 +259,4 @@ h2 { letter-spacing: -1px; }
 .battle-result { margin-top:8px; padding:20px; border:1px solid var(--primary); border-radius:8px; text-align:center; }.battle-result h4 { font:800 24px 'Manrope',sans-serif; }
 @media(max-width:800px) { .brawler-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:700px) { .arena-panel { padding:18px 16px; }.battle-controls { grid-template-columns:auto auto; justify-content:space-between; }.battle-controls>.panel-hint { display:none; }.leaderboard li { grid-template-columns:26px minmax(0,1fr) auto; }.leader-wins { display:none; }.header nav { gap:12px; } }
+@media(max-width:480px) { .header nav { gap:12px; justify-content:space-between; }.nav-link>svg { display:none; } }

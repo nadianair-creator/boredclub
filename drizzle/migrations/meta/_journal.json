@@ -43,6 +43,13 @@
       "when": 1798203890813,
       "tag": "0005_live_battles",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798204642992,
+      "tag": "0006_battle_join_lock",
+      "breakpoints": true
     }
   ]
 }
