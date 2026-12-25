@@ -1,9 +1,9 @@
 import { createServerFn } from '@tanstack/react-start';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
-import { battleIdInput, brawlerInput, earnInput, nicknameInput } from './brawl';
+import { battleIdInput, brawlerInput, earnInput, leaderboardInput, nicknameInput } from './brawl';
 import { battleView, earnForPlaying, enterPlayer, joinQueue, leaveQueue, openDrop, renamePlayer, reportDefeat, topPlayers } from './arena.server';
 
-export const getLeaderboard = createServerFn({ method: 'GET' }).handler(async () => topPlayers());
+export const getLeaderboard = createServerFn({ method: 'GET' }).inputValidator(input => leaderboardInput.parse(input ?? {})).handler(async ({ data }) => topPlayers(data.by));
 export const enterArena = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => enterPlayer(context.userId));
 export const setNickname = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
   .inputValidator(input => nicknameInput.parse(input))
@@ -14,7 +14,7 @@ export const earnCoins = createServerFn({ method: 'POST' }).middleware([requireS
 export const openStarDrop = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => openDrop(context.userId));
 export const joinBattle = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
   .inputValidator(input => brawlerInput.parse(input))
-  .handler(async ({ data, context }) => joinQueue(context.userId, data.brawler));
+  .handler(async ({ data, context }) => joinQueue(context.userId, data.brawler, data.event));
 export const getBattle = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
   .inputValidator(input => battleIdInput.parse(input))
   .handler(async ({ data, context }) => battleView(context.userId, data.id));

@@ -11,7 +11,7 @@ import { lovable } from '@/integrations/lovable/index';
 import { supabase } from '@/integrations/supabase/client';
 import { leaderboardQueryOptions, playerKey } from '@/lib/arena-queries';
 import { cancelBattle, getBattle, joinBattle, loseBattle, openStarDrop, setNickname } from '@/lib/arena.functions';
-import { BATTLE_SECONDS, DAILY_EARN_CAP, DAILY_REWARD, EARN_AMOUNT, MAX_POWER, STARTER_BRAWLER, STAR_DROP_COST, WIN_REWARD, brawlerStats, brawlers, findBrawler, nicknameInput, type BattleView, type Fighter, type PlayerState } from '@/lib/brawl';
+import { DAILY_EARN_CAP, DAILY_REWARD, EARN_AMOUNT, MAX_POWER, STARTER_BRAWLER, STAR_DROP_COST, TROPHY_LOSS, TROPHY_WIN, WIN_REWARD, arenaEvents, attackNames, brawlerStats, brawlers, findBrawler, findEvent, mapForBattle, nicknameInput, rankFor, superNames, type BattleView, type EventId, type Fighter, type PlayerState } from '@/lib/brawl';
 
 export const Route = createFileRoute('/arena')({
   head: () => ({ meta: [{ title: 'Arena — coins, star drops and brawlers | Bored Club' }, { name: 'description', content: 'Collect coins at Bored Club, open star drops, unlock brawlers and fight other players live.' }, { property: 'og:title', content: 'Arena — coins, star drops and brawlers | Bored Club' }, { property: 'og:description', content: 'Collect coins, open star drops, unlock brawlers and fight other players live.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' }] }),
@@ -24,15 +24,15 @@ export const Route = createFileRoute('/arena')({
 function ArenaPage() {
   const { userId, checking, player, loading, error } = usePlayer();
   const [picked, setPicked] = useState(STARTER_BRAWLER);
-  const owned = player?.brawlers ?? [{ id: STARTER_BRAWLER, power: 1 }];
-  const chosen = owned.find(item => item.id === picked) ?? owned[0] ?? { id: STARTER_BRAWLER, power: 1 };
+  const owned = player?.brawlers ?? [{ id: STARTER_BRAWLER, power: 1, trophies: 0 }];
+  const chosen = owned.find(item => item.id === picked) ?? owned[0] ?? { id: STARTER_BRAWLER, power: 1, trophies: 0 };
   return (
     <div className="site-shell" data-testid={checking ? 'arena-loading' : 'arena-ready'}>
       <SiteHeader active="arena" />
       <main className="page-main arena-page">
         <div className="eyebrow page-eyebrow">THE ARENA</div>
         <h2 className="page-title">Coins &amp; brawlers <span>✳</span></h2>
-        <p className="page-lead">Collect coins, open star drops to unlock brawlers, then fight other players live.</p>
+        <p className="page-lead">Collect coins, open star drops to unlock brawlers, then fight other players live for trophies across different events and maps.</p>
         {checking ? <p role="status" className="panel-hint">Checking your account…</p> : !userId ? <SignInPanel /> : loading ? <p role="status" className="panel-hint">Loading your coins…</p> : player ? <PlayerPanel userId={userId} player={player} /> : <p role="alert" className="form-error">{error instanceof Error ? 'We couldn’t load your coins. Please refresh the page.' : 'We couldn’t load your coins.'}</p>}
         <BattleSection userId={userId} player={player} chosen={chosen} />
         <section className="arena-panel" aria-label="Brawlers">
@@ -41,12 +41,14 @@ function ArenaPage() {
           <div className="brawler-grid">{brawlers.map(brawler => {
             const mine = owned.find(item => item.id === brawler.id);
             const stats = brawlerStats(brawler.id, mine?.power ?? 1);
-            return <button key={brawler.id} type="button" className={`brawler-card ${brawler.rarity} ${chosen.id === brawler.id ? 'selected' : ''}`} disabled={!mine} aria-pressed={chosen.id === brawler.id} aria-label={`${brawler.name}, ${brawler.rarity}${mine ? `, power ${mine.power}` : ', locked'}`} onClick={() => setPicked(brawler.id)}>
+            return <button key={brawler.id} type="button" className={`brawler-card ${brawler.rarity} ${chosen.id === brawler.id ? 'selected' : ''}`} disabled={!mine} aria-pressed={chosen.id === brawler.id} aria-label={`${brawler.name}, ${brawler.rarity}${mine ? `, power ${mine.power}, ${mine.trophies} trophies` : ', locked'}`} onClick={() => setPicked(brawler.id)}>
               <span className="brawler-face" aria-hidden="true">{mine ? brawler.name.slice(0, 1) : <Lock size={20} />}</span>
               <strong>{brawler.name}</strong>
               <small>{brawler.rarity}{mine ? ` · power ${mine.power}` : ' · locked'}</small>
               <span className="brawler-blurb">{brawler.blurb}</span>
               <span className="brawler-stats">Health {stats.hp} · Damage {stats.damage}</span>
+              <span className="brawler-stats">{attackNames[brawler.attack]} · Super: {superNames[brawler.super]}</span>
+              {mine && <span className="brawler-trophies">{mine.trophies} trophies · {rankFor(mine.trophies).name}</span>}
             </button>;
           })}</div>
         </section>
@@ -58,6 +60,7 @@ function ArenaPage() {
             <li><strong>+{EARN_AMOUNT}</strong> for each video or Short you really watch.</li>
             <li><strong>+{WIN_REWARD}</strong> for winning a live battle.</li>
           </ul>
+          <p className="panel-hint">Winning a live battle also gives the brawler you used <strong>{TROPHY_WIN} trophies</strong>; losing takes up to {TROPHY_LOSS} away. Your trophies across all brawlers decide your rank, from Rookie up to Legend.</p>
           <p className="panel-hint">Games, videos and battles can earn up to {DAILY_EARN_CAP} coins a day. The day resets at midnight UTC.</p>
         </section>
         <Leaderboard />
@@ -108,7 +111,8 @@ function PlayerPanel({ userId, player }: { userId: string; player: PlayerState }
     <section className="arena-panel arena-wallet" aria-label="Your coins">
       <div className="wallet-stats">
         <p><Coins size={20} /> <strong aria-label="Coin balance">{player.coins}</strong> coins</p>
-        <p><Trophy size={18} /> {player.wins} wins</p>
+        <p><Trophy size={18} /> <span aria-label="Trophies and rank">{player.trophies} trophies · {rankFor(player.trophies).name}</span></p>
+        <p>{player.wins} wins</p>
         <p className="panel-hint">{player.earnedToday} of {DAILY_EARN_CAP} coins earned from play today</p>
       </div>
       <form className="inline-form" onSubmit={event => {
@@ -135,10 +139,11 @@ function PlayerPanel({ userId, player }: { userId: string; player: PlayerState }
   </>;
 }
 
-type Fight = { mode: 'practice'; me: Fighter; rival: Fighter; round: number } | { mode: 'live'; view: BattleView & { rival: Fighter } };
+type Fight = { mode: 'practice'; me: Fighter; rival: Fighter; round: number; event: EventId; seed: string } | { mode: 'live'; view: BattleView & { rival: Fighter } };
 const resultText: Record<BattleResult, string> = { win: 'You won!', lose: 'You lost this one.', draw: 'It’s a draw.', left: 'Your rival left the battle.' };
 function BattleSection({ userId, player, chosen }: { userId: string | null; player: PlayerState | null; chosen: { id: string; power: number } }) {
   const queryClient = useQueryClient();
+  const [eventId, setEventId] = useState<EventId>('duel');
   const [fight, setFight] = useState<Fight | null>(null);
   const [waitingId, setWaitingId] = useState<string | null>(null);
   const [result, setResult] = useState<{ outcome: BattleResult; live: boolean } | null>(null);
@@ -161,7 +166,9 @@ function BattleSection({ userId, player, chosen }: { userId: string | null; play
   const stopLooking = () => { if (waitingId) cancelWaiting({ data: { id: waitingId } }); setWaitingId(null); };
   useEffect(() => () => { if (waitingRef.current) cancelWaiting({ data: { id: waitingRef.current } }); }, [cancelWaiting]);
   const transportKey = fight ? (fight.mode === 'live' ? fight.view.id : `practice-${fight.round}`) : null;
-  const transport = useMemo(() => !fight ? null : fight.mode === 'live' ? createLiveTransport(fight.view.id) : createBotTransport(fight.rival, fight.me), [transportKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  const fightEvent = findEvent(fight ? (fight.mode === 'live' ? fight.view.event : fight.event) : eventId);
+  const fightMap = useMemo(() => mapForBattle(fightEvent.id, fight ? (fight.mode === 'live' ? fight.view.id : fight.seed) : ''), [transportKey, fightEvent.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const transport = useMemo(() => !fight ? null : fight.mode === 'live' ? createLiveTransport(fight.view.id) : createBotTransport(fight.rival, fight.me, fightMap, fightEvent), [transportKey]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => { transport?.close(); }, [transport]);
   const refreshSoon = () => { window.setTimeout(() => { void queryClient.invalidateQueries({ queryKey: ['player'] }); void queryClient.invalidateQueries({ queryKey: ['leaderboard'] }); }, 1500); };
   const finished = (outcome: BattleResult) => {
@@ -175,38 +182,44 @@ function BattleSection({ userId, player, chosen }: { userId: string | null; play
   const practice = () => {
     const rivalBrawler = brawlers[Math.floor(Math.random() * brawlers.length)] ?? brawlers[0]!;
     setResult(null); setWaitingId(null);
-    setFight(previous => ({ mode: 'practice', me: { brawler: chosen.id, power: chosen.power, name }, rival: { brawler: rivalBrawler.id, power: chosen.power, name: `${rivalBrawler.name} bot` }, round: (previous?.mode === 'practice' ? previous.round : 0) + 1 }));
+    setFight(previous => ({ mode: 'practice', me: { brawler: chosen.id, power: chosen.power, name }, rival: { brawler: rivalBrawler.id, power: chosen.power, name: `${rivalBrawler.name} bot` }, round: (previous?.mode === 'practice' ? previous.round : 0) + 1, event: eventId, seed: String(Math.random()) }));
   };
   const leave = () => { setFight(null); setResult(null); };
   const picked = findBrawler(chosen.id);
   return <section className="arena-panel" aria-label="Battle">
     <h3><Swords size={18} /> Battle</h3>
     {!fight && <>
-      <p className="panel-hint">Fighting with <strong>{picked?.name ?? 'Bolt'}</strong> (power {chosen.power}). Battles last up to {BATTLE_SECONDS} seconds — knock out your rival, or have more health left when time runs out.</p>
+      <p className="panel-hint">Fighting with <strong>{picked?.name ?? 'Bolt'}</strong> (power {chosen.power}). Pick an event — each one plays on its own set of maps with walls and bushes. Knock out your rival, or have more health left when time runs out.</p>
+      <div className="event-grid" role="group" aria-label="Event">{arenaEvents.map(item => <button key={item.id} type="button" className="event-card" aria-pressed={eventId === item.id} disabled={Boolean(waitingId)} onClick={() => setEventId(item.id)}><strong>{item.name}</strong><span>{item.blurb}</span></button>)}</div>
       <div className="inline-form arena-actions">
-        {userId && player && <button className="dark-button" disabled={joinMutation.isPending || Boolean(waitingId)} onClick={() => joinMutation.mutate({ data: { brawler: chosen.id } })}><Swords size={17} /> Find a live battle</button>}
+        {userId && player && <button className="dark-button" disabled={joinMutation.isPending || Boolean(waitingId)} onClick={() => joinMutation.mutate({ data: { brawler: chosen.id, event: eventId } })}><Swords size={17} /> Find a live battle</button>}
         <button className="soft-button" disabled={Boolean(waitingId)} onClick={practice}>Practice against a bot</button>
       </div>
-      {!userId && <p className="panel-hint">Sign in above to fight real players and win coins. Practice is free and gives no coins.</p>}
-      {waitingId && <div className="arena-waiting"><p role="status">Looking for another player…</p><p className="panel-hint">Live battles need someone else looking at the same time — ask a friend to open the Arena and press “Find a live battle” too.</p><button className="soft-button" onClick={stopLooking}>Stop looking</button></div>}
+      {!userId && <p className="panel-hint">Sign in above to fight real players and win coins and trophies. Practice is free and gives neither.</p>}
+      {waitingId && <div className="arena-waiting"><p role="status">Looking for another player in {findEvent(eventId).name}…</p><p className="panel-hint">Live battles need someone else looking at the same time — ask a friend to open the Arena, pick the same event and press “Find a live battle” too.</p><button className="soft-button" onClick={stopLooking}>Stop looking</button></div>}
       {joinMutation.error && <p role="alert" className="form-error">{joinMutation.error.message}</p>}
     </>}
     {fight && transport && <>
-      <p className="panel-hint">{fight.mode === 'live' ? `Live battle against ${fight.view.rival.name}` : 'Practice round — no coins'}</p>
-      {!result && <BattleArena key={transportKey} me={fight.mode === 'live' ? fight.view.me : fight.me} rival={fight.mode === 'live' ? fight.view.rival : fight.rival} side={fight.mode === 'live' ? fight.view.side : 'a'} transport={transport} live={fight.mode === 'live'} onEnd={finished} />}
-      {result && <div className="battle-result" role="status"><h4>{resultText[result.outcome]}</h4><p className="panel-hint">{result.live ? (result.outcome === 'win' ? `Up to ${WIN_REWARD} coins are added once your rival’s game confirms the result.` : result.outcome === 'left' ? 'No coins this time, because the fight didn’t finish.' : 'No coins this time. Try a different brawler!') : 'Practice rounds don’t change your coins.'}</p></div>}
+      <p className="panel-hint">{fight.mode === 'live' ? `Live battle against ${fight.view.rival.name}` : 'Practice round — no coins or trophies'} · <span data-testid="battle-setting">{fightEvent.name} on {fightMap.name}</span></p>
+      {!result && <BattleArena key={transportKey} me={fight.mode === 'live' ? fight.view.me : fight.me} rival={fight.mode === 'live' ? fight.view.rival : fight.rival} side={fight.mode === 'live' ? fight.view.side : 'a'} transport={transport} live={fight.mode === 'live'} map={fightMap} event={fightEvent} onEnd={finished} />}
+      {result && <div className="battle-result" role="status"><h4>{resultText[result.outcome]}</h4><p className="panel-hint">{result.live ? (result.outcome === 'win' ? `Up to ${WIN_REWARD} coins and ${TROPHY_WIN} trophies are added once your rival’s game confirms the result.` : result.outcome === 'left' ? 'No coins this time, because the fight didn’t finish.' : result.outcome === 'lose' ? `No coins this time, and this brawler loses up to ${TROPHY_LOSS} trophies. Try a different brawler!` : 'No coins or trophies this time.') : 'Practice rounds don’t change your coins or trophies.'}</p></div>}
       <div className="inline-form arena-actions">{result && fight.mode === 'practice' && <button className="dark-button" onClick={practice}>Practice again</button>}<button className="soft-button" onClick={leave}>{result ? 'Back to the Arena' : 'Leave battle'}</button></div>
     </>}
   </section>;
 }
 
 function Leaderboard() {
-  const { data } = useSuspenseQuery(leaderboardQueryOptions());
+  const [by, setBy] = useState<'coins' | 'trophies'>('coins');
+  const { data } = useSuspenseQuery(leaderboardQueryOptions(by));
   return <section className="arena-panel" aria-label="Leaderboard">
     <h3><Trophy size={18} /> Leaderboard</h3>
-    <p className="panel-hint">The top 20 players by coins collected so far. Spending coins on star drops doesn’t lower your place.</p>
+    <div className="board-tabs" role="group" aria-label="Rank players by">
+      <button type="button" className="soft-button" aria-pressed={by === 'coins'} onClick={() => setBy('coins')}>Most coins</button>
+      <button type="button" className="soft-button" aria-pressed={by === 'trophies'} onClick={() => setBy('trophies')}>Most trophies</button>
+    </div>
+    <p className="panel-hint">{by === 'coins' ? 'The top 20 players by coins collected so far. Spending coins on star drops doesn’t lower your place.' : 'The top 20 players by trophies won in live battles.'}</p>
     {data.error && <p role="alert" className="form-error">{data.error}</p>}
     {!data.error && data.rows.length === 0 && <p role="status" className="panel-hint">Nobody is on the board yet. Sign in and be the first!</p>}
-    {data.rows.length > 0 && <ol className="leaderboard">{data.rows.map((row, index) => <li key={`${index}-${row.nickname}`}><span className="leader-rank">{index + 1}</span><span className="leader-name">{row.nickname}</span><span className="leader-wins">{row.wins} wins</span><strong>{row.coins} coins</strong></li>)}</ol>}
+    {data.rows.length > 0 && <ol className="leaderboard">{data.rows.map((row, index) => <li key={`${index}-${row.nickname}`}><span className="leader-rank">{index + 1}</span><span className="leader-name">{row.nickname}</span><span className="leader-wins">{by === 'coins' ? `${row.trophies} trophies` : `${rankFor(row.trophies).name} · ${row.wins} wins`}</span><strong>{by === 'coins' ? `${row.coins} coins` : `${row.trophies} trophies`}</strong></li>)}</ol>}
   </section>;
 }

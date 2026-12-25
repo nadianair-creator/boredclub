@@ -6,3 +6,5 @@
 - [x] Live battles between two signed-in players, plus practice against a bot. Checked with two test players on desktop and phone width.
 - [ ] Real Google / Lovable sign-in buttons were not pressed in a check (test players were signed in directly); Nadia should try signing in once.
 - [x] Make Games, Videos, and Questions directly available on every opening screen.
+- [x] Arena upgrades: trophies and ranks, 16 own brawlers with attack styles and super moves, four maps with walls and bushes, three events. Practice fights checked on desktop and phone sizes; trophy rules checked in the database with temporary players.
+- [ ] A live two-player fight on the new maps was not re-run in a browser after this change (practice fights and the saved trophy rules were).

@@ -19,6 +19,7 @@ export type Database = {
           brawler_a: string
           brawler_b: string | null
           created_at: string
+          event: string
           id: string
           last_seen: string
           player_a: string
@@ -28,6 +29,8 @@ export type Database = {
           reward: number
           started_at: string | null
           status: string
+          trophies_lost: number
+          trophies_won: number
           winner: string | null
         }
         ComputedFields: never
@@ -35,6 +38,7 @@ export type Database = {
           brawler_a: string
           brawler_b?: string | null
           created_at?: string
+          event?: string
           id?: string
           last_seen?: string
           player_a: string
@@ -44,12 +48,15 @@ export type Database = {
           reward?: number
           started_at?: string | null
           status?: string
+          trophies_lost?: number
+          trophies_won?: number
           winner?: string | null
         }
         Update: {
           brawler_a?: string
           brawler_b?: string | null
           created_at?: string
+          event?: string
           id?: string
           last_seen?: string
           player_a?: string
@@ -59,6 +66,8 @@ export type Database = {
           reward?: number
           started_at?: string | null
           status?: string
+          trophies_lost?: number
+          trophies_won?: number
           winner?: string | null
         }
         Relationships: [
@@ -162,6 +171,7 @@ export type Database = {
           created_at: string
           player_code: string
           power: number
+          trophies: number
         }
         ComputedFields: never
         Insert: {
@@ -169,12 +179,14 @@ export type Database = {
           created_at?: string
           player_code: string
           power?: number
+          trophies?: number
         }
         Update: {
           brawler_id?: string
           created_at?: string
           player_code?: string
           power?: number
+          trophies?: number
         }
         Relationships: [
           {
@@ -198,6 +210,7 @@ export type Database = {
           nickname: string
           player_code: string
           total_earned: number
+          trophies: number
           wins: number
         }
         ComputedFields: never
@@ -212,6 +225,7 @@ export type Database = {
           nickname: string
           player_code: string
           total_earned?: number
+          trophies?: number
           wins?: number
         }
         Update: {
@@ -225,6 +239,7 @@ export type Database = {
           nickname?: string
           player_code?: string
           total_earned?: number
+          trophies?: number
           wins?: number
         }
         Relationships: []
@@ -296,8 +311,23 @@ export type Database = {
     }
     Functions: {
       battle_join: { Args: { p: string; p_brawler: string }; Returns: string }
+      battle_join_event: {
+        Args: { p: string; p_brawler: string; p_event: string }
+        Returns: string
+      }
       battle_lose: {
         Args: { b: string; p: string; p_cap: number; p_reward: number }
+        Returns: boolean
+      }
+      battle_settle: {
+        Args: {
+          b: string
+          p: string
+          p_cap: number
+          p_gain: number
+          p_loss: number
+          p_reward: number
+        }
         Returns: boolean
       }
       player_battle: {

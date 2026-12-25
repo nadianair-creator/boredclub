@@ -16,4 +16,4 @@ export const playerQueryOptions = (userId: string | null | undefined) => queryOp
   queryFn: () => enterArena(),
   enabled: Boolean(userId), staleTime: 60 * 1000, retry: false, refetchOnWindowFocus: false,
 });
-export const leaderboardQueryOptions = () => queryOptions({ queryKey: ['leaderboard'], queryFn: () => getLeaderboard(), staleTime: 30 * 1000 });
+export const leaderboardQueryOptions = (by: 'coins' | 'trophies' = 'coins') => queryOptions({ queryKey: ['leaderboard', by], queryFn: () => getLeaderboard({ data: { by } }), staleTime: 30 * 1000 });
