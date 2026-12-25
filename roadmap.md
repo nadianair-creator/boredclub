@@ -1,4 +1,5 @@
 # Current work
+- [x] Use Nadia’s uploaded logo in the site header/footer and prepare matching browser-tab and home-screen icons.
 - [x] Collect GIPHY_API_KEY through the secure secret form; stored encrypted, never exposed.
 - [ ] Chat GIF search/send: Nadia permits browser-visible GIPHY use, but the saved secret cannot be exposed by code or a public endpoint under platform secret-handling rules. Needs a supported public-credential configuration flow, or GIPHY permission for server-side searches; neither is available here.
 - [x] Doodle Studio: full color picker and exact hex entry; custom painting, eraser, clear, and phone layout checked.
