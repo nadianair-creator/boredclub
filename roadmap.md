@@ -1,30 +1,4 @@
 # Current work
-- [x] Use Nadia’s uploaded logo in the site header/footer and prepare matching browser-tab and home-screen icons.
-- [x] Collect GIPHY_API_KEY through the secure secret form; stored encrypted, never exposed.
-- [ ] Chat GIF search/send: Nadia permits browser-visible GIPHY use, but the saved secret cannot be exposed by code or a public endpoint under platform secret-handling rules. Needs a supported public-credential configuration flow, or GIPHY permission for server-side searches; neither is available here.
-- [x] Doodle Studio: full color picker and exact hex entry; custom painting, eraser, clear, and phone layout checked.
-- [x] Privately remember up to 80 Shorts watched on this browser in Lovable Cloud after 8 seconds of visible playback.
-- [x] Recommend similar topics/channels; Not interested excludes a video and clear history resets learning. Preserve the feed on tab return.
-- [x] Recommendation unit tests and simulated-playback persistence, isolation, dislike, clear, tab-return, and scroll-only checks passed. Real blocked playback is not counted as a watch.
-- [x] Remove custom Shorts retry, pause/play, and arrow buttons. Scroll forwards/backwards and full-frame layout checked on desktop and phone; regular video controls unchanged.
-- [x] Make the Short fill the entire 9:16 viewing area; status, captions, and retry controls sit outside it. Desktop and phone dimensions checked.
-- [x] Replace blank Shorts with previews when paused, playback status, and Reload/Retry controls; browser checks passed.
-- [ ] Actual Shorts playback is blocked by YouTube’s anti-bot sign-in gate in the test browser; cannot bypass it.
-- [x] Enable muted inline Shorts playback with pause/play; navigation checked. Actual playback check reached YouTube’s anti-bot sign-in gate, which the app cannot bypass.
-- [x] Match Videos to a YouTube-style dark layout with Bored Club branding.
-- [x] Arrange Videos and playlists in a scrolling menu beside search.
-- [x] Add a vertical swipe-through YouTube Shorts player.
-- [x] Check official access to Brawl Stars and Paper.io and add safe ways to play.
-- [x] Restyle Bored Club with a dark gaming theme and check all pages on desktop and phone.
-- [x] Game library: 600 unique shareable games with search, categories, pages and in-page play; checked on desktop and phone.
-- [x] Connect secure in-app YouTube search and verify the saved Google key.
-- [x] Create personal playlists and save selected videos.
-- [x] Verify search, playlists, reload stability, phone layout, and access rules.
-- [x] Keep the Search videos button and its results inside Bored Club, without opening another tab.
-- [x] Videos: replace link pasting with starter-pick search and full searches on YouTube; check results.
-- [x] Tiny Adventures: choose a location, describe what you see, and check completion and reset.
-- [x] Playful activity hub with category filters and surprise picks.
-- [x] Add five more games (11 activities).
-- [x] Videos page: starter picks plus play any YouTube link.
-- [x] Chat rooms shared by code.
-- [x] Check games, videos and chat in the running site.
+- [x] Add a simple opening screen mixing fun questions, a five-catch tiny game, and an optional YouTube video. Entry, skipping, navigation, reopening, and phone layout checked; 43 tests pass.
+- [ ] Chat GIF search/send waits on a supported public-credential setup or GIPHY permission for server-side searches. The saved secret cannot be exposed.
+- [ ] Confirm real YouTube playback outside the test browser. YouTube’s anti-bot sign-in gate blocks playback in the test browser and cannot be bypassed.

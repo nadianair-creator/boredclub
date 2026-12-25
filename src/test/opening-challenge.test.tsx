@@ -1,0 +1,59 @@
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { OpeningChallenge, OpeningChallengeGate } from '@/components/opening-challenge';
+
+afterEach(() => { cleanup(); vi.restoreAllMocks(); });
+describe('Opening challenge', () => {
+  it('shows a challenge before the website, and allows skipping it', () => {
+    render(<OpeningChallengeGate><p>Main website</p></OpeningChallengeGate>);
+    expect(screen.queryByText('Main website')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Skip and explore' }));
+    expect(screen.getByText('Main website')).toBeInTheDocument();
+  });
+  it('accepts a fun-question choice before entering', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const enter = vi.fn();
+    render(<OpeningChallenge onEnter={enter} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Never lose a match' }));
+    expect(enter).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Enter Bored Club' }));
+    expect(enter).toHaveBeenCalledOnce();
+  });
+  it('a quiz only completes with the correct answer', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.2);
+    render(<OpeningChallenge onEnter={() => {}} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Mars' }));
+    expect(screen.queryByRole('button', { name: 'Enter Bored Club' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Saturn' }));
+    expect(screen.getByRole('button', { name: 'Enter Bored Club' })).toBeInTheDocument();
+  });
+  it('changes challenges and starts fresh on a new opening', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const { unmount } = render(<OpeningChallengeGate><p>Main website</p></OpeningChallengeGate>);
+    fireEvent.click(screen.getByRole('button', { name: 'Another challenge' }));
+    expect(screen.getByRole('heading', { name: 'Which planet has the most famous rings?' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Skip and explore' }));
+    unmount();
+    render(<OpeningChallengeGate><p>Main website</p></OpeningChallengeGate>);
+    expect(screen.queryByText('Main website')).not.toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Opening challenge' })).toBeInTheDocument();
+  });
+  it('completes the tiny game only after five catches', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.8);
+    render(<OpeningChallenge onEnter={() => {}} />);
+    for (let hit = 0; hit < 4; hit++) fireEvent.click(screen.getByRole('button', { name: 'Catch blue spark' }));
+    expect(screen.queryByRole('button', { name: 'Enter Bored Club' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Catch blue spark' }));
+    expect(screen.getByRole('button', { name: 'Enter Bored Club' })).toBeInTheDocument();
+  });
+  it('loads a video only when requested and allows entering without watching', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.99);
+    const enter = vi.fn();
+    render(<OpeningChallenge onEnter={enter} />);
+    expect(screen.queryByTitle('Opening video: Me at the zoo')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Watch here' }));
+    expect(screen.getByTitle('Opening video: Me at the zoo')).toHaveAttribute('src', 'https://www.youtube.com/embed/jNQXAC9IVRw?playsinline=1&rel=0');
+    fireEvent.click(screen.getByRole('button', { name: 'I’m ready to explore' }));
+    expect(enter).toHaveBeenCalledOnce();
+  });
+});

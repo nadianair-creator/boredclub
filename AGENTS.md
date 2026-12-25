@@ -36,3 +36,5 @@ use the editor.
 - Playlists are account-free capability links: their tables have no browser access, and every server operation is scoped to the validated UUID code, so saved links reopen only their own playlist.
 - The third-party game library is data, not code: rows live in the `library_games` table (public view-only, unique `title_key` enforces no duplicates) and are read a page at a time through `src/lib/games.functions.ts`; `scripts/import-games.ts` builds the rows from the catalog feed, and embed/cover URLs are derived from the validated game id, never stored or taken from the address bar.
 - Shorts history is private, bounded Cloud data scoped only to a server-issued HttpOnly partitioned viewer cookie; never accept viewer identity from client input or expose history via public policies. Count actual visible playback, not scrolls, and keep recommendation rules in `src/lib/shorts.ts` independently testable.
+
+- Keep the opening challenge in a root-level wrapper around the route outlet with in-memory entry state, so each full opening shows it once without changing shared links or interrupting in-app navigation.
