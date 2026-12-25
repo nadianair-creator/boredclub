@@ -13,6 +13,9 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { OpeningChallengeGate } from "../components/opening-challenge";
+import { Toaster } from "../components/ui/sonner";
+import { supabase } from "../integrations/supabase/client";
+import { authUserKey } from "../lib/arena-queries";
 
 function NotFoundComponent() {
   return (
@@ -126,11 +129,25 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const router = useRouter();
+  // The one place that follows sign-in and sign-out; pages read the result from the query cache.
+  useEffect(() => {
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
+      const userId = session?.user.id ?? null;
+      if (queryClient.getQueryData(authUserKey) === userId) return;
+      queryClient.setQueryData(authUserKey, userId);
+      if (event === "SIGNED_OUT") queryClient.removeQueries({ queryKey: ["player"] });
+      void router.invalidate();
+    });
+    return () => data.subscription.unsubscribe();
+  }, [queryClient, router]);
 
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <OpeningChallengeGate><Outlet /></OpeningChallengeGate>
+      <Toaster theme="dark" position="top-center" />
     </QueryClientProvider>
   );
 }

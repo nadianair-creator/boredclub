@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ArenaRouteImport } from './routes/arena'
 import { Route as ChatRouteImport } from './routes/chat'
 import { Route as GamesRouteImport } from './routes/games'
 import { Route as VideosRouteImport } from './routes/videos'
@@ -17,6 +18,11 @@ import { Route as VideosRouteImport } from './routes/videos'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ArenaRoute = ArenaRouteImport.update({
+  id: '/arena',
+  path: '/arena',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ChatRoute = ChatRouteImport.update({
@@ -37,12 +43,14 @@ const VideosRoute = VideosRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/arena': typeof ArenaRoute
   '/chat': typeof ChatRoute
   '/games': typeof GamesRoute
   '/videos': typeof VideosRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/arena': typeof ArenaRoute
   '/chat': typeof ChatRoute
   '/games': typeof GamesRoute
   '/videos': typeof VideosRoute
@@ -50,20 +58,22 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/arena': typeof ArenaRoute
   '/chat': typeof ChatRoute
   '/games': typeof GamesRoute
   '/videos': typeof VideosRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/chat' | '/games' | '/videos'
+  fullPaths: '/' | '/arena' | '/chat' | '/games' | '/videos'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/chat' | '/games' | '/videos'
-  id: '__root__' | '/' | '/chat' | '/games' | '/videos'
+  to: '/' | '/arena' | '/chat' | '/games' | '/videos'
+  id: '__root__' | '/' | '/arena' | '/chat' | '/games' | '/videos'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ArenaRoute: typeof ArenaRoute
   ChatRoute: typeof ChatRoute
   GamesRoute: typeof GamesRoute
   VideosRoute: typeof VideosRoute
@@ -76,6 +86,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/arena': {
+      id: '/arena'
+      path: '/arena'
+      fullPath: '/arena'
+      preLoaderRoute: typeof ArenaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/chat': {
@@ -104,6 +121,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ArenaRoute: ArenaRoute,
   ChatRoute: ChatRoute,
   GamesRoute: GamesRoute,
   VideosRoute: VideosRoute,

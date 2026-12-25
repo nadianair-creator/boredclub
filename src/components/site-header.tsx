@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
+import { CoinBadge } from './coin-badge';
 import { Gamepad2, Heart, MessageCircle, PlayCircle } from 'lucide-react';
 
-type Page = 'home' | 'favorites' | 'games' | 'videos' | 'chat';
+type Page = 'home' | 'favorites' | 'games' | 'videos' | 'chat' | 'arena';
 export function SiteHeader({ active, favoriteCount = 0, children }: { active: Page; favoriteCount?: number; children?: ReactNode }) {
   const cls = (page: Page) => (active === page ? 'nav-link active' : 'nav-link');
   return (
@@ -14,6 +15,7 @@ export function SiteHeader({ active, favoriteCount = 0, children }: { active: Pa
         <Link to="/games" className={cls('games')}><Gamepad2 size={16} /> Games</Link>
         <Link to="/videos" className={cls('videos')}><PlayCircle size={16} /> Videos</Link>
         <Link to="/chat" className={cls('chat')}><MessageCircle size={16} /> Chat</Link>
+        <CoinBadge className={cls('arena')} />
       </nav>
       {children}
     </header>

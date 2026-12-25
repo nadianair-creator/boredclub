@@ -1,0 +1,94 @@
+import { BATTLE_SECONDS, DAILY_EARN_CAP, DAILY_REWARD, EARN_AMOUNT, EARN_MIN_SECONDS, MAXED_REFUND, MAX_POWER, STARTER_BRAWLER, STAR_DROP_COST, WIN_REWARD, findBrawler, rollStarDrop, type BattleView, type PlayerState } from './brawl';
+
+// Every helper takes the user id verified by the sign-in check; never a client-sent one.
+async function admin() { return (await import('@/integrations/supabase/client.server')).supabaseAdmin; }
+async function readPlayer(userId: string, dailyAwarded = false): Promise<PlayerState> {
+  const db = await admin();
+  const [player, owned] = await Promise.all([
+    db.from('players').select('nickname,coins,total_earned,wins,earn_day,earned_today').eq('player_code', userId).maybeSingle(),
+    db.from('player_brawlers').select('brawler_id,power').eq('player_code', userId).order('created_at'),
+  ]);
+  if (player.error || owned.error || !player.data) throw new Error('Could not load your coins. Please try again.');
+  const today = new Date().toISOString().slice(0, 10);
+  return { nickname: player.data.nickname, coins: player.data.coins, totalEarned: player.data.total_earned, wins: player.data.wins, earnedToday: player.data.earn_day === today ? player.data.earned_today : 0, dailyAwarded, brawlers: owned.data.map(row => ({ id: row.brawler_id, power: row.power })) };
+}
+export async function enterPlayer(userId: string) {
+  const db = await admin();
+  const { data, error } = await db.rpc('player_enter', { p: userId, p_name: `Player ${1000 + Math.floor(Math.random() * 9000)}`, p_daily: DAILY_REWARD, p_starter: STARTER_BRAWLER });
+  if (error) throw new Error('Could not load your coins. Please try again.');
+  return readPlayer(userId, Boolean(data));
+}
+export async function renamePlayer(userId: string, nickname: string) {
+  const db = await admin();
+  const { error } = await db.from('players').update({ nickname }).eq('player_code', userId);
+  if (error) throw new Error('Could not save that nickname. Please try again.');
+  return readPlayer(userId);
+}
+export async function earnForPlaying(userId: string) {
+  const db = await admin();
+  const { data, error } = await db.rpc('player_earn', { p: userId, p_amount: EARN_AMOUNT, p_cap: DAILY_EARN_CAP, p_min_seconds: EARN_MIN_SECONDS });
+  if (error) throw new Error('Could not add coins. Please try again.');
+  return { awarded: data ?? 0 };
+}
+export async function openDrop(userId: string) {
+  const roll = rollStarDrop(Math.random);
+  const db = await admin();
+  const { data, error } = await db.rpc('player_star_drop', { p: userId, p_cost: STAR_DROP_COST, p_brawler: (roll.kind === 'brawler' ? roll.brawlerId : null) as string, p_bonus: roll.kind === 'coins' ? roll.coins : 0, p_max_power: MAX_POWER, p_refund: MAXED_REFUND });
+  if (error) {
+    if (error.message.includes('not_enough_coins')) return { ok: false as const, message: `You need ${STAR_DROP_COST} coins to open a star drop.` };
+    throw new Error('Could not open the star drop. Please try again.');
+  }
+  const player = await readPlayer(userId);
+  if (roll.kind === 'coins') return { ok: true as const, player, message: `${roll.coins} bonus coins!`, brawlerId: null };
+  const result = (data ?? {}) as { is_new?: boolean; maxed?: boolean; power?: number };
+  const name = findBrawler(roll.brawlerId)?.name ?? 'A brawler';
+  const message = result.is_new ? `New brawler unlocked: ${name}!` : result.maxed ? `${name} is already at full power, so you got ${MAXED_REFUND} coins instead.` : `${name} powered up to level ${result.power ?? 2}!`;
+  return { ok: true as const, player, message, brawlerId: roll.brawlerId };
+}
+export async function topPlayers() {
+  const db = await admin();
+  const { data, error } = await db.from('players').select('nickname,total_earned,wins').order('total_earned', { ascending: false }).order('player_code').limit(20);
+  if (error) return { rows: [], error: 'The leaderboard is unavailable right now.' };
+  return { rows: data.map(row => ({ nickname: row.nickname, coins: row.total_earned, wins: row.wins })), error: null };
+}
+
+export async function battleView(userId: string, id: string): Promise<BattleView | null> {
+  const db = await admin();
+  const { data: battle, error } = await db.from('battles').select('id,player_a,brawler_a,power_a,player_b,brawler_b,power_b,status,winner,reward,started_at').eq('id', id).maybeSingle();
+  if (error) throw new Error('Could not load the battle. Please try again.');
+  if (!battle || (battle.player_a !== userId && battle.player_b !== userId)) return null;
+  const side = battle.player_a === userId ? 'a' : 'b';
+  if (battle.status === 'waiting') await db.from('battles').update({ last_seen: new Date().toISOString() }).eq('id', id).eq('status', 'waiting');
+  // A fight nobody finished (both players left) closes itself after the time limit.
+  if (battle.status === 'active' && battle.started_at && Date.now() - Date.parse(battle.started_at) > (BATTLE_SECONDS + 60) * 1000) {
+    await db.from('battles').update({ status: 'done' }).eq('id', id).eq('status', 'active');
+    battle.status = 'done';
+  }
+  const ids = [battle.player_a, battle.player_b].filter((value): value is string => Boolean(value));
+  const { data: names } = await db.from('players').select('player_code,nickname').in('player_code', ids);
+  const nameOf = (code: string | null) => names?.find(row => row.player_code === code)?.nickname ?? 'Player';
+  const a = { brawler: battle.brawler_a, power: battle.power_a, name: nameOf(battle.player_a) };
+  const b = battle.player_b && battle.brawler_b && battle.power_b ? { brawler: battle.brawler_b, power: battle.power_b, name: nameOf(battle.player_b) } : null;
+  const status = battle.status === 'active' || battle.status === 'done' ? battle.status : 'waiting';
+  if (side === 'b' && !b) return null;
+  return { id: battle.id, status, side, me: side === 'a' ? a : b!, rival: side === 'a' ? b : a, winner: battle.winner ? (battle.winner === userId ? 'me' : 'rival') : null, reward: battle.winner === userId ? battle.reward : 0 };
+}
+export async function joinQueue(userId: string, brawler: string) {
+  const db = await admin();
+  const { data, error } = await db.rpc('battle_join', { p: userId, p_brawler: brawler });
+  if (error || !data) throw new Error(error?.message.includes('not_owned') ? 'You haven’t unlocked that brawler yet.' : 'Could not find a battle. Please try again.');
+  const view = await battleView(userId, data);
+  if (!view) throw new Error('Could not find a battle. Please try again.');
+  return view;
+}
+export async function leaveQueue(userId: string, id: string) {
+  const db = await admin();
+  await db.from('battles').delete().eq('id', id).eq('player_a', userId).eq('status', 'waiting');
+  return { ok: true };
+}
+export async function reportDefeat(userId: string, id: string) {
+  const db = await admin();
+  const { error } = await db.rpc('battle_lose', { p: userId, b: id, p_reward: WIN_REWARD, p_cap: DAILY_EARN_CAP });
+  if (error) throw new Error('Could not save the battle result.');
+  return { ok: true };
+}

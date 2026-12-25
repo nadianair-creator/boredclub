@@ -1,0 +1,214 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { createFileRoute, type ErrorComponentProps } from '@tanstack/react-router';
+import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
+import { useServerFn } from '@tanstack/react-start';
+import { Coins, Gift, Lock, LogOut, Star, Swords, Trophy } from 'lucide-react';
+import { LovableMark } from '@lovable.dev/cloud-auth-js/react';
+import { Button } from '@/components/ui/button';
+import { SiteHeader, SiteFooter } from '@/components/site-header';
+import { BattleArena, createBotTransport, createLiveTransport, type BattleResult } from '@/components/battle-arena';
+import { usePlayer } from '@/hooks/use-player';
+import { lovable } from '@/integrations/lovable/index';
+import { supabase } from '@/integrations/supabase/client';
+import { leaderboardQueryOptions, playerKey } from '@/lib/arena-queries';
+import { cancelBattle, getBattle, joinBattle, loseBattle, openStarDrop, setNickname } from '@/lib/arena.functions';
+import { BATTLE_SECONDS, DAILY_EARN_CAP, DAILY_REWARD, EARN_AMOUNT, MAX_POWER, STARTER_BRAWLER, STAR_DROP_COST, WIN_REWARD, brawlerStats, brawlers, findBrawler, nicknameInput, type BattleView, type Fighter, type PlayerState } from '@/lib/brawl';
+
+export const Route = createFileRoute('/arena')({
+  head: () => ({ meta: [{ title: 'Arena — coins, star drops and brawlers | Bored Club' }, { name: 'description', content: 'Collect coins at Bored Club, open star drops, unlock brawlers and fight other players live.' }, { property: 'og:title', content: 'Arena — coins, star drops and brawlers | Bored Club' }, { property: 'og:description', content: 'Collect coins, open star drops, unlock brawlers and fight other players live.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' }] }),
+  loader: ({ context }) => context.queryClient.ensureQueryData(leaderboardQueryOptions()),
+  component: ArenaPage,
+  errorComponent: ({ error }: ErrorComponentProps) => <div className="site-shell"><main className="page-main"><p role="alert" className="form-error">{error instanceof Error ? error.message : 'The Arena could not load.'} Please refresh the page.</p></main></div>,
+  notFoundComponent: () => <div className="site-shell"><main className="page-main"><p role="alert" className="form-error">That page isn’t here.</p></main></div>,
+});
+
+function ArenaPage() {
+  const { userId, checking, player, loading, error } = usePlayer();
+  const [picked, setPicked] = useState(STARTER_BRAWLER);
+  const owned = player?.brawlers ?? [{ id: STARTER_BRAWLER, power: 1 }];
+  const chosen = owned.find(item => item.id === picked) ?? owned[0] ?? { id: STARTER_BRAWLER, power: 1 };
+  return (
+    <div className="site-shell" data-testid={checking ? 'arena-loading' : 'arena-ready'}>
+      <SiteHeader active="arena" />
+      <main className="page-main arena-page">
+        <div className="eyebrow page-eyebrow">THE ARENA</div>
+        <h2 className="page-title">Coins &amp; brawlers <span>✳</span></h2>
+        <p className="page-lead">Collect coins, open star drops to unlock brawlers, then fight other players live.</p>
+        {checking ? <p role="status" className="panel-hint">Checking your account…</p> : !userId ? <SignInPanel /> : loading ? <p role="status" className="panel-hint">Loading your coins…</p> : player ? <PlayerPanel userId={userId} player={player} /> : <p role="alert" className="form-error">{error instanceof Error ? 'We couldn’t load your coins. Please refresh the page.' : 'We couldn’t load your coins.'}</p>}
+        <BattleSection userId={userId} player={player} chosen={chosen} />
+        <section className="arena-panel" aria-label="Brawlers">
+          <h3><Swords size={18} /> Brawlers</h3>
+          <p className="panel-hint">Pick the brawler you want to fight with. Locked brawlers come from star drops; getting one you already own powers it up (level {MAX_POWER} is the top).</p>
+          <div className="brawler-grid">{brawlers.map(brawler => {
+            const mine = owned.find(item => item.id === brawler.id);
+            const stats = brawlerStats(brawler.id, mine?.power ?? 1);
+            return <button key={brawler.id} type="button" className={`brawler-card ${brawler.rarity} ${chosen.id === brawler.id ? 'selected' : ''}`} disabled={!mine} aria-pressed={chosen.id === brawler.id} aria-label={`${brawler.name}, ${brawler.rarity}${mine ? `, power ${mine.power}` : ', locked'}`} onClick={() => setPicked(brawler.id)}>
+              <span className="brawler-face" aria-hidden="true">{mine ? brawler.name.slice(0, 1) : <Lock size={20} />}</span>
+              <strong>{brawler.name}</strong>
+              <small>{brawler.rarity}{mine ? ` · power ${mine.power}` : ' · locked'}</small>
+              <span className="brawler-blurb">{brawler.blurb}</span>
+              <span className="brawler-stats">Health {stats.hp} · Damage {stats.damage}</span>
+            </button>;
+          })}</div>
+        </section>
+        <section className="arena-panel" aria-label="How to get coins">
+          <h3><Coins size={18} /> How to get coins</h3>
+          <ul className="arena-list">
+            <li><strong>+{DAILY_REWARD}</strong> the first time you open Bored Club each day while signed in.</li>
+            <li><strong>+{EARN_AMOUNT}</strong> for every 30 seconds you play a game here.</li>
+            <li><strong>+{EARN_AMOUNT}</strong> for each video or Short you really watch.</li>
+            <li><strong>+{WIN_REWARD}</strong> for winning a live battle.</li>
+          </ul>
+          <p className="panel-hint">Games, videos and battles can earn up to {DAILY_EARN_CAP} coins a day. The day resets at midnight UTC.</p>
+        </section>
+        <Leaderboard />
+      </main>
+      <SiteFooter />
+    </div>
+  );
+}
+
+function SignInPanel() {
+  const [problem, setProblem] = useState('');
+  const [busy, setBusy] = useState(false);
+  const signIn = async (provider: 'google' | 'lovable') => {
+    setProblem(''); setBusy(true);
+    const result = await lovable.auth.signInWithOAuth(provider, { redirect_uri: `${window.location.origin}/arena` });
+    setBusy(false);
+    if (result.error) setProblem('Sign-in didn’t finish. Please try again.');
+  };
+  return <section className="arena-panel arena-signin" aria-label="Sign in">
+    <h3><Gift size={18} /> Sign in to collect coins</h3>
+    <p className="panel-hint">Your coins and brawlers are saved to your account, so they follow you to any phone or computer. Games, videos and chat still work without signing in.</p>
+    <div className="signin-buttons">
+      <Button type="button" className="google-button" disabled={busy} onClick={() => { void signIn('google'); }}>
+        <svg aria-hidden="true" width="18" height="18" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z" /><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z" /><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z" /><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z" /></svg>
+        Continue with Google
+      </Button>
+      <Button type="button" variant="outline" className="lovable-button" disabled={busy} onClick={() => { void signIn('lovable'); }}><LovableMark className="size-[18px]" /> Continue with Lovable</Button>
+    </div>
+    {problem && <p role="alert" className="form-error">{problem}</p>}
+  </section>;
+}
+
+function PlayerPanel({ userId, player }: { userId: string; player: PlayerState }) {
+  const queryClient = useQueryClient();
+  const [name, setName] = useState(player.nickname);
+  const [nameError, setNameError] = useState('');
+  const [drop, setDrop] = useState('');
+  const rename = useServerFn(setNickname);
+  const open = useServerFn(openStarDrop);
+  const store = (next: PlayerState) => { queryClient.setQueryData(playerKey(userId), next); void queryClient.invalidateQueries({ queryKey: ['leaderboard'] }); };
+  const renameMutation = useMutation({ mutationFn: rename, onSuccess: next => { store(next); setNameError(''); } });
+  const dropMutation = useMutation({ mutationFn: open, onSuccess: result => { setDrop(result.message); if (result.ok) store(result.player); } });
+  const signOut = async () => {
+    await queryClient.cancelQueries({ queryKey: ['player'] });
+    queryClient.removeQueries({ queryKey: ['player'] });
+    await supabase.auth.signOut();
+  };
+  return <>
+    <section className="arena-panel arena-wallet" aria-label="Your coins">
+      <div className="wallet-stats">
+        <p><Coins size={20} /> <strong aria-label="Coin balance">{player.coins}</strong> coins</p>
+        <p><Trophy size={18} /> {player.wins} wins</p>
+        <p className="panel-hint">{player.earnedToday} of {DAILY_EARN_CAP} coins earned from play today</p>
+      </div>
+      <form className="inline-form" onSubmit={event => {
+        event.preventDefault();
+        const parsed = nicknameInput.safeParse({ nickname: name });
+        if (!parsed.success) { setNameError(parsed.error.issues[0]?.message ?? 'Please choose another nickname.'); return; }
+        renameMutation.mutate({ data: parsed.data });
+      }}>
+        <input className="text-field" aria-label="Nickname" value={name} maxLength={16} onChange={event => setName(event.target.value)} />
+        <button className="soft-button" disabled={renameMutation.isPending || name.trim() === player.nickname}>Save nickname</button>
+        <button type="button" className="soft-button" onClick={() => { void signOut(); }}><LogOut size={15} /> Sign out</button>
+      </form>
+      <p className="panel-hint">Your nickname is shown on the leaderboard and to players you fight.</p>
+      {(nameError || renameMutation.error) && <p role="alert" className="form-error">{nameError || 'Could not save that nickname. Please try again.'}</p>}
+    </section>
+    <section className="arena-panel" aria-label="Star drops">
+      <h3><Star size={18} /> Star drops</h3>
+      <p className="panel-hint">Each star drop costs {STAR_DROP_COST} coins and holds either bonus coins or a brawler — rare, epic or (if you’re lucky) legendary.</p>
+      <button className="dark-button" disabled={dropMutation.isPending || player.coins < STAR_DROP_COST} onClick={() => { setDrop(''); dropMutation.mutate({}); }}><Star size={17} /> {dropMutation.isPending ? 'Opening…' : `Open a star drop · ${STAR_DROP_COST} coins`}</button>
+      {player.coins < STAR_DROP_COST && <p className="panel-hint">You need {STAR_DROP_COST - player.coins} more coins.</p>}
+      {drop && <p role="status" className="star-drop-result">{drop}</p>}
+      {dropMutation.error && <p role="alert" className="form-error">Could not open the star drop. Please try again.</p>}
+    </section>
+  </>;
+}
+
+type Fight = { mode: 'practice'; me: Fighter; rival: Fighter; round: number } | { mode: 'live'; view: BattleView & { rival: Fighter } };
+const resultText: Record<BattleResult, string> = { win: 'You won!', lose: 'You lost this one.', draw: 'It’s a draw.', left: 'Your rival left the battle.' };
+function BattleSection({ userId, player, chosen }: { userId: string | null; player: PlayerState | null; chosen: { id: string; power: number } }) {
+  const queryClient = useQueryClient();
+  const [fight, setFight] = useState<Fight | null>(null);
+  const [waitingId, setWaitingId] = useState<string | null>(null);
+  const [result, setResult] = useState<{ outcome: BattleResult; live: boolean } | null>(null);
+  const join = useServerFn(joinBattle);
+  const cancel = useServerFn(cancelBattle);
+  const lose = useServerFn(loseBattle);
+  const poll = useServerFn(getBattle);
+  const start = (view: BattleView) => {
+    if (view.status === 'active' && view.rival) { setWaitingId(null); setResult(null); setFight({ mode: 'live', view: { ...view, rival: view.rival } }); }
+    else if (view.status === 'waiting') setWaitingId(view.id);
+    else setWaitingId(null);
+  };
+  const joinMutation = useMutation({ mutationFn: join, onSuccess: start });
+  const { mutate: cancelWaiting } = useMutation({ mutationFn: cancel });
+  const loseMutation = useMutation({ mutationFn: lose });
+  const waiting = useQuery({ queryKey: ['battle', waitingId], queryFn: () => poll({ data: { id: waitingId ?? '' } }), enabled: Boolean(waitingId), refetchInterval: 1500, staleTime: 0, gcTime: 0, retry: false });
+  useEffect(() => { if (waitingId && waiting.data && waiting.data.id === waitingId && waiting.data.status !== 'waiting') start(waiting.data); if (waitingId && waiting.data === null) setWaitingId(null); }, [waitingId, waiting.data]); // eslint-disable-line react-hooks/exhaustive-deps
+  const waitingRef = useRef<string | null>(null);
+  waitingRef.current = waitingId;
+  const stopLooking = () => { if (waitingId) cancelWaiting({ data: { id: waitingId } }); setWaitingId(null); };
+  useEffect(() => () => { if (waitingRef.current) cancelWaiting({ data: { id: waitingRef.current } }); }, [cancelWaiting]);
+  const transportKey = fight ? (fight.mode === 'live' ? fight.view.id : `practice-${fight.round}`) : null;
+  const transport = useMemo(() => !fight ? null : fight.mode === 'live' ? createLiveTransport(fight.view.id) : createBotTransport(fight.rival, fight.me), [transportKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => { transport?.close(); }, [transport]);
+  const refreshSoon = () => { window.setTimeout(() => { void queryClient.invalidateQueries({ queryKey: ['player'] }); void queryClient.invalidateQueries({ queryKey: ['leaderboard'] }); }, 1500); };
+  const finished = (outcome: BattleResult) => {
+    if (!fight) return;
+    const live = fight.mode === 'live';
+    if (live && outcome === 'lose') loseMutation.mutate({ data: { id: fight.view.id } });
+    if (live && outcome === 'win') refreshSoon();
+    setResult({ outcome, live });
+  };
+  const name = player?.nickname ?? 'You';
+  const practice = () => {
+    const rivalBrawler = brawlers[Math.floor(Math.random() * brawlers.length)] ?? brawlers[0]!;
+    setResult(null); setWaitingId(null);
+    setFight(previous => ({ mode: 'practice', me: { brawler: chosen.id, power: chosen.power, name }, rival: { brawler: rivalBrawler.id, power: chosen.power, name: `${rivalBrawler.name} bot` }, round: (previous?.mode === 'practice' ? previous.round : 0) + 1 }));
+  };
+  const leave = () => { setFight(null); setResult(null); };
+  const picked = findBrawler(chosen.id);
+  return <section className="arena-panel" aria-label="Battle">
+    <h3><Swords size={18} /> Battle</h3>
+    {!fight && <>
+      <p className="panel-hint">Fighting with <strong>{picked?.name ?? 'Bolt'}</strong> (power {chosen.power}). Battles last up to {BATTLE_SECONDS} seconds — knock out your rival, or have more health left when time runs out.</p>
+      <div className="inline-form arena-actions">
+        {userId && player && <button className="dark-button" disabled={joinMutation.isPending || Boolean(waitingId)} onClick={() => joinMutation.mutate({ data: { brawler: chosen.id } })}><Swords size={17} /> Find a live battle</button>}
+        <button className="soft-button" disabled={Boolean(waitingId)} onClick={practice}>Practice against a bot</button>
+      </div>
+      {!userId && <p className="panel-hint">Sign in above to fight real players and win coins. Practice is free and gives no coins.</p>}
+      {waitingId && <div className="arena-waiting"><p role="status">Looking for another player…</p><p className="panel-hint">Live battles need someone else looking at the same time — ask a friend to open the Arena and press “Find a live battle” too.</p><button className="soft-button" onClick={stopLooking}>Stop looking</button></div>}
+      {joinMutation.error && <p role="alert" className="form-error">{joinMutation.error.message}</p>}
+    </>}
+    {fight && transport && <>
+      <p className="panel-hint">{fight.mode === 'live' ? `Live battle against ${fight.view.rival.name}` : 'Practice round — no coins'}</p>
+      {!result && <BattleArena key={transportKey} me={fight.mode === 'live' ? fight.view.me : fight.me} rival={fight.mode === 'live' ? fight.view.rival : fight.rival} side={fight.mode === 'live' ? fight.view.side : 'a'} transport={transport} live={fight.mode === 'live'} onEnd={finished} />}
+      {result && <div className="battle-result" role="status"><h4>{resultText[result.outcome]}</h4><p className="panel-hint">{result.live ? (result.outcome === 'win' ? `Up to ${WIN_REWARD} coins are added once your rival’s game confirms the result.` : result.outcome === 'left' ? 'No coins this time, because the fight didn’t finish.' : 'No coins this time. Try a different brawler!') : 'Practice rounds don’t change your coins.'}</p></div>}
+      <div className="inline-form arena-actions">{result && fight.mode === 'practice' && <button className="dark-button" onClick={practice}>Practice again</button>}<button className="soft-button" onClick={leave}>{result ? 'Back to the Arena' : 'Leave battle'}</button></div>
+    </>}
+  </section>;
+}
+
+function Leaderboard() {
+  const { data } = useSuspenseQuery(leaderboardQueryOptions());
+  return <section className="arena-panel" aria-label="Leaderboard">
+    <h3><Trophy size={18} /> Leaderboard</h3>
+    <p className="panel-hint">The top 20 players by coins collected so far. Spending coins on star drops doesn’t lower your place.</p>
+    {data.error && <p role="alert" className="form-error">{data.error}</p>}
+    {!data.error && data.rows.length === 0 && <p role="status" className="panel-hint">Nobody is on the board yet. Sign in and be the first!</p>}
+    {data.rows.length > 0 && <ol className="leaderboard">{data.rows.map((row, index) => <li key={`${index}-${row.nickname}`}><span className="leader-rank">{index + 1}</span><span className="leader-name">{row.nickname}</span><span className="leader-wins">{row.wins} wins</span><strong>{row.coins} coins</strong></li>)}</ol>}
+  </section>;
+}

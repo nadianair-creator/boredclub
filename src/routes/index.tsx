@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { SiteHeader, SiteFooter } from '@/components/site-header';
 import { useEffect, useState } from 'react';
+import { useCoinEarning } from '@/hooks/use-player';
 import { ArrowRight, Sparkles, Heart, Shuffle, Gamepad2, Palette, Compass, Leaf, LayoutGrid, Clock3, ArrowUpRight, Zap, Brain, Pencil, GitBranch, Wind, Swords, CircleHelp, Timer, MessageCircle, PlayCircle } from 'lucide-react';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { activities, type Activity } from '@/lib/activities';
@@ -20,6 +21,7 @@ function Index() {
   const [active, setActive] = useState<Activity | null>(null);
   const [favorites, setFavorites] = useState<string[]>([]);
   const [ready, setReady] = useState(false);
+  useCoinEarning(active !== null, 'game');
   useEffect(() => { try { const saved: unknown = JSON.parse(window.sessionStorage.getItem('boredclub-favorites') ?? '[]'); if (Array.isArray(saved)) setFavorites(saved.filter((x): x is string => typeof x === 'string')); } catch { /* start with no favorites */ } setReady(true); }, []);
   useEffect(() => { if (ready) window.sessionStorage.setItem('boredclub-favorites', JSON.stringify(favorites)); }, [favorites, ready]);
   const search = Route.useSearch();

@@ -9,6 +9,7 @@ import { youtubeQueryOptions, playlistQueryOptions, personalShortsQueryOptions }
 import { youtubePlaybackError, type VideoPick } from '@/lib/youtube';
 import { SHORT_WATCH_SECONDS, watchedTimeDelta } from '@/lib/shorts';
 import { rememberShort, clearShortsHistory } from '@/lib/shorts.functions';
+import { useEarnCoins } from '@/hooks/use-player';
 import { createPlaylist, addPlaylistVideo, removePlaylistVideo } from '@/lib/playlists.functions';
 
 export const Route = createFileRoute('/videos')({
@@ -50,7 +51,8 @@ function VideosPage() {
   const remember = useServerFn(rememberShort);
   const clear = useServerFn(clearShortsHistory);
   const { mutate: saveWatch, error: watchError } = useMutation({ mutationFn: remember, onSuccess: () => { setLearningNotice('Remembered for your next Shorts recommendations.'); void queryClient.invalidateQueries({ queryKey: ['personal-shorts'], refetchType: 'none' }); } });
-  const markWatched = useCallback((video: VideoPick) => saveWatch({ data: { id: video.id, title: video.title.slice(0, 200), by: video.by.slice(0, 120), feedback: 'watched' } }), [saveWatch]);
+  const earnVideoCoins = useEarnCoins('video');
+  const markWatched = useCallback((video: VideoPick) => { saveWatch({ data: { id: video.id, title: video.title.slice(0, 200), by: video.by.slice(0, 120), feedback: 'watched' } }); earnVideoCoins(); }, [saveWatch, earnVideoCoins]);
   const dislikeMutation = useMutation({ mutationFn: remember, onSuccess: () => { setLearningNotice('This Short is marked Not interested.'); void queryClient.invalidateQueries({ queryKey: ['personal-shorts'] }); } });
   const clearMutation = useMutation({ mutationFn: clear, onSuccess: () => { setLearningNotice('Your Shorts history is cleared.'); void queryClient.invalidateQueries({ queryKey: ['personal-shorts'] }); } });
   const markNotInterested = (video: VideoPick) => dislikeMutation.mutate({ data: { id: video.id, title: video.title.slice(0, 200), by: video.by.slice(0, 120), feedback: 'not_interested' } });
@@ -97,7 +99,7 @@ function VideosPage() {
         {shorts && <section id="video-results" className="shorts-section" aria-label="YouTube Shorts"><h3>Shorts for you</h3><p className="panel-hint">Scroll up or down to change videos. We remember a Short after 8 seconds of actual playback, not just scrolling. YouTube may still block playback.</p><p className="panel-hint" role="status" aria-label="Shorts recommendations">{personal.watched ? `Learning from ${personal.watched} watched Shorts${personal.interests.length ? ` · ${personal.interests.join(', ')}` : ''}.` : 'Watch a few Shorts to teach us what you enjoy.'}</p><p className="panel-hint">Your last 80 watched or Not interested videos are remembered privately for this browser using a cookie, not your YouTube account. Similar topics and channels help choose recommendations; perfect matches are not guaranteed.</p><div className="inline-form"><button className="soft-button" onClick={() => { void queryClient.invalidateQueries({ queryKey: ['personal-shorts'] }); }}>Refresh recommendations</button><button className="soft-button" disabled={clearMutation.isPending} onClick={() => { if (window.confirm('Clear the Shorts history remembered for this browser?')) clearMutation.mutate({}); }}>Clear Shorts history</button></div>{personal.error && <p role="alert" className="form-error">{personal.error}</p>}{learningNotice && <p role="status" className="panel-hint">{learningNotice}</p>}{(watchError || dislikeMutation.error || clearMutation.error) && <p role="alert" className="form-error">{(watchError || dislikeMutation.error || clearMutation.error)?.message}</p>}{results.length > 0 ? <ShortsPlayer key={`${videoQuery}:${results.map(video => video.id).join(',')}`} videos={results} onWatched={markWatched} onNotInterested={markNotInterested} feedbackPending={dislikeMutation.isPending} /> : <p role="status" className="panel-hint">{personal.watched ? 'No matching Shorts were found right now. Try searching for a topic you enjoy or refresh recommendations.' : 'YouTube returned no results for this search. Try different search words.'}</p>}</section>}
         {!shorts && playing && (
           <section className="player" aria-label="Now playing">
-            <div className="player-frame"><InlineShortVideo key={playing} video={known ? { ...known, tag: 'YouTube' } : { id: playing, title: 'YouTube video', by: '', tag: 'YouTube' }} autoplay={false} /></div>
+            <div className="player-frame"><InlineShortVideo key={playing} video={known ? { ...known, tag: 'YouTube' } : { id: playing, title: 'YouTube video', by: '', tag: 'YouTube' }} autoplay={false} onWatched={earnVideoCoins} /></div>
             <p className="player-caption">{known ? <><strong>{known.title}</strong> · {known.by}</> : 'Your selected video.'} <span>Some videos can only be watched on YouTube itself.</span></p>
             <a className="soft-button" href={`https://www.youtube.com/watch?v=${playing}`} target="_blank" rel="noopener noreferrer">Watch on YouTube <ArrowUpRight size={16} /></a>
             {playlist && known && <button className="dark-button" disabled={addMutation.isPending} onClick={() => addMutation.mutate({ data: { code: playlist.code, id: known.id, title: known.title.slice(0, 200), by: known.by.slice(0, 120) } })}><Plus size={16} /> Save to playlist</button>}

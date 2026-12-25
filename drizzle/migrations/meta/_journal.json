@@ -29,6 +29,20 @@
       "when": 1798154335561,
       "tag": "0003_private_shorts_watch_history",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798203764964,
+      "tag": "0004_coins_brawlers_arena",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798203890813,
+      "tag": "0005_live_battles",
+      "breakpoints": true
     }
   ]
 }

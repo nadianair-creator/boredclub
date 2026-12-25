@@ -14,6 +14,70 @@ export type Database = {
   }
   public: {
     Tables: {
+      battles: {
+        Row: {
+          brawler_a: string
+          brawler_b: string | null
+          created_at: string
+          id: string
+          last_seen: string
+          player_a: string
+          player_b: string | null
+          power_a: number
+          power_b: number | null
+          reward: number
+          started_at: string | null
+          status: string
+          winner: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          brawler_a: string
+          brawler_b?: string | null
+          created_at?: string
+          id?: string
+          last_seen?: string
+          player_a: string
+          player_b?: string | null
+          power_a: number
+          power_b?: number | null
+          reward?: number
+          started_at?: string | null
+          status?: string
+          winner?: string | null
+        }
+        Update: {
+          brawler_a?: string
+          brawler_b?: string | null
+          created_at?: string
+          id?: string
+          last_seen?: string
+          player_a?: string
+          player_b?: string | null
+          power_a?: number
+          power_b?: number | null
+          reward?: number
+          started_at?: string | null
+          status?: string
+          winner?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "battles_player_a_fkey"
+            columns: ["player_a"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["player_code"]
+          },
+          {
+            foreignKeyName: "battles_player_b_fkey"
+            columns: ["player_b"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["player_code"]
+          },
+        ]
+      }
       chat_messages: {
         Row: {
           body: string
@@ -92,6 +156,79 @@ export type Database = {
         }
         Relationships: []
       }
+      player_brawlers: {
+        Row: {
+          brawler_id: string
+          created_at: string
+          player_code: string
+          power: number
+        }
+        ComputedFields: never
+        Insert: {
+          brawler_id: string
+          created_at?: string
+          player_code: string
+          power?: number
+        }
+        Update: {
+          brawler_id?: string
+          created_at?: string
+          player_code?: string
+          power?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "player_brawlers_player_code_fkey"
+            columns: ["player_code"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["player_code"]
+          },
+        ]
+      }
+      players: {
+        Row: {
+          coins: number
+          created_at: string
+          earn_day: string | null
+          earned_today: number
+          last_battle_at: string | null
+          last_daily: string | null
+          last_earn_at: string | null
+          nickname: string
+          player_code: string
+          total_earned: number
+          wins: number
+        }
+        ComputedFields: never
+        Insert: {
+          coins?: number
+          created_at?: string
+          earn_day?: string | null
+          earned_today?: number
+          last_battle_at?: string | null
+          last_daily?: string | null
+          last_earn_at?: string | null
+          nickname: string
+          player_code: string
+          total_earned?: number
+          wins?: number
+        }
+        Update: {
+          coins?: number
+          created_at?: string
+          earn_day?: string | null
+          earned_today?: number
+          last_battle_at?: string | null
+          last_daily?: string | null
+          last_earn_at?: string | null
+          nickname?: string
+          player_code?: string
+          total_earned?: number
+          wins?: number
+        }
+        Relationships: []
+      }
       playlist_videos: {
         Row: {
           created_at: string
@@ -158,6 +295,53 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      battle_join: { Args: { p: string; p_brawler: string }; Returns: string }
+      battle_lose: {
+        Args: { b: string; p: string; p_cap: number; p_reward: number }
+        Returns: boolean
+      }
+      player_battle: {
+        Args: {
+          p: string
+          p_cap: number
+          p_cooldown: number
+          p_reward: number
+          p_won: boolean
+        }
+        Returns: number
+      }
+      player_earn: {
+        Args: {
+          p: string
+          p_amount: number
+          p_cap: number
+          p_min_seconds: number
+        }
+        Returns: number
+      }
+      player_enter: {
+        Args: { p: string; p_daily: number; p_name: string; p_starter: string }
+        Returns: boolean
+      }
+      player_rival: {
+        Args: { p: string }
+        Returns: {
+          brawler_id: string
+          nickname: string
+          power: number
+        }[]
+      }
+      player_star_drop: {
+        Args: {
+          p: string
+          p_bonus: number
+          p_brawler: string
+          p_cost: number
+          p_max_power: number
+          p_refund: number
+        }
+        Returns: Json
+      }
       remember_short: {
         Args: {
           p_creator: string

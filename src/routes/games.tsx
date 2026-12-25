@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useCoinEarning } from '@/hooks/use-player';
 import { createFileRoute, Link, useHydrated, type ErrorComponentProps } from '@tanstack/react-router';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { Search, Maximize2, X, Gamepad2 } from 'lucide-react';
@@ -33,6 +34,7 @@ function GamesPage() {
   const { data: list } = useSuspenseQuery(gamesQueryOptions(q, category, page));
   const { data: playing } = useSuspenseQuery(gameQueryOptions(play));
   const frame = useRef<HTMLDivElement>(null);
+  useCoinEarning(Boolean(playing), 'game');
   const pages = totalGamePages(list.total);
   const first = (page - 1) * GAMES_PER_PAGE + 1;
   return (
