@@ -1,4 +1,5 @@
 # Current work
+- [x] Vary the starter across 24 questions, three tiny games, and five video picks; avoid repeats within each opening and load videos only on request.
 - [x] Each gadget and star power costs 1,000 coins once per fighter; account purchases, free practice trials, purchased live loadouts, insufficient balances, and repeat-request safety checked.
 - [x] Replace the roster with all 111 fighters from the latest appearance spreadsheet; selectable adapted supers, perks and gadgets, legacy unlock IDs preserved, practice/search/pagination checked on desktop, iPad and phone.
 - [x] Give the Arena a more arcade-like lobby, stronger battlefield visuals and touch-friendly controls; practice entry, event selection, movement, attack and exit checked at desktop, iPad and phone widths.

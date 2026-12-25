@@ -14,7 +14,7 @@ describe('Opening challenge', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Watch here' }));
     expect(screen.getByTitle('Opening video: Me at the zoo')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /^Games$/ }));
-    expect(screen.getByRole('status')).toHaveTextContent('0 / 5 sparks caught');
+    expect(screen.getByRole('status')).toHaveTextContent('Next number: 1');
     expect(screen.queryByTitle('Opening video: Me at the zoo')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /^Questions$/ }));
     expect(screen.getByRole('button', { name: 'Saturn' })).toBeInTheDocument();
@@ -55,7 +55,7 @@ describe('Opening challenge', () => {
     expect(screen.getByRole('region', { name: 'Opening challenge' })).toBeInTheDocument();
   });
   it('completes the tiny game only after five catches', () => {
-    vi.spyOn(Math, 'random').mockReturnValue(0.8);
+    vi.spyOn(Math, 'random').mockReturnValue(0);
     render(<OpeningChallenge onEnter={() => {}} />);
     fireEvent.click(screen.getByRole('button', { name: /^Games$/ }));
     for (let hit = 0; hit < 4; hit++) fireEvent.click(screen.getByRole('button', { name: 'Catch blue spark' }));
@@ -64,7 +64,7 @@ describe('Opening challenge', () => {
     expect(screen.getByRole('button', { name: 'Enter Bored Club' })).toBeInTheDocument();
   });
   it('loads a video only when requested and allows entering without watching', () => {
-    vi.spyOn(Math, 'random').mockReturnValue(0.99);
+    vi.spyOn(Math, 'random').mockReturnValue(0);
     const enter = vi.fn();
     render(<OpeningChallenge onEnter={enter} />);
     fireEvent.click(screen.getByRole('button', { name: /^Videos$/ }));
@@ -94,7 +94,7 @@ describe('Opening challenge', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0);
     render(<OpeningChallenge onEnter={() => {}} />);
     const titles = new Set([screen.getByRole('heading', { level: 2 }).textContent]);
-    for (let pick = 1; pick < 26; pick++) {
+    for (let pick = 1; pick < 32; pick++) {
       fireEvent.click(screen.getByRole('button', { name: 'Another challenge' }));
       const title = screen.getByRole('heading', { level: 2 }).textContent;
       expect(titles.has(title)).toBe(false);
@@ -103,5 +103,47 @@ describe('Opening challenge', () => {
     const previous = screen.getByRole('heading', { level: 2 }).textContent;
     fireEvent.click(screen.getByRole('button', { name: 'Another challenge' }));
     expect(screen.getByRole('heading', { level: 2 }).textContent).not.toBe(previous);
+  });
+  it('offers three different games and resets each new game', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    render(<OpeningChallenge onEnter={() => {}} />);
+    fireEvent.click(screen.getByRole('button', { name: /^Games$/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Catch blue spark' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Games$/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Number 3' }));
+    expect(screen.getByRole('status')).toHaveTextContent('Try 1 next!');
+    for (let number = 1; number <= 4; number++) fireEvent.click(screen.getByRole('button', { name: `Number ${number}` }));
+    expect(screen.queryByRole('button', { name: 'Enter Bored Club' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Number 5' }));
+    expect(screen.getByRole('button', { name: 'Enter Bored Club' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /^Games$/ }));
+    expect(screen.getByRole('status')).toHaveTextContent('0 / 3 pairs found');
+    fireEvent.click(screen.getByRole('button', { name: 'Card 1' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Card 2' }));
+    expect(screen.getByRole('status')).toHaveTextContent('No match');
+    for (const tile of [1, 6, 2, 4, 3]) fireEvent.click(screen.getByRole('button', { name: `Card ${tile}` }));
+    expect(screen.queryByRole('button', { name: 'Enter Bored Club' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Card 5' }));
+    expect(screen.getByRole('button', { name: 'Enter Bored Club' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /^Games$/ }));
+    expect(screen.getByRole('status')).toHaveTextContent('0 / 5 sparks caught');
+  });
+  it('cycles five video picks without repeating and only embeds the requested pick', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    render(<OpeningChallenge onEnter={() => {}} />);
+    const picks = [
+      ['Me at the zoo', 'jNQXAC9IVRw'], ['Keyboard Cat', 'J---aiyznGQ'],
+      ['Big Buck Bunny', 'aqz-KE-bpKQ'], ['Costa Rica in 4K', 'LXb3EKWsInQ'],
+      ['Bohemian Rhapsody, Muppet style', 'tgbNymZ7vqY'],
+    ];
+    for (const [title, id] of picks) {
+      fireEvent.click(screen.getByRole('button', { name: /^Videos$/ }));
+      expect(document.querySelector('iframe')).toBeNull();
+      fireEvent.click(screen.getByRole('button', { name: 'Watch here' }));
+      expect(screen.getByTitle(`Opening video: ${title}`)).toHaveAttribute('src', `https://www.youtube.com/embed/${id}?playsinline=1&rel=0`);
+      expect(document.querySelectorAll('iframe')).toHaveLength(1);
+    }
+    fireEvent.click(screen.getByRole('button', { name: /^Videos$/ }));
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('A tiny trip to the zoo.');
   });
 });

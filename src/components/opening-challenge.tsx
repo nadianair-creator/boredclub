@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowRight, Gamepad2, Play, Sparkles, Shuffle, Zap } from 'lucide-react';
 
-type Challenge = { kind: string; question: string; choices: string[]; message: string; answer?: number; game?: boolean; videoId?: string };
+type TinyGame = 'spark' | 'order' | 'pairs';
+type Challenge = { kind: string; question: string; choices: string[]; message: string; answer?: number; game?: TinyGame; videoId?: string; videoTitle?: string };
 const challenges: Challenge[] = [
   { kind: 'PICK ONE', question: 'You get one gaming superpower. Which one?', choices: ['Never lose a match', 'Enter any game world', 'Play with anyone, anywhere'], message: 'Excellent choice. Let’s put that energy to work.' },
   { kind: 'QUICK QUIZ', question: 'Which planet has the most famous rings?', choices: ['Mars', 'Saturn', 'Venus'], answer: 1, message: 'Saturn! Those rings are made mostly of ice and rock.' },
@@ -9,8 +10,8 @@ const challenges: Challenge[] = [
   { kind: 'PICK ONE', question: 'Where would you spend an afternoon?', choices: ['Inside a giant arcade', 'Exploring a secret island', 'Making something nobody has seen'], message: 'That sounds like your kind of adventure.' },
   { kind: 'QUICK QUIZ', question: 'How many sides does a hexagon have?', choices: ['Five', 'Six', 'Eight'], answer: 1, message: 'Six sides. You’re warmed up and ready to go.' },
   { kind: 'TINY CHALLENGE', question: 'Make up a name for your imaginary game.', choices: ['Neon Cat Quest', 'The Floor Is Blue', 'I made up my own!'], message: 'Sounds like a future favorite. Game on.' },
-  { kind: 'TINY GAME', question: 'Catch the blue spark five times.', choices: [], game: true, message: 'Five sparks caught. Nice moves!' },
-  { kind: 'VIDEO BREAK', question: 'A tiny trip to the zoo.', choices: [], videoId: 'jNQXAC9IVRw', message: 'Ready for your next adventure?' },
+  { kind: 'TINY GAME', question: 'Catch the blue spark five times.', choices: [], game: 'spark', message: 'Five sparks caught. Nice moves!' },
+  { kind: 'VIDEO BREAK', question: 'A tiny trip to the zoo.', choices: [], videoId: 'jNQXAC9IVRw', videoTitle: 'Me at the zoo', message: 'Ready for your next adventure?' },
   { kind: 'PICK ONE', question: 'Your sidekick is an animal. Who joins you?', choices: ['A dragon with tiny wings', 'A detective penguin', 'A cat that controls lightning'], message: 'Your new duo is ready for an adventure.' },
   { kind: 'QUICK QUIZ', question: 'Which animal has three hearts?', choices: ['Octopus', 'Tiger', 'Koala'], answer: 0, message: 'An octopus has three hearts. That’s a lot of love!' },
   { kind: 'PICK ONE', question: 'Which strange power would you choose?', choices: ['Talk to plants', 'Pause time for ten seconds', 'Turn any floor into a trampoline'], message: 'Now imagine the first thing you’d do with it.' },
@@ -29,7 +30,46 @@ const challenges: Challenge[] = [
   { kind: 'TINY CHALLENGE', question: 'Make up a silly name for a new planet.', choices: ['Wobbletopia', 'Planet Pickle', 'I invented a better one!'], message: 'Your planet is officially ready for imaginary visitors.' },
   { kind: 'PICK ONE', question: 'You can shrink one thing to pocket size. What is it?', choices: ['My whole bedroom', 'A friendly dinosaur', 'A roller coaster'], message: 'Small enough for a pocket. Big enough for fun.' },
   { kind: 'QUICK QUIZ', question: 'Which colour do blue and yellow paint make?', choices: ['Purple', 'Orange', 'Green'], answer: 2, message: 'Green! You’re ready to create something colourful.' },
+  { kind: 'TINY GAME', question: 'Tap the numbers from 1 to 5 in order.', choices: [], game: 'order', message: 'Five in a row. You’re on a roll!' },
+  { kind: 'TINY GAME', question: 'Flip the cards and find three matching pairs.', choices: [], game: 'pairs', message: 'All three pairs found. Great memory!' },
+  { kind: 'VIDEO BREAK', question: 'Meet a cat with musical talent.', choices: [], videoId: 'J---aiyznGQ', videoTitle: 'Keyboard Cat', message: 'Ready for your next adventure?' },
+  { kind: 'VIDEO BREAK', question: 'Take a cartoon break with Big Buck Bunny.', choices: [], videoId: 'aqz-KE-bpKQ', videoTitle: 'Big Buck Bunny', message: 'Ready for your next adventure?' },
+  { kind: 'VIDEO BREAK', question: 'Explore the colours of Costa Rica.', choices: [], videoId: 'LXb3EKWsInQ', videoTitle: 'Costa Rica in 4K', message: 'Ready for your next adventure?' },
+  { kind: 'VIDEO BREAK', question: 'Let the Muppets take over the music.', choices: [], videoId: 'tgbNymZ7vqY', videoTitle: 'Bohemian Rhapsody, Muppet style', message: 'Ready for your next adventure?' },
 ];
+
+function MiniGame({ game, onComplete }: { game: 'order' | 'pairs'; onComplete: () => void }) {
+  const [next, setNext] = useState(1);
+  const [flipped, setFlipped] = useState<number[]>([]);
+  const [matched, setMatched] = useState<number[]>([]);
+  const [feedback, setFeedback] = useState('');
+  const cards = ['🌙', '⭐', '⚡', '⭐', '⚡', '🌙'];
+  if (game === 'order') return <>
+    <p className="opening-game-score" role="status">{feedback || `Next number: ${next}`}</p>
+    <div className="opening-game-grid" aria-label="Number order">{[3, 1, 5, 2, 4].map(number => <button key={number} className={`spark-tile${number < next ? ' active' : ''}`} aria-label={`Number ${number}`} disabled={number < next} onClick={() => {
+      if (number !== next) { setFeedback(`Try ${next} next!`); return; }
+      setFeedback('');
+      if (number === 5) onComplete();
+      else setNext(next + 1);
+    }}>{number}</button>)}</div>
+  </>;
+  return <>
+    <p className="opening-game-score" role="status">{matched.length / 2} / 3 pairs found{feedback && ` · ${feedback}`}</p>
+    <div className="opening-game-grid" aria-label="Match the cards">{cards.map((symbol, tile) => <button key={tile} className={`spark-tile${matched.includes(tile) ? ' active' : ''}`} aria-label={`Card ${tile + 1}`} disabled={matched.includes(tile) || (flipped.length < 2 && flipped.includes(tile))} onClick={() => {
+      const previous = flipped.length === 2 ? [] : flipped;
+      const first = previous[0];
+      setFlipped([...previous, tile]);
+      setFeedback('');
+      if (first === undefined) return;
+      if (cards[first] === symbol) {
+        const found = [...matched, first, tile];
+        setMatched(found);
+        setFlipped([]);
+        if (found.length === cards.length) onComplete();
+      } else setFeedback('No match. Pick another card to try again!');
+    }}>{matched.includes(tile) || flipped.includes(tile) ? symbol : '?'}</button>)}</div>
+  </>;
+}
 
 export function OpeningChallenge({ onEnter }: { onEnter: () => void }) {
   const [index, setIndex] = useState(0);
@@ -86,7 +126,7 @@ export function OpeningChallenge({ onEnter }: { onEnter: () => void }) {
         {complete ? <>
           <p className="opening-result" role="status">{challenge.message}</p>
           <button className="dark-button opening-enter" onClick={onEnter}>Enter Bored Club <ArrowRight size={18} /></button>
-        </> : challenge.game ? <>
+        </> : challenge.game && challenge.game !== 'spark' ? <MiniGame key={challenge.game} game={challenge.game} onComplete={() => setComplete(true)} /> : challenge.game === 'spark' ? <>
           <p className="opening-game-score" role="status">{hits} / 5 sparks caught</p>
           <div className="opening-game-grid" aria-label="Catch the spark">{Array.from({ length: 9 }, (_, tile) => <button key={tile} className={tile === spark ? 'spark-tile active' : 'spark-tile'} aria-label={tile === spark ? 'Catch blue spark' : `Empty tile ${tile + 1}`} disabled={!ready || tile !== spark} onClick={() => {
             const nextHits = hits + 1;
@@ -95,7 +135,7 @@ export function OpeningChallenge({ onEnter }: { onEnter: () => void }) {
             else setSpark(previous => (previous + 1 + Math.floor(Math.random() * 8)) % 9);
           }}>{tile === spark && <Zap size={28} />}</button>)}</div>
         </> : challenge.videoId ? <>
-          {videoStarted ? <div className="opening-video"><iframe title="Opening video: Me at the zoo" src={`https://www.youtube.com/embed/${challenge.videoId}?playsinline=1&rel=0`} allow="encrypted-media; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen /></div> : <button className="dark-button opening-enter" disabled={!ready} onClick={() => setVideoStarted(true)}>Watch here <ArrowRight size={18} /></button>}
+          {videoStarted ? <div className="opening-video"><iframe key={challenge.videoId} title={`Opening video: ${challenge.videoTitle}`} src={`https://www.youtube.com/embed/${challenge.videoId}?playsinline=1&rel=0`} allow="encrypted-media; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen /></div> : <button className="dark-button opening-enter" disabled={!ready} onClick={() => setVideoStarted(true)}>Watch here <ArrowRight size={18} /></button>}
           <p className="opening-video-note">YouTube may ask you to sign in or block playback. You can always skip this pick.</p>
           <button className="dark-button opening-enter" onClick={onEnter}>I’m ready to explore <ArrowRight size={18} /></button>
         </> : <>
