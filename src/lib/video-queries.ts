@@ -14,8 +14,10 @@ export const playlistQueryOptions = (code: string, offset: number) => queryOptio
   queryFn: () => playlistCodeInput.safeParse({ code }).success ? getPlaylist({ data: { code, offset } }) : Promise.resolve(null),
   staleTime: 0, retry: false,
 });
-export const personalShortsQueryOptions = (query: string, enabled: boolean) => queryOptions({
-  queryKey: ['personal-shorts', query.trim(), enabled],
-  queryFn: () => enabled ? getPersonalShorts({ data: { query: query.trim().slice(0, 100) } }) : Promise.resolve({ videos: [], error: null, interests: [], watched: 0 }),
-  staleTime: Infinity, gcTime: 5 * 60 * 1000, retry: false, refetchOnWindowFocus: false, refetchOnReconnect: false,
+export const emptyShorts = { videos: [], error: null, interests: [], watched: 0 };
+// Shorts need a signed-in session, so they load in the browser only, never in the route loader.
+export const personalShortsQueryOptions = (query: string, userId: string | null) => queryOptions({
+  queryKey: ['personal-shorts', query.trim(), userId ?? 'signed-out'],
+  queryFn: () => getPersonalShorts({ data: { query: query.trim().slice(0, 100) } }),
+  enabled: Boolean(userId), staleTime: Infinity, gcTime: 5 * 60 * 1000, retry: false, refetchOnWindowFocus: false, refetchOnReconnect: false,
 });

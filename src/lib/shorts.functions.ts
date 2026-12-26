@@ -1,6 +1,9 @@
 import { createServerFn } from '@tanstack/react-start';
+import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { shortFeedbackInput, shortsQueryInput } from './shorts';
+// Each request spends the shared video-search allowance, so only signed-in people may ask.
 export const getPersonalShorts = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
   .inputValidator(input => shortsQueryInput.parse(input))
   .handler(async ({ data }) => {
     const { fetchPersonalShorts } = await import('./shorts.server');

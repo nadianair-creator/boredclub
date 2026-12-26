@@ -1,21 +1,22 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createFileRoute, Link, useHydrated, type ErrorComponentProps } from '@tanstack/react-router';
 import { useServerFn } from '@tanstack/react-start';
-import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { Play, Search, ArrowUpRight, Plus, ListMusic } from 'lucide-react';
 import { SiteHeader, SiteFooter } from '@/components/site-header';
 import { videos, searchVideos, isYouTubeId } from '@/lib/videos';
-import { youtubeQueryOptions, playlistQueryOptions, personalShortsQueryOptions } from '@/lib/video-queries';
+import { youtubeQueryOptions, playlistQueryOptions, personalShortsQueryOptions, emptyShorts } from '@/lib/video-queries';
 import { youtubePlaybackError, type VideoPick } from '@/lib/youtube';
 import { SHORT_WATCH_SECONDS, watchedTimeDelta } from '@/lib/shorts';
 import { rememberShort, clearShortsHistory } from '@/lib/shorts.functions';
-import { useEarnCoins } from '@/hooks/use-player';
+import { useEarnCoins, usePlayer } from '@/hooks/use-player';
+import { GoogleSignInButton } from '@/components/google-sign-in';
 import { createPlaylist, addPlaylistVideo, removePlaylistVideo } from '@/lib/playlists.functions';
 
 export const Route = createFileRoute('/videos')({
   validateSearch: (search: Record<string, unknown>): { v?: string; q?: string; p?: string; offset?: number; view?: string } => ({ ...(typeof search['view'] === 'string' ? { view: search['view'] } : {}), ...(typeof search['v'] === 'string' ? { v: search['v'] } : {}), ...(typeof search['q'] === 'string' ? { q: search['q'] } : {}), ...(typeof search['p'] === 'string' ? { p: search['p'] } : {}), ...(typeof search['offset'] === 'number' ? { offset: search['offset'] } : {}) }),
   loaderDeps: ({ search }) => ({ q: search.q ?? '', shorts: search.view === 'shorts', p: search.p ?? '', offset: Math.max(0, Math.min(1000000, Math.floor(search.offset || 0))) }),
-  loader: async ({ context, deps }) => { await Promise.all([context.queryClient.ensureQueryData(youtubeQueryOptions(deps.shorts ? '' : deps.q)), context.queryClient.ensureQueryData(personalShortsQueryOptions(deps.q, deps.shorts)), context.queryClient.ensureQueryData(playlistQueryOptions(deps.p, deps.offset))]); },
+  loader: async ({ context, deps }) => { await Promise.all([context.queryClient.ensureQueryData(youtubeQueryOptions(deps.shorts ? '' : deps.q)), context.queryClient.ensureQueryData(playlistQueryOptions(deps.p, deps.offset))]); },
   pendingComponent: () => <div className="site-shell"><SiteHeader active="videos" /><main className="page-main"><p role="status">Loading videos and playlists…</p></main></div>,
   errorComponent: ({ error }: ErrorComponentProps) => <div className="site-shell"><SiteHeader active="videos" /><main className="page-main"><p role="alert">{error instanceof Error ? error.message : 'Could not load videos.'}</p><Link to="/videos" search={{}} className="soft-button">Back to Videos</Link></main></div>,
   notFoundComponent: () => <p>Videos not found.</p>,
@@ -37,7 +38,9 @@ function VideosPage() {
   const videoQuery = q;
   const { data: live } = useSuspenseQuery(youtubeQueryOptions(shorts ? '' : videoQuery));
   const { data: playlist } = useSuspenseQuery(playlistQueryOptions(p, Math.max(0, Math.min(1000000, Math.floor(offset || 0)))));
-  const { data: personal } = useSuspenseQuery(personalShortsQueryOptions(q, shorts));
+  const { userId, checking } = usePlayer();
+  const shortsQuery = useQuery({ ...personalShortsQueryOptions(q, userId), enabled: shorts && Boolean(userId) });
+  const personal = shortsQuery.data ?? emptyShorts;
   const results = shorts ? personal.videos : videoQuery.trim() && !live.error ? live.videos : searchVideos(q);
   const playing = v && isYouTubeId(v) ? v : null;
   const known = [...results, ...videos, ...(playlist?.videos ?? [])].find(video => video.id === playing);
@@ -96,7 +99,8 @@ function VideosPage() {
           {notice && <p role="status" className="panel-hint">{notice}</p>}
           {mutationError && <p role="alert" className="form-error">{mutationError.message}</p>}
         </section>}
-        {shorts && <section id="video-results" className="shorts-section" aria-label="YouTube Shorts"><h3>Shorts for you</h3><p className="panel-hint">Scroll up or down to change videos. We remember a Short after 8 seconds of actual playback, not just scrolling. YouTube may still block playback.</p><p className="panel-hint" role="status" aria-label="Shorts recommendations">{personal.watched ? `Learning from ${personal.watched} watched Shorts${personal.interests.length ? ` · ${personal.interests.join(', ')}` : ''}.` : 'Watch a few Shorts to teach us what you enjoy.'}</p><p className="panel-hint">Your last 80 watched or Not interested videos are remembered privately for this browser using a cookie, not your YouTube account. Similar topics and channels help choose recommendations; perfect matches are not guaranteed.</p><div className="inline-form"><button className="soft-button" onClick={() => { void queryClient.invalidateQueries({ queryKey: ['personal-shorts'] }); }}>Refresh recommendations</button><button className="soft-button" disabled={clearMutation.isPending} onClick={() => { if (window.confirm('Clear the Shorts history remembered for this browser?')) clearMutation.mutate({}); }}>Clear Shorts history</button></div>{personal.error && <p role="alert" className="form-error">{personal.error}</p>}{learningNotice && <p role="status" className="panel-hint">{learningNotice}</p>}{(watchError || dislikeMutation.error || clearMutation.error) && <p role="alert" className="form-error">{(watchError || dislikeMutation.error || clearMutation.error)?.message}</p>}{results.length > 0 ? <ShortsPlayer key={`${videoQuery}:${results.map(video => video.id).join(',')}`} videos={results} onWatched={markWatched} onNotInterested={markNotInterested} feedbackPending={dislikeMutation.isPending} /> : <p role="status" className="panel-hint">{personal.watched ? 'No matching Shorts were found right now. Try searching for a topic you enjoy or refresh recommendations.' : 'YouTube returned no results for this search. Try different search words.'}</p>}</section>}
+        {shorts && !userId && <section id="video-results" className="shorts-section" aria-label="YouTube Shorts"><h3>Shorts for you</h3>{checking ? <p role="status" className="panel-hint">Loading Shorts…</p> : <><p className="panel-hint">Sign in to watch Shorts. This keeps the daily video allowance for Bored Club players. Videos, games and chat still work without signing in.</p><GoogleSignInButton returnPath="/videos?view=shorts" /></>}</section>}
+        {shorts && userId && <section id="video-results" className="shorts-section" aria-label="YouTube Shorts"><h3>Shorts for you</h3><p className="panel-hint">Scroll up or down to change videos. We remember a Short after 8 seconds of actual playback, not just scrolling. YouTube may still block playback.</p><p className="panel-hint" role="status" aria-label="Shorts recommendations">{personal.watched ? `Learning from ${personal.watched} watched Shorts${personal.interests.length ? ` · ${personal.interests.join(', ')}` : ''}.` : 'Watch a few Shorts to teach us what you enjoy.'}</p><p className="panel-hint">Your last 80 watched or Not interested videos are remembered privately for this browser using a cookie, not your YouTube account. Similar topics and channels help choose recommendations; perfect matches are not guaranteed.</p><div className="inline-form"><button className="soft-button" onClick={() => { void queryClient.invalidateQueries({ queryKey: ['personal-shorts'] }); }}>Refresh recommendations</button><button className="soft-button" disabled={clearMutation.isPending} onClick={() => { if (window.confirm('Clear the Shorts history remembered for this browser?')) clearMutation.mutate({}); }}>Clear Shorts history</button></div>{personal.error && <p role="alert" className="form-error">{personal.error}</p>}{shortsQuery.error && <p role="alert" className="form-error">Shorts could not load. Please sign in again or try later.</p>}{learningNotice && <p role="status" className="panel-hint">{learningNotice}</p>}{(watchError || dislikeMutation.error || clearMutation.error) && <p role="alert" className="form-error">{(watchError || dislikeMutation.error || clearMutation.error)?.message}</p>}{shortsQuery.isPending ? <p role="status" className="panel-hint">Loading Shorts…</p> : shortsQuery.error ? null : results.length > 0 ? <ShortsPlayer key={`${videoQuery}:${results.map(video => video.id).join(',')}`} videos={results} onWatched={markWatched} onNotInterested={markNotInterested} feedbackPending={dislikeMutation.isPending} /> : <p role="status" className="panel-hint">{personal.watched ? 'No matching Shorts were found right now. Try searching for a topic you enjoy or refresh recommendations.' : 'YouTube returned no results for this search. Try different search words.'}</p>}</section>}
         {!shorts && playing && (
           <section className="player" aria-label="Now playing">
             <div className="player-frame"><InlineShortVideo key={playing} video={known ? { ...known, tag: 'YouTube' } : { id: playing, title: 'YouTube video', by: '', tag: 'YouTube' }} autoplay={false} onWatched={earnVideoCoins} /></div>
