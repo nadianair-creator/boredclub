@@ -3,6 +3,7 @@ import { ArrowRight, Gamepad2, Play, Sparkles, Shuffle, Zap } from 'lucide-react
 
 type TinyGame = 'spark' | 'order' | 'pairs';
 type Challenge = { kind: string; question: string; choices: string[]; message: string; answer?: number; game?: TinyGame; videoId?: string; videoTitle?: string };
+const openingPickKey = 'boredclub-opening-pick';
 const challenges: Challenge[] = [
   { kind: 'PICK ONE', question: 'You get one gaming superpower. Which one?', choices: ['Never lose a match', 'Enter any game world', 'Play with anyone, anywhere'], message: 'Excellent choice. Let’s put that energy to work.' },
   { kind: 'QUICK QUIZ', question: 'Which planet has the most famous rings?', choices: ['Mars', 'Saturn', 'Venus'], answer: 1, message: 'Saturn! Those rings are made mostly of ice and rock.' },
@@ -82,13 +83,22 @@ export function OpeningChallenge({ onEnter }: { onEnter: () => void }) {
   const seen = useRef(new Set<number>());
   const challenge = challenges[index] ?? challenges[0]!;
   useEffect(() => {
-    const first = Math.floor(Math.random() * challenges.length);
+    let previous = -1;
+    try {
+      const stored = window.sessionStorage.getItem(openingPickKey);
+      const saved = stored === null ? -1 : Number(stored);
+      if (Number.isInteger(saved) && saved >= 0 && saved < challenges.length) previous = saved;
+    } catch { /* storage can be unavailable; random picks still work */ }
+    const candidates = challenges.flatMap((_, candidate) => candidate === previous ? [] : [candidate]);
+    const first = candidates[Math.floor(Math.random() * candidates.length)] ?? 0;
     seen.current = new Set([first]);
     setIndex(first);
     setReady(true);
+    try { window.sessionStorage.setItem(openingPickKey, String(first)); } catch { /* keep the pick in memory */ }
   }, []);
   const selectChallenge = (nextIndex: number) => {
     seen.current.add(nextIndex);
+    try { window.sessionStorage.setItem(openingPickKey, String(nextIndex)); } catch { /* keep the pick in memory */ }
     setIndex(nextIndex);
     setComplete(false);
     setWrong(false);
@@ -122,7 +132,7 @@ export function OpeningChallenge({ onEnter }: { onEnter: () => void }) {
       </div>
       <div className="opening-question">
         <p className="opening-kind"><Sparkles size={15} /> {challenge.kind}</p>
-        <h2>{challenge.question}</h2>
+        <h2>{ready ? challenge.question : 'Finding your challenge…'}</h2>
         {complete ? <>
           <p className="opening-result" role="status">{challenge.message}</p>
           <button className="dark-button opening-enter" onClick={onEnter}>Enter Bored Club <ArrowRight size={18} /></button>

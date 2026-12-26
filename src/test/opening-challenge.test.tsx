@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { OpeningChallenge, OpeningChallengeGate } from '@/components/opening-challenge';
 
-afterEach(() => { cleanup(); vi.restoreAllMocks(); });
+afterEach(() => { cleanup(); vi.restoreAllMocks(); window.sessionStorage.removeItem('boredclub-opening-pick'); });
 describe('Opening challenge', () => {
   it('always offers games and videos even when the opening pick is a question', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0);
@@ -18,6 +18,15 @@ describe('Opening challenge', () => {
     expect(screen.queryByTitle('Opening video: Me at the zoo')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /^Questions$/ }));
     expect(screen.getByRole('button', { name: 'Saturn' })).toBeInTheDocument();
+  });
+  it('does not repeat the last challenge on a fresh opening', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const first = render(<OpeningChallenge onEnter={() => {}} />);
+    const previous = screen.getByRole('heading', { level: 2 }).textContent;
+    first.unmount();
+    render(<OpeningChallenge onEnter={() => {}} />);
+    expect(screen.getByRole('heading', { level: 2 }).textContent).not.toBe(previous);
+    expect(window.sessionStorage.getItem('boredclub-opening-pick')).toBe('1');
   });
   it('shows a challenge before the website, and allows skipping it', () => {
     render(<OpeningChallengeGate><p>Main website</p></OpeningChallengeGate>);
