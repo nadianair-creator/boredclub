@@ -13,3 +13,5 @@
 - [x] Arena upgrades: trophies and ranks, 16 own brawlers with attack styles and super moves, four maps with walls and bushes, three events. Practice fights checked on desktop and phone sizes; trophy rules checked in the database with temporary players.
 - [ ] A live two-player fight on the new maps was not re-run in a browser after this change (practice fights and the saved trophy rules were).
 - [x] Replace plain Arena circles and letter portraits with sixteen expressive original cartoon fighters; practice battles and cards checked at desktop and phone sizes, all 60 tests pass.
+
+- [x] Add private favorite fighters and bounded starter-choice history; real AI suggestions, saved choices across reopening, signed-out games, and favorite-saving tests checked.

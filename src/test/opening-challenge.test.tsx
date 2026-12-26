@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { OpeningChallenge, OpeningChallengeGate } from '@/components/opening-challenge';
 
+vi.mock('@/components/personal-starter', () => ({ PersonalStarter: () => null }));
 afterEach(() => { cleanup(); vi.restoreAllMocks(); window.sessionStorage.removeItem('boredclub-opening-pick'); });
 describe('Opening challenge', () => {
   it('always offers games and videos even when the opening pick is a question', () => {

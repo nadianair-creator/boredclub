@@ -71,6 +71,20 @@
       "when": 1798302753057,
       "tag": "0009_limit_repeat_battle_rewards",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798306669822,
+      "tag": "0010_personal_starter_preferences",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798306750273,
+      "tag": "0011_optimize_starter_owner_policies",
+      "breakpoints": true
     }
   ]
 }

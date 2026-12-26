@@ -46,3 +46,5 @@ use the editor.
 - Apply combat ability and incoming-damage helpers from `src/lib/brawl.ts` to both player and practice-bot paths so shields, control hits and storm stay consistent.
 - Ability purchases are account-owned, charged atomically in the database, and live loadouts are validated and snapshotted there; never derive live perks from broadcast messages, so free practice trials cannot unlock paid live abilities.
 - Shorts recommendations spend the shared video-search allowance, so their server function requires a signed-in session and is fetched from the component, never the route loader (no session during server render).
+
+- Personal starter preferences are account-private and bounded to three favorites and thirty choices; AI Gateway runs only on an authenticated explicit request and can select only validated existing starter activities.

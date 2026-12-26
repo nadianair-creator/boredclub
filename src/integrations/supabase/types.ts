@@ -347,6 +347,25 @@ export type Database = {
         }
         Relationships: []
       }
+      starter_preferences: {
+        Row: {
+          choices: NonNullable<Json>
+          favorite_fighters: string[]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          choices?: NonNullable<Json>
+          favorite_fighters?: string[]
+          user_id: string
+        }
+        Update: {
+          choices?: NonNullable<Json>
+          favorite_fighters?: string[]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -438,6 +457,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      starter_record_choice: { Args: { p_choice: Json }; Returns: undefined }
     }
     Enums: {
       [_ in never]: never
