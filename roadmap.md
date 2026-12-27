@@ -16,3 +16,5 @@
 
 - [x] Add private favorite fighters and bounded starter-choice history; real AI suggestions, saved choices across reopening, signed-out games, and favorite-saving tests checked.
 - [x] Playlist owners: new playlists belong to the signed-in creator, who can invite friends to edit with a private invite; everyone else with the link can only watch; older ownerless playlists stay watch-only forever. Checked as owner, invited friend, removed friend, signed-in stranger and signed-out visitor; the owner's remove-a-friend button and a second real account were not exercised.
+
+- [ ] Add separate account-owned fighter points and rarity-based fighter purchases; waiting on how points are earned and the price schedule. Keep existing unlocks unchanged.
