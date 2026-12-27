@@ -162,18 +162,24 @@ export type Database = {
         Row: {
           code: string
           created_at: string
+          invite_code: string | null
           name: string
+          owner_id: string | null
         }
         ComputedFields: never
         Insert: {
           code?: string
           created_at?: string
+          invite_code?: string | null
           name: string
+          owner_id?: string | null
         }
         Update: {
           code?: string
           created_at?: string
+          invite_code?: string | null
           name?: string
+          owner_id?: string | null
         }
         Relationships: []
       }
@@ -285,6 +291,33 @@ export type Database = {
           wins?: number
         }
         Relationships: []
+      }
+      playlist_editors: {
+        Row: {
+          created_at: string
+          playlist_code: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          playlist_code: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          playlist_code?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "playlist_editors_playlist_code_fkey"
+            columns: ["playlist_code"]
+            isOneToOne: false
+            referencedRelation: "personal_playlists"
+            referencedColumns: ["code"]
+          },
+        ]
       }
       playlist_videos: {
         Row: {

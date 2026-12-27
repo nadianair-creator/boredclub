@@ -85,6 +85,20 @@
       "when": 1798306750273,
       "tag": "0011_optimize_starter_owner_policies",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798379873500,
+      "tag": "0012_playlist_owners",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798379896787,
+      "tag": "0013_playlist_invited_editors",
+      "breakpoints": true
     }
   ]
 }

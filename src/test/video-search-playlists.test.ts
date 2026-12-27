@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readYouTubeResults, youtubeSearchInput, youtubePlaybackError } from '@/lib/youtube';
 import { fetchYouTubeVideos } from '@/lib/youtube.server';
-import { playlistCodeInput, playlistNameInput, playlistVideoInput } from '@/lib/playlists';
+import { playlistCodeInput, playlistNameInput, playlistVideoInput, playlistRole, canEditPlaylist, playlistLink, parsePlaylistLink } from '@/lib/playlists';
 
 afterEach(() => vi.unstubAllGlobals());
 describe('In-app video search', () => {
@@ -46,6 +46,28 @@ describe('Personal playlists', () => {
     expect(playlistVideoInput.safeParse({ ...video, code: '' }).success).toBe(false);
     expect(playlistVideoInput.safeParse({ ...video, id: '../bad-id' }).success).toBe(false);
     expect(playlistCodeInput.safeParse({ code: 'short' }).success).toBe(false);
+  });
+});
+describe('Playlist owners', () => {
+  const owner = '11111111-1111-4111-8111-111111111111';
+  const friend = '22222222-2222-4222-8222-222222222222';
+  const stranger = '33333333-3333-4333-8333-333333333333';
+  const code = '718b381a-d9be-45fd-bc4e-3fe64c9ea274';
+  it('lets only the owner and invited friends edit', () => {
+    expect(canEditPlaylist(playlistRole(owner, [friend], owner))).toBe(true);
+    expect(canEditPlaylist(playlistRole(owner, [friend], friend))).toBe(true);
+    expect(canEditPlaylist(playlistRole(owner, [friend], stranger))).toBe(false);
+    expect(canEditPlaylist(playlistRole(owner, [friend], null))).toBe(false);
+  });
+  it('keeps older playlists without an owner watch-only for everyone', () => {
+    expect(playlistRole(null, [], owner)).toBe('viewer');
+    expect(playlistRole(null, [friend], friend)).toBe('viewer');
+  });
+  it('still opens links saved before owners existed', () => {
+    expect(parsePlaylistLink(`https://boredclub.lovable.app/videos?p=${code}`)).toEqual({ code });
+    expect(parsePlaylistLink(code)).toEqual({ code });
+    expect(parsePlaylistLink(playlistLink('https://boredclub.lovable.app', code, owner))).toEqual({ code, invite: owner });
+    expect(parsePlaylistLink('https://boredclub.lovable.app/videos?p=nope')).toBeNull();
   });
 });
 describe('Inline playback failures', () => {

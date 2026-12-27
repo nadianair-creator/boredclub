@@ -5,16 +5,18 @@ import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from '@tansta
 import { Play, Search, ArrowUpRight, Plus, ListMusic } from 'lucide-react';
 import { SiteHeader, SiteFooter } from '@/components/site-header';
 import { videos, searchVideos, isYouTubeId } from '@/lib/videos';
-import { youtubeQueryOptions, playlistQueryOptions, personalShortsQueryOptions, emptyShorts, emptySearch } from '@/lib/video-queries';
+import { youtubeQueryOptions, playlistQueryOptions, playlistAccessQueryOptions, myPlaylistsQueryOptions, personalShortsQueryOptions, emptyShorts, emptySearch } from '@/lib/video-queries';
 import { youtubePlaybackError, type VideoPick } from '@/lib/youtube';
 import { SHORT_WATCH_SECONDS, watchedTimeDelta } from '@/lib/shorts';
 import { rememberShort, clearShortsHistory } from '@/lib/shorts.functions';
 import { useEarnCoins, usePlayer } from '@/hooks/use-player';
 import { GoogleSignInButton } from '@/components/google-sign-in';
+import { canEditPlaylist, parsePlaylistLink, playlistLink } from '@/lib/playlists';
+import { PlaylistSharing } from '@/components/playlist-sharing';
 import { createPlaylist, addPlaylistVideo, removePlaylistVideo } from '@/lib/playlists.functions';
 
 export const Route = createFileRoute('/videos')({
-  validateSearch: (search: Record<string, unknown>): { v?: string; q?: string; p?: string; offset?: number; view?: string } => ({ ...(typeof search['view'] === 'string' ? { view: search['view'] } : {}), ...(typeof search['v'] === 'string' ? { v: search['v'] } : {}), ...(typeof search['q'] === 'string' ? { q: search['q'] } : {}), ...(typeof search['p'] === 'string' ? { p: search['p'] } : {}), ...(typeof search['offset'] === 'number' ? { offset: search['offset'] } : {}) }),
+  validateSearch: (search: Record<string, unknown>): { v?: string; q?: string; p?: string; invite?: string; offset?: number; view?: string } => ({ ...(typeof search['view'] === 'string' ? { view: search['view'] } : {}), ...(typeof search['v'] === 'string' ? { v: search['v'] } : {}), ...(typeof search['q'] === 'string' ? { q: search['q'] } : {}), ...(typeof search['p'] === 'string' ? { p: search['p'] } : {}), ...(typeof search['invite'] === 'string' ? { invite: search['invite'] } : {}), ...(typeof search['offset'] === 'number' ? { offset: search['offset'] } : {}) }),
   loaderDeps: ({ search }) => ({ p: search.p ?? '', offset: Math.max(0, Math.min(1000000, Math.floor(search.offset || 0))) }),
   loader: async ({ context, deps }) => { await context.queryClient.ensureQueryData(playlistQueryOptions(deps.p, deps.offset)); },
   pendingComponent: () => <div className="site-shell"><SiteHeader active="videos" /><main className="page-main"><p role="status">Loading videos and playlists…</p></main></div>,
@@ -26,7 +28,7 @@ export const Route = createFileRoute('/videos')({
 
 function VideosPage() {
   const hydrated = useHydrated();
-  const { v, q = '', p = '', offset = 0, view } = Route.useSearch();
+  const { v, q = '', p = '', invite, offset = 0, view } = Route.useSearch();
   const navigate = Route.useNavigate();
   const queryClient = useQueryClient();
   const [draft, setDraft] = useState(q);
@@ -38,6 +40,13 @@ function VideosPage() {
   const videoQuery = q;
   const { data: playlist } = useSuspenseQuery(playlistQueryOptions(p, Math.max(0, Math.min(1000000, Math.floor(offset || 0)))));
   const { userId, checking } = usePlayer();
+  const accessQuery = useQuery(playlistAccessQueryOptions(playlist?.hasOwner ? playlist.code : '', userId));
+  const canEdit = Boolean(userId) && Boolean(playlist?.hasOwner) && canEditPlaylist(accessQuery.data?.role ?? 'viewer');
+  const mineQuery = useQuery({ ...myPlaylistsQueryOptions(userId), enabled: view === 'playlists' && Boolean(userId) });
+  const playlistReturn = `/videos?${new URLSearchParams({ view: 'playlists', ...(p ? { p } : {}), ...(invite ? { invite } : {}) }).toString()}`;
+  // A saved link from before owners existed carries only the playlist code: open it straight on My playlists.
+  const openedLink = useRef({ p, view });
+  useEffect(() => { if (openedLink.current.p && !openedLink.current.view) void navigate({ to: '/videos', search: prev => ({ ...prev, view: 'playlists' }), replace: true, resetScroll: false }); }, [navigate]);
   const searching = !shorts && Boolean(videoQuery.trim());
   const searchQuery = useQuery({ ...youtubeQueryOptions(videoQuery, userId), enabled: searching && Boolean(userId) });
   const live = searchQuery.data ?? emptySearch;
@@ -50,7 +59,7 @@ function VideosPage() {
   const create = useServerFn(createPlaylist);
   const add = useServerFn(addPlaylistVideo);
   const remove = useServerFn(removePlaylistVideo);
-  const createMutation = useMutation({ mutationFn: create, onSuccess: data => { setName(''); setNotice('Playlist created. Bookmark this page to keep it.'); void navigate({ to: '/videos', search: prev => ({ ...prev, p: data.code, offset: 0 }), resetScroll: false }); } });
+  const createMutation = useMutation({ mutationFn: create, onSuccess: data => { setName(''); setNotice('Playlist created. You are its owner.'); void queryClient.invalidateQueries({ queryKey: ['my-playlists'] }); void navigate({ to: '/videos', search: ({ invite: _invite, ...prev }) => ({ ...prev, view: 'playlists', p: data.code, offset: 0 }), resetScroll: false }); } });
   const addMutation = useMutation({ mutationFn: add, onSuccess: () => { setNotice('Video saved to your playlist.'); void queryClient.invalidateQueries({ queryKey: ['playlist'] }); } });
   const removeMutation = useMutation({ mutationFn: remove, onSuccess: () => { setNotice('Video removed.'); void queryClient.invalidateQueries({ queryKey: ['playlist'] }); } });
   const [learningNotice, setLearningNotice] = useState('');
@@ -85,21 +94,25 @@ function VideosPage() {
         {searching && searchQuery.isError && <p className="form-error" role="alert">Video search didn’t work. Please try again.</p>}
         {view === 'playlists' && <section id="my-playlists" className="playlist-panel" aria-label="My playlists">
           <h3><ListMusic size={21} /> My playlists</h3>
-          <form className="inline-form video-form" onSubmit={e => { e.preventDefault(); createMutation.mutate({ data: { name } }); }}>
+          {userId && <form className="inline-form video-form" onSubmit={e => { e.preventDefault(); createMutation.mutate({ data: { name } }); }}>
             <input id="create-playlist" className="text-field" aria-label="New playlist name" placeholder="Give your new playlist a name" maxLength={80} value={name} onChange={e => setName(e.target.value)} />
             <button className="dark-button" disabled={!name.trim() || createMutation.isPending}><Plus size={16} /> {createMutation.isPending ? 'Creating…' : 'Create playlist'}</button>
-          </form>
-          <p className="panel-hint">No account needed. Each playlist has its own link. Bookmark it to return; anyone with that link can view and edit it. These playlists stay in Bored Club, not your YouTube account.</p>
-          <form className="inline-form video-form" onSubmit={e => { e.preventDefault(); let code = openCode.trim(); try { code = new URL(code).searchParams.get('p') ?? code; } catch { /* A pasted code is also accepted. */ } if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(code)) { setNotice(''); void navigate({ to: '/videos', search: prev => ({ ...prev, p: code, offset: 0 }), resetScroll: false }); } else setNotice('Paste a valid saved playlist link or code.'); }}>
+          </form>}
+          {!userId && (checking ? <p role="status" className="panel-hint">Loading your playlists…</p> : <><p className="panel-hint">Sign in to make a playlist. You become its owner, so only you and friends you invite can change it. Anyone with a playlist link can still watch it without signing in.</p><GoogleSignInButton returnPath={playlistReturn} /></>)}
+          {userId && <p className="panel-hint">Each playlist has its own link. Anyone with the link can watch it; only you and friends you invite can add or remove videos. These playlists stay in Bored Club, not your YouTube account.</p>}
+          {userId && mineQuery.isError && <p role="alert" className="form-error">Your playlists didn’t load. Please try again.</p>}
+          {userId && mineQuery.data && mineQuery.data.length > 0 && <ul className="my-playlist-list" aria-label="Your playlists">{mineQuery.data.map(item => <li key={item.code}><Link className="soft-button" to="/videos" search={({ invite: _invite, ...prev }) => ({ ...prev, view: 'playlists', p: item.code, offset: 0 })} resetScroll={false}>{item.name}{item.role === 'editor' ? ' · shared with you' : ''}</Link></li>)}</ul>}
+          <form className="inline-form video-form" onSubmit={e => { e.preventDefault(); const link = parsePlaylistLink(openCode); if (link) { setNotice(''); void navigate({ to: '/videos', search: ({ invite: _invite, ...prev }) => ({ ...prev, view: 'playlists', p: link.code, offset: 0, ...(link.invite ? { invite: link.invite } : {}) }), resetScroll: false }); } else setNotice('Paste a valid saved playlist link or code.'); }}>
             <input id="open-playlist" className="text-field" aria-label="Saved playlist link or code" value={openCode} onChange={e => setOpenCode(e.target.value)} placeholder="Open another saved playlist" />
             <button className="soft-button" disabled={!openCode.trim()}>Open playlist</button>
           </form>
           {p && !playlist && <p role="alert">That playlist code is not valid. Open a saved link or create a new playlist.</p>}
           {playlist && <div className="saved-playlist">
             <h4>{playlist.name} <span>({playlist.total} videos)</span></h4>
-            <button className="soft-button" onClick={() => { const url = new URL(window.location.href); url.search = new URLSearchParams({ p: playlist.code }).toString(); void navigator.clipboard.writeText(url.toString()).then(() => setNotice('Playlist link copied. Keep it somewhere safe.'), () => setNotice('Copy the address from your browser to keep this playlist.')); }}>Copy playlist link</button>
-            {!playlist.total && <p className="panel-hint">Choose a video below, then press Save to playlist.</p>}
-            <ol className="playlist-items playlist-scroll" aria-label="Playlist videos">{playlist.videos.map(video => <li key={video.id}><Link to="/videos" search={prev => ({ ...prev, v: video.id })} resetScroll={false}>{video.title} <small>· {video.by}</small></Link><button className="soft-button" aria-label={`Remove ${video.title}`} disabled={removeMutation.isPending} onClick={() => removeMutation.mutate({ data: { code: playlist.code, id: video.id } })}>Remove</button></li>)}</ol>
+            <button className="soft-button" onClick={() => { const link = playlistLink(window.location.origin, playlist.code); void navigator.clipboard.writeText(link).then(() => setNotice('Playlist link copied. Anyone with it can watch this playlist.'), () => setNotice('Copy the address from your browser to share this playlist.')); }}>Copy playlist link</button>
+            <PlaylistSharing code={playlist.code} hasOwner={playlist.hasOwner} signedIn={Boolean(userId)} checking={checking} access={accessQuery.data} invite={invite} returnPath={playlistReturn} onNotice={setNotice} onJoined={() => { void navigate({ to: '/videos', search: ({ invite: _invite, ...prev }) => prev, replace: true, resetScroll: false }); }} />
+            {canEdit && !playlist.total && <p className="panel-hint">Choose a video below, then press Save to playlist.</p>}
+            <ol className="playlist-items playlist-scroll" aria-label="Playlist videos">{playlist.videos.map(video => <li key={video.id}><Link to="/videos" search={prev => ({ ...prev, v: video.id })} resetScroll={false}>{video.title} <small>· {video.by}</small></Link>{canEdit && <button className="soft-button" aria-label={`Remove ${video.title}`} disabled={removeMutation.isPending} onClick={() => removeMutation.mutate({ data: { code: playlist.code, id: video.id } })}>Remove</button>}</li>)}</ol>
             <div className="playlist-pagination">{offset > 0 && <Link className="soft-button" to="/videos" search={prev => ({ ...prev, offset: Math.max(0, offset - 20) })} resetScroll={false}>Previous videos</Link>}{offset + playlist.videos.length < playlist.total && <Link className="soft-button" to="/videos" search={prev => ({ ...prev, offset: offset + playlist.videos.length })} resetScroll={false}>Next videos</Link>}</div>
           </div>}
           {notice && <p role="status" className="panel-hint">{notice}</p>}
@@ -112,8 +125,9 @@ function VideosPage() {
             <div className="player-frame"><InlineShortVideo key={playing} video={known ? { ...known, tag: 'YouTube' } : { id: playing, title: 'YouTube video', by: '', tag: 'YouTube' }} autoplay={false} onWatched={earnVideoCoins} /></div>
             <p className="player-caption">{known ? <><strong>{known.title}</strong> · {known.by}</> : 'Your selected video.'} <span>Some videos can only be watched on YouTube itself.</span></p>
             <a className="soft-button" href={`https://www.youtube.com/watch?v=${playing}`} target="_blank" rel="noopener noreferrer">Watch on YouTube <ArrowUpRight size={16} /></a>
-            {playlist && known && <button className="dark-button" disabled={addMutation.isPending} onClick={() => addMutation.mutate({ data: { code: playlist.code, id: known.id, title: known.title.slice(0, 200), by: known.by.slice(0, 120) } })}><Plus size={16} /> Save to playlist</button>}
+            {playlist && known && canEdit && <button className="dark-button" disabled={addMutation.isPending} onClick={() => addMutation.mutate({ data: { code: playlist.code, id: known.id, title: known.title.slice(0, 200), by: known.by.slice(0, 120) } })}><Plus size={16} /> Save to playlist</button>}
             {!playlist && <p className="panel-hint">Choose My playlists to create or open a playlist and save this video.</p>}
+            {playlist && !canEdit && <p className="panel-hint">This playlist is watch-only for you, so videos can’t be saved to it.</p>}
           </section>
         )}
         {!shorts && <>

@@ -317,3 +317,6 @@ h2 { letter-spacing: -1px; }
 .battle-gadget { border:2px solid var(--primary); min-height:42px; }
 .ability-shop-item { margin-top:8px; }.ability-shop-item .loadout-option { margin-top:0; }.ability-buy { width:100%; margin-top:6px; }.ability-buy:disabled { opacity:.5; }
 @media(max-width:480px) { .loadout-columns { grid-template-columns:minmax(0,1fr); } .arcade-panel .battle-buttons { max-width:146px; } .battle-gadget { flex-basis:100%; } }
+.my-playlist-list { display:flex; flex-wrap:wrap; gap:8px; list-style:none; padding:0; margin:12px 0; }
+.playlist-sharing { display:grid; gap:10px; margin:14px 0; justify-items:start; }.playlist-invite-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.playlist-editors { list-style:none; padding:0; margin:0; display:grid; gap:8px; }.playlist-editors li { display:flex; align-items:center; gap:12px; }
