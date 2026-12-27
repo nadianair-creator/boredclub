@@ -11,7 +11,8 @@ import { usePlayer } from '@/hooks/use-player';
 import { lovable } from '@/integrations/lovable/index';
 import { supabase } from '@/integrations/supabase/client';
 import { leaderboardQueryOptions, playerKey } from '@/lib/arena-queries';
-import { cancelBattle, getBattle, joinBattle, loseBattle, openStarDrop, purchaseAbility, setNickname } from '@/lib/arena.functions';
+import { cancelBattle, getBattle, joinBattle, loseBattle, openStarDrop, purchaseFighter, purchaseAbility, setNickname } from '@/lib/arena.functions';
+import { DAILY_POINTS, PLAY_POINTS, WIN_POINTS, fighterPrices } from '@/lib/brawl';
 import { ABILITY_COST, battleLoadout, ownsAbility, DAILY_EARN_CAP, DAILY_REWARD, EARN_AMOUNT, MAX_POWER, STARTER_BRAWLER, STAR_DROP_COST, TROPHY_LOSS, TROPHY_WIN, WIN_REWARD, abilityTitle, gadgetKind, gadgetNames, perkKind, perkNames, arenaEvents, attackNames, brawlerStats, brawlers, findBrawler, findEvent, mapForBattle, nicknameInput, rankFor, superNames, type Brawler, type BattleView, type EventId, type Fighter, type PlayerState } from '@/lib/brawl';
 
 export const Route = createFileRoute('/arena')({
@@ -43,11 +44,12 @@ function ArenaPage() {
         <h2 className="page-title">Bored Brawl <span>✳</span></h2>
         <p className="page-lead">Pick your fighter. Choose your event. Own the arena.</p>
         <BattleSection userId={userId} player={player} chosen={{ ...chosen, perk, gadget }} />
+        <FighterShop key={`${userId ?? 'guest'}-${selected.id}`} userId={userId} player={player} selected={selected} />
         <AbilityShop key={`${userId ?? 'guest'}-${selected.id}`} userId={userId} player={player} selected={selected} perk={perk} gadget={gadget} onPerk={setPerk} onGadget={setGadget} />
         {checking ? <p role="status" className="panel-hint">Checking your account…</p> : !userId ? <SignInPanel /> : loading ? <p role="status" className="panel-hint">Loading your coins…</p> : player ? <PlayerPanel userId={userId} player={player} /> : <p role="alert" className="form-error">{error instanceof Error ? 'We couldn’t load your coins. Please refresh the page.' : 'We couldn’t load your coins.'}</p>}
         <section className="arena-panel" aria-label="Brawlers">
           <h3><Swords size={18} /> All {brawlers.length} fighters</h3>
-          <p className="panel-hint">Every fighter is free to try in practice. Unlock fighters for live battles with star drops; getting one you already own powers it up (level {MAX_POWER} is the top).</p>
+          <p className="panel-hint">Every fighter is free to try in practice. Buy your selected fighter with fighter points, or unlock one through star drops. Already-owned fighters stay yours; duplicate drops power them up (level {MAX_POWER} is the top).</p>
           <input className="text-field fighter-search" aria-label="Search fighters" placeholder="Find a fighter…" value={search.q ?? ''} onChange={event => { void navigate({ to: '.', search: ({ q: _q, ...previous }) => ({ ...previous, ...(event.target.value ? { q: event.target.value } : {}), page: 1 }), replace: true, resetScroll: false }); }} />
           <p className="panel-hint">{filtered.length} fighters · Page {page} of {pages}</p>
           <div className="brawler-grid">{visible.map(brawler => {
@@ -57,6 +59,7 @@ function ArenaPage() {
               <span className="brawler-face" aria-hidden="true"><BrawlerArt id={brawler.id} /></span>
               <strong>{brawler.name}</strong>
               <small>{brawler.rarity}{mine ? ` · power ${mine.power}` : ' · practice only'}</small>
+              {!mine && <span>{fighterPrices[brawler.rarity].toLocaleString('en-US')} fighter points</span>}
               <span className="brawler-blurb">{brawler.blurb}</span>
               <span className="brawler-stats">Health {stats.hp} · Damage {stats.damage}</span>
               <span className="brawler-stats">{attackNames[brawler.attack]} · {superNames[brawler.super]}</span>
@@ -65,6 +68,12 @@ function ArenaPage() {
           })}</div>
           {filtered.length === 0 && <p role="status">No fighters match that name.</p>}
           <div className="inline-form fighter-pagination"><button type="button" className="soft-button" disabled={page <= 1} onClick={() => { void navigate({ to: '.', search: previous => ({ ...previous, page: page - 1 }), resetScroll: false }); }}>Previous fighters</button><button type="button" className="soft-button" disabled={page >= pages} onClick={() => { void navigate({ to: '.', search: previous => ({ ...previous, page: page + 1 }), resetScroll: false }); }}>Next fighters</button></div>
+        </section>
+        <section className="arena-panel" aria-label="How to get fighter points">
+          <h3><Star size={18} /> Fighter points</h3>
+          <p className="panel-hint">A separate balance for buying fighters, saved to your account. Coins still buy gadgets, star powers and star drops. Shelly stays free.</p>
+          <ul className="arena-list"><li><strong>+{DAILY_POINTS}</strong> once each day while signed in.</li><li><strong>+{PLAY_POINTS}</strong> alongside each game or watched-video coin award.</li><li><strong>+{WIN_POINTS}</strong> per eligible live win.</li></ul>
+          <p className="panel-hint">Play and video points follow the existing coin-award checks and daily play limit. Live prizes count for the first 5 paid fights against the same player and at most 30 paid wins a day. Practice gives no fighter points.</p>
         </section>
         <section className="arena-panel" aria-label="How to get coins">
           <h3><Coins size={18} /> How to get coins</h3>
@@ -106,6 +115,26 @@ function SignInPanel() {
   </section>;
 }
 
+function FighterShop({ userId, player, selected }: { userId: string | null; player: PlayerState | null; selected: Brawler }) {
+  const queryClient = useQueryClient();
+  const buy = useServerFn(purchaseFighter);
+  const [message, setMessage] = useState('');
+  const purchase = useMutation({ mutationFn: buy, onSuccess: result => { setMessage(result.message); if (result.ok) { queryClient.setQueryData(playerKey(userId), result.player); void queryClient.invalidateQueries({ queryKey: playerKey(userId) }); } } });
+  const owned = selected.id === STARTER_BRAWLER || Boolean(player?.brawlers.some(item => item.id === selected.id));
+  const cost = fighterPrices[selected.rarity];
+  const balance = player?.fighterPoints ?? 0;
+  return <section className="arena-panel" aria-label="Buy fighter">
+    <h3>{selected.name} · Fighter</h3>
+    <p><strong aria-label="Fighter points balance">{balance.toLocaleString('en-US')}</strong> fighter points</p>
+    {owned ? <p className="panel-hint">Already unlocked · ready for live battles when signed in.</p> : <>
+      <button type="button" className="dark-button" disabled={!userId || !player || balance < cost || purchase.isPending} onClick={() => { setMessage(''); purchase.mutate({ data: { brawler: selected.id } }); }}><Star size={16} /> {purchase.isPending ? 'Buying…' : `Buy ${selected.name} · ${cost.toLocaleString('en-US')} points`}</button>
+      <p className="panel-hint">{!userId ? 'Sign in to earn points and buy fighters.' : balance < cost ? `You need ${(cost - balance).toLocaleString('en-US')} more fighter points.` : 'One-time unlock for your account. No coins are spent.'} Practice trials are still free.</p>
+    </>}
+    {message && <p role="status">{message}</p>}
+    {purchase.error && <p role="alert" className="form-error">Could not buy this fighter. Please try again.</p>}
+  </section>;
+}
+
 function AbilityShop({ userId, player, selected, perk, gadget, onPerk, onGadget }: { userId: string | null; player: PlayerState | null; selected: Brawler; perk: number; gadget: number; onPerk: (slot: number) => void; onGadget: (slot: number) => void }) {
   const queryClient = useQueryClient();
   const buy = useServerFn(purchaseAbility);
@@ -127,7 +156,7 @@ function AbilityShop({ userId, player, selected, perk, gadget, onPerk, onGadget 
     <p className="panel-hint"><strong>{abilityTitle(selected.superDescription)}</strong> — Arena version: {superNames[selected.super]}. Your super stays free.</p>
     <p className="panel-hint">Each gadget and star power costs {price} coins once, for this fighter. Try every ability free in practice. Live fights use only your purchased choices.</p>
     <div className="loadout-columns"><div><h4>Choose a star power</h4>{options('perk', selected.starPowers, perk, onPerk)}</div><div><h4>Choose a gadget</h4>{options('gadget', selected.gadgets, gadget, onGadget)}</div></div>
-    {!userId ? <p className="panel-hint">Sign in to buy abilities and keep them on your account.</p> : !fighterOwned ? <p className="panel-hint">Unlock this fighter with a star drop before buying its abilities. Practice trials are still free.</p> : player && player.coins < ABILITY_COST ? <p className="panel-hint">You need {(ABILITY_COST - player.coins).toLocaleString('en-US')} more coins to buy an ability.</p> : null}
+    {!userId ? <p className="panel-hint">Sign in to buy abilities and keep them on your account.</p> : !fighterOwned ? <p className="panel-hint">Buy this fighter with points or unlock it through a star drop before buying abilities. Practice trials are still free.</p> : player && player.coins < ABILITY_COST ? <p className="panel-hint">You need {(ABILITY_COST - player.coins).toLocaleString('en-US')} more coins to buy an ability.</p> : null}
     {message && <p role="status">{message}</p>}
     {purchase.error && <p role="alert" className="form-error">Could not buy this ability. Please try again.</p>}
     <p className="panel-hint">These are simplified Arena versions, not exact copies of every spreadsheet effect. Stats are balanced for Bored Club.</p>
@@ -153,6 +182,7 @@ function PlayerPanel({ userId, player }: { userId: string; player: PlayerState }
     <section className="arena-panel arena-wallet" aria-label="Your coins">
       <div className="wallet-stats">
         <p><Coins size={20} /> <strong aria-label="Coin balance">{player.coins}</strong> coins</p>
+        <p><Star size={20} /> <strong>{player.fighterPoints.toLocaleString('en-US')}</strong> fighter points</p>
         <p><Trophy size={18} /> <span aria-label="Trophies and rank">{player.trophies} trophies · {rankFor(player.trophies).name}</span></p>
         <p>{player.wins} wins</p>
         <p className="panel-hint">{player.earnedToday} of {DAILY_EARN_CAP} coins earned from play today</p>
@@ -256,7 +286,7 @@ function BattleSection({ userId, player, chosen }: { userId: string | null; play
     {fight && transport && <>
       <p className="panel-hint">{fight.mode === 'live' ? `Live battle against ${fight.view.rival.name}` : 'Practice round — no coins or trophies'} · <span data-testid="battle-setting">{fightEvent.name} on {fightMap.name}</span></p>
       {!result && <BattleArena key={transportKey} me={fight.mode === 'live' ? fight.view.me : fight.me} rival={fight.mode === 'live' ? fight.view.rival : fight.rival} side={fight.mode === 'live' ? fight.view.side : 'a'} transport={transport} live={fight.mode === 'live'} map={fightMap} event={fightEvent} onEnd={finished} />}
-      {result && <div className="battle-result" role="status"><h4>{resultText[result.outcome]}</h4><p className="panel-hint">{result.live ? (result.outcome === 'win' ? `Up to ${WIN_REWARD} coins and ${TROPHY_WIN} trophies are added once your rival’s game confirms the result. Prizes count for your first 5 fights against the same player each day.` : result.outcome === 'left' ? 'No coins this time, because the fight didn’t finish.' : result.outcome === 'lose' ? `No coins this time, and this brawler loses up to ${TROPHY_LOSS} trophies. Try a different brawler!` : 'No coins or trophies this time.') : 'Practice rounds don’t change your coins or trophies.'}</p></div>}
+      {result && <div className="battle-result" role="status"><h4>{resultText[result.outcome]}</h4><p className="panel-hint">{result.live ? (result.outcome === 'win' ? `Eligible wins give ${WIN_POINTS} fighter points, up to ${WIN_REWARD} coins and ${TROPHY_WIN} trophies once your rival’s game confirms the result. Prizes count for your first 5 fights against the same player each day and at most 30 paid wins a day.` : result.outcome === 'left' ? 'No coins or fighter points this time, because the fight didn’t finish.' : result.outcome === 'lose' ? `No coins or fighter points this time, and this brawler loses up to ${TROPHY_LOSS} trophies. Try a different brawler!` : 'No coins, fighter points or trophies this time.') : 'Practice rounds don’t change your coins, fighter points or trophies.'}</p></div>}
       <div className="inline-form arena-actions">{result && fight.mode === 'practice' && <button className="dark-button" onClick={practice}>Practice again</button>}<button className="soft-button" onClick={leave}>{result ? 'Back to the Arena' : 'Leave battle'}</button></div>
     </>}
   </section>;

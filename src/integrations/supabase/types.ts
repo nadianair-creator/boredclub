@@ -124,6 +124,22 @@ export type Database = {
         }
         Relationships: []
       }
+      fighter_prices: {
+        Row: {
+          brawler_id: string
+          price: number
+        }
+        ComputedFields: never
+        Insert: {
+          brawler_id: string
+          price: number
+        }
+        Update: {
+          brawler_id?: string
+          price?: number
+        }
+        Relationships: []
+      }
       library_games: {
         Row: {
           category: string
@@ -252,9 +268,11 @@ export type Database = {
           created_at: string
           earn_day: string | null
           earned_today: number
+          fighter_points: number
           last_battle_at: string | null
           last_daily: string | null
           last_earn_at: string | null
+          last_points_daily: string | null
           nickname: string
           player_code: string
           total_earned: number
@@ -267,9 +285,11 @@ export type Database = {
           created_at?: string
           earn_day?: string | null
           earned_today?: number
+          fighter_points?: number
           last_battle_at?: string | null
           last_daily?: string | null
           last_earn_at?: string | null
+          last_points_daily?: string | null
           nickname: string
           player_code: string
           total_earned?: number
@@ -281,9 +301,11 @@ export type Database = {
           created_at?: string
           earn_day?: string | null
           earned_today?: number
+          fighter_points?: number
           last_battle_at?: string | null
           last_daily?: string | null
           last_earn_at?: string | null
+          last_points_daily?: string | null
           nickname?: string
           player_code?: string
           total_earned?: number
@@ -448,6 +470,11 @@ export type Database = {
         Args: { p: string; p_brawler: string; p_kind: string; p_slot: number }
         Returns: boolean
       }
+      player_buy_fighter: {
+        Args: { p: string; p_brawler: string }
+        Returns: boolean
+      }
+      player_claim_points_daily: { Args: { p: string }; Returns: boolean }
       player_earn: {
         Args: {
           p: string

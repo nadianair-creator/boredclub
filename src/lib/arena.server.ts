@@ -2,23 +2,32 @@ import { ABILITY_COST, BATTLE_SECONDS, TROPHY_LOSS, TROPHY_WIN, findEvent, DAILY
 
 // Every helper takes the user id verified by the sign-in check; never a client-sent one.
 async function admin() { return (await import('@/integrations/supabase/client.server')).supabaseAdmin; }
-async function readPlayer(userId: string, dailyAwarded = false): Promise<PlayerState> {
+async function readPlayer(userId: string, dailyAwarded = false, pointsDailyAwarded = false): Promise<PlayerState> {
   const db = await admin();
   const [player, owned, abilities] = await Promise.all([
-    db.from('players').select('nickname,coins,total_earned,wins,trophies,earn_day,earned_today').eq('player_code', userId).maybeSingle(),
+    db.from('players').select('nickname,coins,fighter_points,total_earned,wins,trophies,earn_day,earned_today').eq('player_code', userId).maybeSingle(),
     db.from('player_brawlers').select('brawler_id,power,trophies').eq('player_code', userId).order('created_at'),
     db.from('player_abilities').select('brawler_id,kind,slot').eq('player_code', userId).order('brawler_id').order('kind').order('slot').limit(500),
   ]);
   if (player.error || owned.error || abilities.error || !player.data) throw new Error('Could not load your coins. Please try again.');
   const today = new Date().toISOString().slice(0, 10);
-  return { nickname: player.data.nickname, coins: player.data.coins, totalEarned: player.data.total_earned, wins: player.data.wins, trophies: player.data.trophies, earnedToday: player.data.earn_day === today ? player.data.earned_today : 0, dailyAwarded, brawlers: owned.data.map(row => ({ id: row.brawler_id, power: row.power, trophies: row.trophies })), abilities: abilities.data.flatMap(row => row.kind === 'perk' || row.kind === 'gadget' ? [{ brawler: row.brawler_id, kind: row.kind, slot: row.slot }] : []) };
+  return { nickname: player.data.nickname, coins: player.data.coins, fighterPoints: player.data.fighter_points, pointsDailyAwarded, totalEarned: player.data.total_earned, wins: player.data.wins, trophies: player.data.trophies, earnedToday: player.data.earn_day === today ? player.data.earned_today : 0, dailyAwarded, brawlers: owned.data.map(row => ({ id: row.brawler_id, power: row.power, trophies: row.trophies })), abilities: abilities.data.flatMap(row => row.kind === 'perk' || row.kind === 'gadget' ? [{ brawler: row.brawler_id, kind: row.kind, slot: row.slot }] : []) };
+}
+export async function buyFighter(userId: string, brawler: string) {
+  const db = await admin();
+  const { data, error } = await db.rpc('player_buy_fighter', { p: userId, p_brawler: brawler });
+  if (error) {
+    if (error.message.includes('not_enough_points')) return { ok: false as const, message: 'You need more fighter points. No points were spent.' };
+    throw new Error('Could not buy this fighter. Please try again.');
+  }
+  return { ok: true as const, player: await readPlayer(userId), message: data ? `${findBrawler(brawler)?.name ?? 'Fighter'} unlocked for live battles!` : 'You already own this fighter. No points were spent.' };
 }
 export async function buyAbility(userId: string, brawler: string, kind: 'perk' | 'gadget', slot: number) {
   const db = await admin();
   const { data, error } = await db.rpc('player_buy_ability', { p: userId, p_brawler: brawler, p_kind: kind, p_slot: slot });
   if (error) {
     if (error.message.includes('not_enough_coins')) return { ok: false as const, message: `You need ${ABILITY_COST.toLocaleString('en-US')} coins for this ability.` };
-    if (error.message.includes('not_owned')) return { ok: false as const, message: 'Unlock this fighter with a star drop first. You can still try its abilities in practice.' };
+    if (error.message.includes('not_owned')) return { ok: false as const, message: 'Buy this fighter with points or unlock it through a star drop first. You can still try its abilities in practice.' };
     throw new Error('Could not buy this ability. Please try again.');
   }
   return { ok: true as const, player: await readPlayer(userId), message: data ? 'Ability unlocked! It is now available in live fights.' : 'You already own this ability. No coins were spent.' };
@@ -27,7 +36,9 @@ export async function enterPlayer(userId: string) {
   const db = await admin();
   const { data, error } = await db.rpc('player_enter', { p: userId, p_name: `Player ${1000 + Math.floor(Math.random() * 9000)}`, p_daily: DAILY_REWARD, p_starter: STARTER_BRAWLER });
   if (error) throw new Error('Could not load your coins. Please try again.');
-  return readPlayer(userId, Boolean(data));
+  const points = await db.rpc('player_claim_points_daily', { p: userId });
+  if (points.error) throw new Error('Could not collect your daily fighter points. Please try again.');
+  return readPlayer(userId, Boolean(data), Boolean(points.data));
 }
 export async function renamePlayer(userId: string, nickname: string) {
   const db = await admin();
@@ -39,7 +50,7 @@ export async function earnForPlaying(userId: string) {
   const db = await admin();
   const { data, error } = await db.rpc('player_earn', { p: userId, p_amount: EARN_AMOUNT, p_cap: DAILY_EARN_CAP, p_min_seconds: EARN_MIN_SECONDS });
   if (error) throw new Error('Could not add coins. Please try again.');
-  return { awarded: data ?? 0 };
+  return { awarded: data ?? 0, player: await readPlayer(userId) };
 }
 export async function openDrop(userId: string) {
   const roll = rollStarDrop(Math.random);

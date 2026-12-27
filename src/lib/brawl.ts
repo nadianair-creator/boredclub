@@ -13,6 +13,11 @@ export const MAX_POWER = 10;
 export const MAXED_REFUND = 50;
 export const BATTLE_SECONDS = 90;
 export const STARTER_BRAWLER = 'bolt';
+export const DAILY_POINTS = 100;
+export const PLAY_POINTS = 10;
+export const WIN_POINTS = 50;
+export const fighterPrices: Record<Rarity, number> = { starter: 0, rare: 500, 'super-rare': 1000, epic: 2000, mythic: 3000, legendary: 5000, 'ultra-legendary': 10000 };
+export const fighterPurchaseInput = z.object({ brawler: z.string().refine(id => isBrawlerId(id), 'Unknown fighter') });
 
 export type Rarity = 'starter' | 'rare' | 'super-rare' | 'epic' | 'mythic' | 'legendary' | 'ultra-legendary';
 export type AttackStyle = 'shot' | 'spread' | 'lob';
@@ -256,6 +261,6 @@ export function battleLoadout(abilities: OwnedAbility[], brawler: string, perk: 
   const allowed = (kind: OwnedAbility['kind'], slot: number) => (slot === 0 || slot === 1) && (practice || ownsAbility(abilities, brawler, kind, slot)) ? slot : -1;
   return { perk: allowed('perk', perk), gadget: allowed('gadget', gadget) };
 }
-export type PlayerState = { nickname: string; coins: number; totalEarned: number; wins: number; trophies: number; earnedToday: number; dailyAwarded: boolean; brawlers: PlayerBrawler[]; abilities: OwnedAbility[] };
+export type PlayerState = { nickname: string; coins: number; fighterPoints: number; pointsDailyAwarded: boolean; totalEarned: number; wins: number; trophies: number; earnedToday: number; dailyAwarded: boolean; brawlers: PlayerBrawler[]; abilities: OwnedAbility[] };
 export type Fighter = { brawler: string; power: number; name: string; perk?: number; gadget?: number };
 export type BattleView = { id: string; status: 'waiting' | 'active' | 'done'; side: 'a' | 'b'; me: Fighter; rival: Fighter | null; winner: 'me' | 'rival' | null; reward: number; event: EventId; trophies: number };

@@ -34,7 +34,7 @@ export function useEarnCoins(source: 'game' | 'video') {
     const { userId: id, earn: call } = latest.current;
     if (!id) return;
     void call({ data: { source } }).then(result => {
-      if (result.awarded > 0) queryClient.setQueryData<PlayerState>(playerKey(id), old => old ? { ...old, coins: old.coins + result.awarded, totalEarned: old.totalEarned + result.awarded, earnedToday: old.earnedToday + result.awarded } : old);
+      queryClient.setQueryData<PlayerState>(playerKey(id), result.player);
     }).catch(() => { /* coins are a bonus; never interrupt play */ });
   });
   return run.current;
