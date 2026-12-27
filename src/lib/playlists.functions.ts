@@ -95,6 +95,9 @@ export const removePlaylistEditor = createServerFn({ method: 'POST' })
     const { requireOwner } = await import('./playlists.server');
     await requireOwner(data.code, context.userId);
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    // The removed friend still holds the invite link, so switch it off first or they could simply rejoin.
+    const { error: inviteError } = await supabaseAdmin.from('personal_playlists').update({ invite_code: null }).eq('code', data.code).eq('owner_id', context.userId);
+    if (inviteError) throw new Error('Could not remove that friend. Try again.');
     const { error } = await supabaseAdmin.from('playlist_editors').delete().eq('playlist_code', data.code).eq('user_id', data.editor);
     if (error) throw new Error('Could not remove that friend. Try again.');
     return { ok: true };

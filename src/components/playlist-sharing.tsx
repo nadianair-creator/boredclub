@@ -17,7 +17,7 @@ export function PlaylistSharing({ code, hasOwner, signedIn, checking, access, in
   const removeEditor = useServerFn(removePlaylistEditor);
   const makeMutation = useMutation({ mutationFn: make, onSuccess: data => { void refresh(); copyInvite(data.invite); } });
   const joinMutation = useMutation({ mutationFn: join, onSuccess: () => { void refresh(); onNotice('You can now edit this playlist.'); onJoined(); } });
-  const removeMutation = useMutation({ mutationFn: removeEditor, onSuccess: () => { void refresh(); onNotice('That friend can no longer edit this playlist.'); } });
+  const removeMutation = useMutation({ mutationFn: removeEditor, onSuccess: () => { void refresh(); onNotice('That friend can no longer edit this playlist. The old invite link is switched off, so make a new one to invite others.'); } });
   const problem = makeMutation.error ?? joinMutation.error ?? removeMutation.error;
   const body = () => {
     if (!hasOwner) return <p className="panel-hint">This older playlist has no owner, so it is watch-only. Make a new playlist to save videos.</p>;
