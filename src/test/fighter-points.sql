@@ -37,7 +37,7 @@ BEGIN
   IF (SELECT fighter_points FROM public.players WHERE player_code=p)<>50 THEN RAISE EXCEPTION 'settlement paid twice'; END IF;
   INSERT INTO public.battles(player_a,player_b,brawler_a,brawler_b,power_a,power_b,status,started_at,event) VALUES(p,q,'bolt','bolt',1,1,'active',now(),'duel') RETURNING id INTO bid;
   PERFORM public.battle_settle(q,bid,25,400,8,5);
-  IF (SELECT fighter_points FROM public.players WHERE player_code=p)<>50 THEN RAISE EXCEPTION 'ineligible win paid'; END IF;
+  IF (SELECT fighter_points FROM public.players WHERE player_code=p)<>100 THEN RAISE EXCEPTION 'saved win must award points even without coin prizes'; END IF;
   RAISE EXCEPTION 'points_test_rollback';
  EXCEPTION WHEN OTHERS THEN IF SQLERRM<>'points_test_rollback' THEN RAISE; END IF; END;
 END $$;

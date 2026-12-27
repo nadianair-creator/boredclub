@@ -48,4 +48,4 @@ use the editor.
 - Video search and Shorts recommendations spend the shared video-search allowance, so their server functions require a signed-in session and are fetched from the component, never the route loader (no session during server render).
 
 - Personal starter preferences are account-private and bounded to three favorites and thirty choices; AI Gateway runs only on an authenticated explicit request and can select only validated existing starter activities.
-- Fighter points are separate account-owned balances: database functions atomically charge the fixed fighter price and preserve existing unlocks; daily claims and triggers on valid play awards and settled eligible live wins decide rewards, never browser input.
+- Fighter points are separate account-owned balances: database functions atomically charge the fixed fighter price and preserve existing unlocks; daily claims and triggers on valid play awards and settled live wins decide rewards, never browser input. Practice rewards require a server-issued account-scoped match ID and settle once; free-drop consumption is atomic and uses fixed server rewards.

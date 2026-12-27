@@ -1,7 +1,7 @@
 import { createServerFn } from '@tanstack/react-start';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
-import { abilityInput, battleIdInput, brawlerInput, earnInput, fighterPurchaseInput, leaderboardInput, nicknameInput } from './brawl';
-import { buyFighter, buyAbility, battleView, earnForPlaying, enterPlayer, joinQueue, leaveQueue, openDrop, renamePlayer, reportDefeat, topPlayers } from './arena.server';
+import { starDropInput, practiceResultInput, abilityInput, battleIdInput, brawlerInput, earnInput, fighterPurchaseInput, leaderboardInput, nicknameInput } from './brawl';
+import { beginPractice, finishPractice, buyFighter, buyAbility, battleView, earnForPlaying, enterPlayer, joinQueue, leaveQueue, openDrop, renamePlayer, reportDefeat, topPlayers } from './arena.server';
 
 export const getLeaderboard = createServerFn({ method: 'GET' }).inputValidator(input => leaderboardInput.parse(input ?? {})).handler(async ({ data }) => topPlayers(data.by));
 export const enterArena = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => enterPlayer(context.userId));
@@ -11,7 +11,9 @@ export const setNickname = createServerFn({ method: 'POST' }).middleware([requir
 export const earnCoins = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
   .inputValidator(input => earnInput.parse(input))
   .handler(async ({ context }) => earnForPlaying(context.userId));
-export const openStarDrop = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => openDrop(context.userId));
+export const openStarDrop = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(input => starDropInput.parse(input ?? {})).handler(async ({ context, data }) => openDrop(context.userId, data.free));
+export const startPractice = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => beginPractice(context.userId));
+export const completePractice = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(input => practiceResultInput.parse(input)).handler(async ({ context, data }) => finishPractice(context.userId, data.id, data.outcome));
 export const purchaseFighter = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
   .inputValidator(input => fighterPurchaseInput.parse(input))
   .handler(async ({ data, context }) => buyFighter(context.userId, data.brawler));

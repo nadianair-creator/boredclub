@@ -11,7 +11,7 @@ import { usePlayer } from '@/hooks/use-player';
 import { lovable } from '@/integrations/lovable/index';
 import { supabase } from '@/integrations/supabase/client';
 import { leaderboardQueryOptions, playerKey } from '@/lib/arena-queries';
-import { cancelBattle, getBattle, joinBattle, loseBattle, openStarDrop, purchaseFighter, purchaseAbility, setNickname } from '@/lib/arena.functions';
+import { completePractice, startPractice, cancelBattle, getBattle, joinBattle, loseBattle, openStarDrop, purchaseFighter, purchaseAbility, setNickname } from '@/lib/arena.functions';
 import { DAILY_POINTS, PLAY_POINTS, WIN_POINTS, fighterPrices } from '@/lib/brawl';
 import { ABILITY_COST, battleLoadout, ownsAbility, DAILY_EARN_CAP, DAILY_REWARD, EARN_AMOUNT, MAX_POWER, STARTER_BRAWLER, STAR_DROP_COST, TROPHY_LOSS, TROPHY_WIN, WIN_REWARD, abilityTitle, gadgetKind, gadgetNames, perkKind, perkNames, arenaEvents, attackNames, brawlerStats, brawlers, findBrawler, findEvent, mapForBattle, nicknameInput, rankFor, superNames, type Brawler, type BattleView, type EventId, type Fighter, type PlayerState } from '@/lib/brawl';
 
@@ -43,7 +43,7 @@ function ArenaPage() {
         <div className="eyebrow page-eyebrow">THE ARENA</div>
         <h2 className="page-title">Bored Brawl <span>✳</span></h2>
         <p className="page-lead">Pick your fighter. Choose your event. Own the arena.</p>
-        <BattleSection userId={userId} player={player} chosen={{ ...chosen, perk, gadget }} />
+        <BattleSection key={userId ?? 'guest'} userId={userId} player={player} chosen={{ ...chosen, perk, gadget }} />
         <FighterShop key={`${userId ?? 'guest'}-${selected.id}`} userId={userId} player={player} selected={selected} />
         <AbilityShop key={`${userId ?? 'guest'}-${selected.id}`} userId={userId} player={player} selected={selected} perk={perk} gadget={gadget} onPerk={setPerk} onGadget={setGadget} />
         {checking ? <p role="status" className="panel-hint">Checking your account…</p> : !userId ? <SignInPanel /> : loading ? <p role="status" className="panel-hint">Loading your coins…</p> : player ? <PlayerPanel userId={userId} player={player} /> : <p role="alert" className="form-error">{error instanceof Error ? 'We couldn’t load your coins. Please refresh the page.' : 'We couldn’t load your coins.'}</p>}
@@ -72,8 +72,8 @@ function ArenaPage() {
         <section className="arena-panel" aria-label="How to get fighter points">
           <h3><Star size={18} /> Fighter points</h3>
           <p className="panel-hint">A separate balance for buying fighters, saved to your account. Coins still buy gadgets, star powers and star drops. Shelly stays free.</p>
-          <ul className="arena-list"><li><strong>+{DAILY_POINTS}</strong> once each day while signed in.</li><li><strong>+{PLAY_POINTS}</strong> alongside each game or watched-video coin award.</li><li><strong>+{WIN_POINTS}</strong> per eligible live win.</li></ul>
-          <p className="panel-hint">Play and video points follow the existing coin-award checks and daily play limit. Live prizes count for the first 5 paid fights against the same player and at most 30 paid wins a day. Practice gives no fighter points.</p>
+          <ul className="arena-list"><li><strong>+{DAILY_POINTS}</strong> once each day while signed in.</li><li><strong>+{PLAY_POINTS}</strong> alongside each game or watched-video coin award.</li><li><strong>+{WIN_POINTS}</strong> and one free star drop per practice or saved live win.</li></ul>
+          <p className="panel-hint">Play and video points follow the existing coin-award checks and daily play limit. Practice wins and saved live wins give 50 points and one free drop. Existing live coin and trophy limits stay separate. Sign in before playing to save your prizes.</p>
         </section>
         <section className="arena-panel" aria-label="How to get coins">
           <h3><Coins size={18} /> How to get coins</h3>
@@ -202,8 +202,11 @@ function PlayerPanel({ userId, player }: { userId: string; player: PlayerState }
     </section>
     <section className="arena-panel" aria-label="Star drops">
       <h3><Star size={18} /> Star drops</h3>
-      <p className="panel-hint">Each star drop costs {STAR_DROP_COST} coins and holds either bonus coins or a fighter — rare, super rare, epic, mythic, legendary or ultra legendary.</p>
-      <button className="dark-button" disabled={dropMutation.isPending || player.coins < STAR_DROP_COST} onClick={() => { setDrop(''); dropMutation.mutate({}); }}><Star size={17} /> {dropMutation.isPending ? 'Opening…' : `Open a star drop · ${STAR_DROP_COST} coins`}</button>
+      <p className="panel-hint">Win a practice or live match to earn a free star drop. Extra drops cost {STAR_DROP_COST} coins. Each holds either bonus coins or a fighter — rare, super rare, epic, mythic, legendary or ultra legendary.</p>
+      <p><strong>{player.freeStarDrops}</strong> free star drops saved</p>
+      <button className="dark-button" disabled={dropMutation.isPending || player.freeStarDrops < 1} onClick={() => { setDrop(''); dropMutation.mutate({ data: { free: true } }); }}><Gift size={17} /> Open a free star drop</button>
+      <p className="panel-hint">Free drops spend no coins or fighter points.</p>
+      <button className="dark-button" disabled={dropMutation.isPending || player.coins < STAR_DROP_COST} onClick={() => { setDrop(''); dropMutation.mutate({ data: { free: false } }); }}><Star size={17} /> {dropMutation.isPending ? 'Opening…' : `Open a star drop · ${STAR_DROP_COST} coins`}</button>
       {player.coins < STAR_DROP_COST && <p className="panel-hint">You need {STAR_DROP_COST - player.coins} more coins.</p>}
       {drop && <p role="status" className="star-drop-result">{drop}</p>}
       {dropMutation.error && <p role="alert" className="form-error">Could not open the star drop. Please try again.</p>}
@@ -211,7 +214,7 @@ function PlayerPanel({ userId, player }: { userId: string; player: PlayerState }
   </>;
 }
 
-type Fight = { mode: 'practice'; me: Fighter; rival: Fighter; round: number; event: EventId; seed: string } | { mode: 'live'; view: BattleView & { rival: Fighter } };
+type Fight = { mode: 'practice'; me: Fighter; rival: Fighter; round: number; event: EventId; seed: string; rewardId: string | null } | { mode: 'live'; view: BattleView & { rival: Fighter } };
 const resultText: Record<BattleResult, string> = { win: 'You won!', lose: 'You lost this one.', draw: 'It’s a draw.', left: 'Your rival left the battle.' };
 function BattleSection({ userId, player, chosen }: { userId: string | null; player: PlayerState | null; chosen: { id: string; power: number; perk: number; gadget: number } }) {
   const queryClient = useQueryClient();
@@ -223,8 +226,14 @@ function BattleSection({ userId, player, chosen }: { userId: string | null; play
   const cancel = useServerFn(cancelBattle);
   const lose = useServerFn(loseBattle);
   const poll = useServerFn(getBattle);
+  const begin = useServerFn(startPractice);
+  const complete = useServerFn(completePractice);
+  const finishedRef = useRef(false);
+  const practiceReward = useMutation({ mutationFn: complete, onSuccess: saved => { queryClient.setQueryData(playerKey(userId), saved.player); void queryClient.invalidateQueries({ queryKey: playerKey(userId) }); } });
+  const liveResult = useQuery({ queryKey: ['battle-result', userId, fight?.mode === 'live' ? fight.view.id : null], queryFn: () => poll({ data: { id: fight?.mode === 'live' ? fight.view.id : '' } }), enabled: Boolean(userId && fight?.mode === 'live' && result), refetchInterval: query => query.state.data?.status === 'done' ? false : 1000, staleTime: 0, retry: false });
+  useEffect(() => { if (liveResult.data?.status === 'done') { void queryClient.invalidateQueries({ queryKey: playerKey(userId) }); void queryClient.invalidateQueries({ queryKey: ['leaderboard'] }); } }, [liveResult.data?.status, queryClient, userId]);
   const start = (view: BattleView) => {
-    if (view.status === 'active' && view.rival) { setWaitingId(null); setResult(null); setFight({ mode: 'live', view: { ...view, rival: view.rival } }); }
+    if (view.status === 'active' && view.rival) { setWaitingId(null); setResult(null); finishedRef.current = false; setFight({ mode: 'live', view: { ...view, rival: view.rival } }); }
     else if (view.status === 'waiting') setWaitingId(view.id);
     else setWaitingId(null);
   };
@@ -242,20 +251,22 @@ function BattleSection({ userId, player, chosen }: { userId: string | null; play
   const fightMap = useMemo(() => mapForBattle(fightEvent.id, fight ? (fight.mode === 'live' ? fight.view.id : fight.seed) : ''), [transportKey, fightEvent.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const transport = useMemo(() => !fight ? null : fight.mode === 'live' ? createLiveTransport(fight.view.id) : createBotTransport(fight.rival, fight.me, fightMap, fightEvent), [transportKey]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => { transport?.close(); }, [transport]);
-  const refreshSoon = () => { window.setTimeout(() => { void queryClient.invalidateQueries({ queryKey: ['player'] }); void queryClient.invalidateQueries({ queryKey: ['leaderboard'] }); }, 1500); };
   const finished = (outcome: BattleResult) => {
-    if (!fight) return;
+    if (!fight || finishedRef.current) return;
+    finishedRef.current = true;
     const live = fight.mode === 'live';
     if (live && outcome === 'lose') loseMutation.mutate({ data: { id: fight.view.id } });
-    if (live && outcome === 'win') refreshSoon();
+    if (fight.mode === 'practice' && fight.rewardId && userId) practiceReward.mutate({ data: { id: fight.rewardId, outcome } });
     setResult({ outcome, live });
   };
   const name = player?.nickname ?? 'You';
-  const practice = () => {
+  const launchPractice = (rewardId: string | null) => {
     const rivalBrawler = brawlers[Math.floor(Math.random() * brawlers.length)] ?? brawlers[0]!;
-    setResult(null); setWaitingId(null);
-    setFight(previous => ({ mode: 'practice', me: { brawler: chosen.id, power: chosen.power, name, perk: chosen.perk, gadget: chosen.gadget }, rival: { brawler: rivalBrawler.id, power: chosen.power, name: `${rivalBrawler.name} bot` }, round: (previous?.mode === 'practice' ? previous.round : 0) + 1, event: eventId, seed: String(Math.random()) }));
+    finishedRef.current = false; practiceReward.reset(); setResult(null); setWaitingId(null);
+    setFight(previous => ({ mode: 'practice', me: { brawler: chosen.id, power: chosen.power, name, perk: chosen.perk, gadget: chosen.gadget }, rival: { brawler: rivalBrawler.id, power: chosen.power, name: `${rivalBrawler.name} bot` }, round: (previous?.mode === 'practice' ? previous.round : 0) + 1, event: eventId, seed: String(Math.random()), rewardId }));
   };
+  const practiceStart = useMutation({ mutationFn: begin, onSuccess: saved => launchPractice(saved.id) });
+  const practice = () => { if (userId) practiceStart.mutate({}); else launchPractice(null); };
   const leave = () => { setFight(null); setResult(null); };
   const picked = findBrawler(chosen.id);
   const liveLoadout = battleLoadout(player?.abilities ?? [], chosen.id, chosen.perk, chosen.gadget, false);
@@ -276,18 +287,25 @@ function BattleSection({ userId, player, chosen }: { userId: string | null; play
       </div>
       <div className="inline-form arena-actions">
         {userId && player && <button className="dark-button" disabled={joinMutation.isPending || Boolean(waitingId) || !player.brawlers.some(item => item.id === chosen.id)} onClick={() => joinMutation.mutate({ data: { brawler: chosen.id, event: eventId, ...liveLoadout } })}><Swords size={17} /> Find a live battle</button>}
-        <button className="dark-button arcade-play" disabled={Boolean(waitingId)} onClick={practice}><Swords size={22} /> Practice against a bot</button>
+        <button className="dark-button arcade-play" disabled={Boolean(waitingId) || practiceStart.isPending || Boolean(userId && !player)} onClick={practice}><Swords size={22} /> Practice against a bot</button>
       </div>
-      {!userId && <p className="panel-hint">Sign in above to fight real players and win coins and trophies. Practice is free and gives neither.</p>}
+      {!userId && <p className="panel-hint">Sign in above to fight real players and win coins and trophies. Practice is free. Sign in before a match to save 50 fighter points and a free star drop when you win.</p>}
       {userId && (liveLoadout.perk === -1 || liveLoadout.gadget === -1) && <p className="panel-hint">Unpurchased choices are left out of live fights. You can still fight without them or try them free in practice.</p>}
       {waitingId && <div className="arena-waiting"><p role="status">Looking for another player in {findEvent(eventId).name}…</p><p className="panel-hint">Live battles need someone else looking at the same time — ask a friend to open the Arena, pick the same event and press “Find a live battle” too.</p><button className="soft-button" onClick={stopLooking}>Stop looking</button></div>}
+      {practiceStart.error && <p role="alert" className="form-error">{practiceStart.error.message}</p>}
       {joinMutation.error && <p role="alert" className="form-error">{joinMutation.error.message}</p>}
     </>}
     {fight && transport && <>
-      <p className="panel-hint">{fight.mode === 'live' ? `Live battle against ${fight.view.rival.name}` : 'Practice round — no coins or trophies'} · <span data-testid="battle-setting">{fightEvent.name} on {fightMap.name}</span></p>
+      <p className="panel-hint">{fight.mode === 'live' ? `Live battle against ${fight.view.rival.name}` : 'Practice round — win 50 points and a free star drop when signed in'} · <span data-testid="battle-setting">{fightEvent.name} on {fightMap.name}</span></p>
       {!result && <BattleArena key={transportKey} me={fight.mode === 'live' ? fight.view.me : fight.me} rival={fight.mode === 'live' ? fight.view.rival : fight.rival} side={fight.mode === 'live' ? fight.view.side : 'a'} transport={transport} live={fight.mode === 'live'} map={fightMap} event={fightEvent} onEnd={finished} />}
-      {result && <div className="battle-result" role="status"><h4>{resultText[result.outcome]}</h4><p className="panel-hint">{result.live ? (result.outcome === 'win' ? `Eligible wins give ${WIN_POINTS} fighter points, up to ${WIN_REWARD} coins and ${TROPHY_WIN} trophies once your rival’s game confirms the result. Prizes count for your first 5 fights against the same player each day and at most 30 paid wins a day.` : result.outcome === 'left' ? 'No coins or fighter points this time, because the fight didn’t finish.' : result.outcome === 'lose' ? `No coins or fighter points this time, and this brawler loses up to ${TROPHY_LOSS} trophies. Try a different brawler!` : 'No coins, fighter points or trophies this time.') : 'Practice rounds don’t change your coins, fighter points or trophies.'}</p></div>}
-      <div className="inline-form arena-actions">{result && fight.mode === 'practice' && <button className="dark-button" onClick={practice}>Practice again</button>}<button className="soft-button" onClick={leave}>{result ? 'Back to the Arena' : 'Leave battle'}</button></div>
+      {result && <div className="battle-result" role="status"><h4>{result.live && liveResult.data?.status === 'done' ? resultText[liveResult.data.winner === 'me' ? 'win' : liveResult.data.winner === 'rival' ? 'lose' : 'draw'] : resultText[result.outcome]}</h4>
+        <p className="panel-hint">{result.live ? liveResult.data?.status === 'done' ? liveResult.data.winner === 'me' ? `Saved: +${liveResult.data.fighterPointsAwarded} fighter points and ${liveResult.data.starDropsAwarded} free star drop. +${liveResult.data.reward} coins and ${liveResult.data.trophies} trophies.` : 'Result saved. No win rewards this time.' : result.outcome === 'win' ? 'Waiting for your rival’s game to confirm the win. Your points and free star drop will be saved when it does.' : 'No win rewards this time.' : result.outcome === 'win' ? !userId ? 'Sign in before playing to save win rewards. No account rewards were saved for this guest match.' : practiceReward.data?.awarded ? `Saved: +${WIN_POINTS} fighter points and 1 free star drop. No coins or points spent.` : practiceReward.isPending ? 'Saving your 50 fighter points and free star drop…' : practiceReward.error ? 'Your reward could not be saved. Try again below.' : 'No reward saved for this match.' : 'No win rewards this time. Practice does not change your trophies.'}</p>
+        {result.outcome === 'win' && userId && <p className="panel-hint">Open your saved free drop in Star drops below.</p>}
+        {practiceReward.error && fight.mode === 'practice' && fight.rewardId && <button className="soft-button" onClick={() => practiceReward.mutate({ data: { id: fight.rewardId!, outcome: result.outcome } })}>Retry saving reward</button>}
+        {loseMutation.error && fight.mode === 'live' && <><p role="alert">Could not save the defeat. Retry so your rival receives their win rewards.</p><button className="soft-button" disabled={loseMutation.isPending} onClick={() => loseMutation.mutate({ data: { id: fight.view.id } })}>Retry saving battle</button></>}
+        {liveResult.error && <button className="soft-button" onClick={() => { void liveResult.refetch(); }}>Check saved result</button>}
+      </div>}
+      <div className="inline-form arena-actions">{result && fight.mode === 'practice' && <button className="dark-button" disabled={practiceStart.isPending || practiceReward.isPending} onClick={practice}>Practice again</button>}<button className="soft-button" onClick={leave}>{result ? 'Back to the Arena' : 'Leave battle'}</button></div>
     </>}
   </section>;
 }

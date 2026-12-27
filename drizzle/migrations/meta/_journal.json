@@ -113,6 +113,13 @@
       "when": 1798407854739,
       "tag": "0015_authoritative_fighter_prices",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1798408595953,
+      "tag": "0016_free_win_drops_and_practice_points",
+      "breakpoints": true
     }
   ]
 }

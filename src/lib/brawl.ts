@@ -8,6 +8,8 @@ export const EARN_MIN_SECONDS = 20;
 export const DAILY_EARN_CAP = 400;
 export const STAR_DROP_COST = 100;
 export const ABILITY_COST = 1000;
+export const starDropInput = z.object({ free: z.boolean().default(false) });
+export const practiceResultInput = z.object({ id: z.string().uuid(), outcome: z.enum(['win', 'lose', 'draw', 'left']) });
 export const WIN_REWARD = 25;
 export const MAX_POWER = 10;
 export const MAXED_REFUND = 50;
@@ -261,6 +263,6 @@ export function battleLoadout(abilities: OwnedAbility[], brawler: string, perk: 
   const allowed = (kind: OwnedAbility['kind'], slot: number) => (slot === 0 || slot === 1) && (practice || ownsAbility(abilities, brawler, kind, slot)) ? slot : -1;
   return { perk: allowed('perk', perk), gadget: allowed('gadget', gadget) };
 }
-export type PlayerState = { nickname: string; coins: number; fighterPoints: number; pointsDailyAwarded: boolean; totalEarned: number; wins: number; trophies: number; earnedToday: number; dailyAwarded: boolean; brawlers: PlayerBrawler[]; abilities: OwnedAbility[] };
+export type PlayerState = { nickname: string; coins: number; fighterPoints: number; freeStarDrops: number; pointsDailyAwarded: boolean; totalEarned: number; wins: number; trophies: number; earnedToday: number; dailyAwarded: boolean; brawlers: PlayerBrawler[]; abilities: OwnedAbility[] };
 export type Fighter = { brawler: string; power: number; name: string; perk?: number; gadget?: number };
-export type BattleView = { id: string; status: 'waiting' | 'active' | 'done'; side: 'a' | 'b'; me: Fighter; rival: Fighter | null; winner: 'me' | 'rival' | null; reward: number; event: EventId; trophies: number };
+export type BattleView = { id: string; status: 'waiting' | 'active' | 'done'; side: 'a' | 'b'; me: Fighter; rival: Fighter | null; winner: 'me' | 'rival' | null; reward: number; fighterPointsAwarded: number; starDropsAwarded: number; event: EventId; trophies: number };

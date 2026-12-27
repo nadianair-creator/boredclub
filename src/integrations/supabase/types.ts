@@ -20,6 +20,7 @@ export type Database = {
           brawler_b: string | null
           created_at: string
           event: string
+          fighter_points_awarded: number
           gadget_a: number
           gadget_b: number
           id: string
@@ -31,6 +32,7 @@ export type Database = {
           power_a: number
           power_b: number | null
           reward: number
+          star_drops_awarded: number
           started_at: string | null
           status: string
           trophies_lost: number
@@ -43,6 +45,7 @@ export type Database = {
           brawler_b?: string | null
           created_at?: string
           event?: string
+          fighter_points_awarded?: number
           gadget_a?: number
           gadget_b?: number
           id?: string
@@ -54,6 +57,7 @@ export type Database = {
           power_a: number
           power_b?: number | null
           reward?: number
+          star_drops_awarded?: number
           started_at?: string | null
           status?: string
           trophies_lost?: number
@@ -65,6 +69,7 @@ export type Database = {
           brawler_b?: string | null
           created_at?: string
           event?: string
+          fighter_points_awarded?: number
           gadget_a?: number
           gadget_b?: number
           id?: string
@@ -76,6 +81,7 @@ export type Database = {
           power_a?: number
           power_b?: number | null
           reward?: number
+          star_drops_awarded?: number
           started_at?: string | null
           status?: string
           trophies_lost?: number
@@ -269,6 +275,7 @@ export type Database = {
           earn_day: string | null
           earned_today: number
           fighter_points: number
+          free_star_drops: number
           last_battle_at: string | null
           last_daily: string | null
           last_earn_at: string | null
@@ -286,6 +293,7 @@ export type Database = {
           earn_day?: string | null
           earned_today?: number
           fighter_points?: number
+          free_star_drops?: number
           last_battle_at?: string | null
           last_daily?: string | null
           last_earn_at?: string | null
@@ -302,6 +310,7 @@ export type Database = {
           earn_day?: string | null
           earned_today?: number
           fighter_points?: number
+          free_star_drops?: number
           last_battle_at?: string | null
           last_daily?: string | null
           last_earn_at?: string | null
@@ -373,6 +382,28 @@ export type Database = {
             referencedColumns: ["code"]
           },
         ]
+      }
+      practice_matches: {
+        Row: {
+          id: string
+          outcome: string | null
+          player_code: string
+          started_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          outcome?: string | null
+          player_code: string
+          started_at?: string
+        }
+        Update: {
+          id?: string
+          outcome?: string | null
+          player_code?: string
+          started_at?: string
+        }
+        Relationships: []
       }
       shorts_watch_history: {
         Row: {
@@ -488,6 +519,10 @@ export type Database = {
         Args: { p: string; p_daily: number; p_name: string; p_starter: string }
         Returns: boolean
       }
+      player_free_star_drop: {
+        Args: { p: string; p_bonus: number; p_brawler: string }
+        Returns: Json
+      }
       player_rival: {
         Args: { p: string }
         Returns: {
@@ -506,6 +541,11 @@ export type Database = {
           p_refund: number
         }
         Returns: Json
+      }
+      practice_begin: { Args: { p: string }; Returns: string }
+      practice_finish: {
+        Args: { match_id: string; p: string; result: string }
+        Returns: boolean
       }
       remember_short: {
         Args: {
