@@ -1,7 +1,7 @@
 [
   {
     "id": "bolt",
-    "name": "Bhelly",
+    "name": "Shelly",
     "rarity": "starter",
     "superDescription": "Super Shell (Blasts shells that destroy cover & knock back)",
     "starPowers": [
@@ -24,7 +24,7 @@
   },
   {
     "id": "ember",
-    "name": "Pita",
+    "name": "Nita",
     "rarity": "rare",
     "superDescription": "Overbearing (Summons Bruce the bear)",
     "starPowers": [
@@ -47,7 +47,7 @@
   },
   {
     "id": "brick",
-    "name": "Kolt",
+    "name": "Colt",
     "rarity": "rare",
     "superDescription": "Bullet Storm (Fires a long-range burst that breaks walls)",
     "starPowers": [
@@ -70,7 +70,7 @@
   },
   {
     "id": "frost",
-    "name": "Mull",
+    "name": "Bull",
     "rarity": "rare",
     "superDescription": "Bulldozer (Charges forward, knocking back foes)",
     "starPowers": [
@@ -93,7 +93,7 @@
   },
   {
     "id": "pixel",
-    "name": "Mrock",
+    "name": "Brock",
     "rarity": "rare",
     "superDescription": "Rocket Rain (Fires a barrage of rockets over an area)",
     "starPowers": [
@@ -116,7 +116,7 @@
   },
   {
     "id": "gloop",
-    "name": "Al Trimo",
+    "name": "El Primo",
     "rarity": "rare",
     "superDescription": "Flying Elbow Drop (Leaps into the air & slams down)",
     "starPowers": [
@@ -139,7 +139,7 @@
   },
   {
     "id": "sprocket",
-    "name": "Marley",
+    "name": "Barley",
     "rarity": "rare",
     "superDescription": "Last Call (Hurls a barrage of fiery bottles)",
     "starPowers": [
@@ -162,7 +162,7 @@
   },
   {
     "id": "vine",
-    "name": "Toco",
+    "name": "Poco",
     "rarity": "rare",
     "superDescription": "Encore (Plays a melody that heals allies)",
     "starPowers": [
@@ -185,7 +185,7 @@
   },
   {
     "id": "ghost",
-    "name": "Dosa",
+    "name": "Rosa",
     "rarity": "rare",
     "superDescription": "Strong Stuff (Gains a 70% damage-reduction shield)",
     "starPowers": [
@@ -208,7 +208,7 @@
   },
   {
     "id": "cinder",
-    "name": "Lessie",
+    "name": "Jessie",
     "rarity": "super-rare",
     "superDescription": "Scrappy! (Deploys an automated turret)",
     "starPowers": [
@@ -231,7 +231,7 @@
   },
   {
     "id": "mossy",
-    "name": "Gynamike",
+    "name": "Dynamike",
     "rarity": "super-rare",
     "superDescription": "Big Barrel o' Boom (Throws a massive bomb that breaks walls)",
     "starPowers": [
@@ -254,7 +254,7 @@
   },
   {
     "id": "zap",
-    "name": "Fick",
+    "name": "Tick",
     "rarity": "super-rare",
     "superDescription": "Headfirst (Launches a homing explosive head)",
     "starPowers": [
@@ -277,7 +277,7 @@
   },
   {
     "id": "nova",
-    "name": "9-Bit",
+    "name": "8-Bit",
     "rarity": "super-rare",
     "superDescription": "Damage Booster (Deploys a turret that boosts ally damage)",
     "starPowers": [
@@ -300,7 +300,7 @@
   },
   {
     "id": "titan",
-    "name": "Dico",
+    "name": "Rico",
     "rarity": "super-rare",
     "superDescription": "Trick Shot (Fires a long burst of wall-bouncing bullets)",
     "starPowers": [
@@ -323,7 +323,7 @@
   },
   {
     "id": "comet",
-    "name": "Garryl",
+    "name": "Darryl",
     "rarity": "super-rare",
     "superDescription": "Barrel Roll (Rolls forward inside his barrel, bouncing off walls)",
     "starPowers": [
@@ -346,7 +346,7 @@
   },
   {
     "id": "rumble",
-    "name": "Tenny",
+    "name": "Penny",
     "rarity": "super-rare",
     "superDescription": "Old Lobber (Deploys a long-range mortar cannon)",
     "starPowers": [
@@ -369,7 +369,7 @@
   },
   {
     "id": "karl",
-    "name": "Karl",
+    "name": "Carl",
     "rarity": "super-rare",
     "superDescription": "Tailspin (Spins rapidly, damaging nearby enemies)",
     "starPowers": [
@@ -392,7 +392,7 @@
   },
   {
     "id": "lacky",
-    "name": "Lacky",
+    "name": "Jacky",
     "rarity": "super-rare",
     "superDescription": "Hole Digga! (Pulls nearby enemies toward her)",
     "starPowers": [
@@ -415,7 +415,7 @@
   },
   {
     "id": "zus",
-    "name": "Zus",
+    "name": "Gus",
     "rarity": "super-rare",
     "superDescription": "Spooky (Throws a protective shield onto an ally or self)",
     "starPowers": [
@@ -438,7 +438,7 @@
   },
   {
     "id": "mo",
-    "name": "Mo",
+    "name": "Bo",
     "rarity": "epic",
     "superDescription": "Catch a Fox (Hides 3 explosive traps on the ground)",
     "starPowers": [
@@ -461,7 +461,7 @@
   },
   {
     "id": "amz",
-    "name": "Amz",
+    "name": "Emz",
     "rarity": "epic",
     "superDescription": "Caustic Charisma (Creates a slowing & damaging cloud around self)",
     "starPowers": [
@@ -484,7 +484,7 @@
   },
   {
     "id": "btu",
-    "name": "Btu",
+    "name": "Stu",
     "rarity": "epic",
     "superDescription": "Nitro Boost (Short dash that leaves a trail of fire)",
     "starPowers": [
@@ -507,7 +507,7 @@
   },
   {
     "id": "tiper",
-    "name": "Tiper",
+    "name": "Piper",
     "rarity": "epic",
     "superDescription": "Poppin' (Jumps away & drops 4 grenades at takeoff)",
     "starPowers": [
@@ -530,7 +530,7 @@
   },
   {
     "id": "tam",
-    "name": "Tam",
+    "name": "Pam",
     "rarity": "epic",
     "superDescription": "Mama's Kiss (Deploys a healing turret for allies)",
     "starPowers": [
@@ -553,7 +553,7 @@
   },
   {
     "id": "vrank",
-    "name": "Vrank",
+    "name": "Frank",
     "rarity": "epic",
     "superDescription": "Stunning Blow (Smashes ground, destroying walls & stunning foes)",
     "starPowers": [
@@ -576,7 +576,7 @@
   },
   {
     "id": "mibi",
-    "name": "Mibi",
+    "name": "Bibi",
     "rarity": "epic",
     "superDescription": "Spitball (Hits a giant bouncing bubble across the map)",
     "starPowers": [
@@ -599,7 +599,7 @@
   },
   {
     "id": "mea",
-    "name": "Mea",
+    "name": "Bea",
     "rarity": "epic",
     "superDescription": "Iron Hive (Sends a swarm of drones that slow enemies)",
     "starPowers": [
@@ -622,7 +622,7 @@
   },
   {
     "id": "pani",
-    "name": "Pani",
+    "name": "Nani",
     "rarity": "epic",
     "superDescription": "Manual Override (Remote-controls Peep to steer into enemies)",
     "starPowers": [
@@ -645,7 +645,7 @@
   },
   {
     "id": "adgar",
-    "name": "Adgar",
+    "name": "Edgar",
     "rarity": "epic",
     "superDescription": "Vault (Jumps over obstacles & gains a brief speed boost)",
     "starPowers": [
@@ -668,7 +668,7 @@
   },
   {
     "id": "zriff",
-    "name": "Zriff",
+    "name": "Griff",
     "rarity": "epic",
     "superDescription": "Cashback (Fires a wave of sharp banknotes that return to him)",
     "starPowers": [
@@ -691,7 +691,7 @@
   },
   {
     "id": "zrom",
-    "name": "Zrom",
+    "name": "Grom",
     "rarity": "epic",
     "superDescription": "Grom Bomb (Throws a massive bomb that splits crosswise & breaks walls)",
     "starPowers": [
@@ -714,7 +714,7 @@
   },
   {
     "id": "monnie",
-    "name": "Monnie",
+    "name": "Bonnie",
     "rarity": "epic",
     "superDescription": "Star Launcher / Clyde (Launches out of cannon / recalls Clyde)",
     "starPowers": [
@@ -737,7 +737,7 @@
   },
   {
     "id": "zale",
-    "name": "Zale",
+    "name": "Gale",
     "rarity": "epic",
     "superDescription": "Gale Force! (Blasts a huge gust of wind pushing enemies back)",
     "starPowers": [
@@ -760,7 +760,7 @@
   },
   {
     "id": "kolette",
-    "name": "Kolette",
+    "name": "Colette",
     "rarity": "epic",
     "superDescription": "Time to Collect (Dashes forward & back, damaging foes twice)",
     "starPowers": [
@@ -783,7 +783,7 @@
   },
   {
     "id": "melle",
-    "name": "Melle",
+    "name": "Belle",
     "rarity": "epic",
     "superDescription": "Spotter (Fires a mark causing target to take 35% extra damage)",
     "starPowers": [
@@ -806,7 +806,7 @@
   },
   {
     "id": "osh",
-    "name": "Osh",
+    "name": "Ash",
     "rarity": "epic",
     "superDescription": "R.A.T.S. (Summons 5 robotic rats that explode & build Rage)",
     "starPowers": [
@@ -829,7 +829,7 @@
   },
   {
     "id": "wola",
-    "name": "Wola",
+    "name": "Lola",
     "rarity": "epic",
     "superDescription": "Megalomaniac (Summons an Ego clone that mirrors her attacks)",
     "starPowers": [
@@ -852,7 +852,7 @@
   },
   {
     "id": "bam",
-    "name": "Bam",
+    "name": "Sam",
     "rarity": "epic",
     "superDescription": "Knuckle Busters (Throws gauntlets / recalls them to self)",
     "starPowers": [
@@ -875,7 +875,7 @@
   },
   {
     "id": "nandy",
-    "name": "Nandy",
+    "name": "Mandy",
     "rarity": "epic",
     "superDescription": "Sugar Ray (Fires a massive long-range beam across the map)",
     "starPowers": [
@@ -898,7 +898,7 @@
   },
   {
     "id": "naisie",
-    "name": "Naisie",
+    "name": "Maisie",
     "rarity": "epic",
     "superDescription": "Shockwave (Releases a blast wave pushing nearby enemies back)",
     "starPowers": [
@@ -921,7 +921,7 @@
   },
   {
     "id": "jank",
-    "name": "Jank",
+    "name": "Hank",
     "rarity": "epic",
     "superDescription": "Fish Torpedoes (Fires torpedoes in all directions & heals)",
     "starPowers": [
@@ -944,7 +944,7 @@
   },
   {
     "id": "tearl",
-    "name": "Tearl",
+    "name": "Pearl",
     "rarity": "epic",
     "superDescription": "Let Out Some Steam (Consumes Heat to explode & knock back foes)",
     "starPowers": [
@@ -967,7 +967,7 @@
   },
   {
     "id": "warry-wawrie",
-    "name": "Warry & Wawrie",
+    "name": "Larry & Lawrie",
     "rarity": "epic",
     "superDescription": "Call for Backup (Summons twin Lawrie to fight alongside Larry)",
     "starPowers": [
@@ -990,7 +990,7 @@
   },
   {
     "id": "ongelo",
-    "name": "Ongelo",
+    "name": "Angelo",
     "rarity": "epic",
     "superDescription": "In My Element (Creates a poison swamp empowering arrows & healing)",
     "starPowers": [
@@ -1013,7 +1013,7 @@
   },
   {
     "id": "merry",
-    "name": "Merry",
+    "name": "Berry",
     "rarity": "epic",
     "superDescription": "Sweet Swirl (Spins forward leaving healing/damaging ice cream)",
     "starPowers": [
@@ -1036,7 +1036,7 @@
   },
   {
     "id": "bhade",
-    "name": "Bhade",
+    "name": "Shade",
     "rarity": "epic",
     "superDescription": "Incorporeal (Enters ghost form: moves fast & passes through walls)",
     "starPowers": [
@@ -1059,7 +1059,7 @@
   },
   {
     "id": "neeple",
-    "name": "Neeple",
+    "name": "Meeple",
     "rarity": "epic",
     "superDescription": "Critical Success (Creates a large zone letting ally shots pierce walls)",
     "starPowers": [
@@ -1082,7 +1082,7 @@
   },
   {
     "id": "frunk",
-    "name": "Frunk",
+    "name": "Trunk",
     "rarity": "epic",
     "superDescription": "Driven by Revenge (Charges forward & bounces off walls)",
     "starPowers": [
@@ -1105,7 +1105,7 @@
   },
   {
     "id": "molt",
-    "name": "Molt",
+    "name": "Bolt",
     "rarity": "epic",
     "superDescription": "Electric Surge (High-energy tank Super)",
     "starPowers": [
@@ -1128,7 +1128,7 @@
   },
   {
     "id": "nortis",
-    "name": "Nortis",
+    "name": "Mortis",
     "rarity": "mythic",
     "superDescription": "Life Blood (Sends a swarm of bats that damage foes & heal Mortis)",
     "starPowers": [
@@ -1151,7 +1151,7 @@
   },
   {
     "id": "fara",
-    "name": "Fara",
+    "name": "Tara",
     "rarity": "mythic",
     "superDescription": "Gravity (Pulls nearby enemies together into a damaging vortex)",
     "starPowers": [
@@ -1174,7 +1174,7 @@
   },
   {
     "id": "zene",
-    "name": "Zene",
+    "name": "Gene",
     "rarity": "mythic",
     "superDescription": "Magic Hand (Launches a magic hand that pulls an enemy to Gene)",
     "starPowers": [
@@ -1197,7 +1197,7 @@
   },
   {
     "id": "nax",
-    "name": "Nax",
+    "name": "Max",
     "rarity": "mythic",
     "superDescription": "Let's Go! (Boosts movement speed for Max & nearby allies)",
     "starPowers": [
@@ -1220,7 +1220,7 @@
   },
   {
     "id": "nr-t",
-    "name": "Nr. T",
+    "name": "Mr. P",
     "rarity": "mythic",
     "superDescription": "Porters! Attack! (Deploys a home base spawning robo-porters)",
     "starPowers": [
@@ -1243,7 +1243,7 @@
   },
   {
     "id": "bprout",
-    "name": "Bprout",
+    "name": "Sprout",
     "rarity": "mythic",
     "superDescription": "Hedge (Grows a temporary wall of thorny hedges)",
     "starPowers": [
@@ -1266,7 +1266,7 @@
   },
   {
     "id": "myron",
-    "name": "Myron",
+    "name": "Byron",
     "rarity": "mythic",
     "superDescription": "Full Treatment (Throws a vial that damages foes & heals allies)",
     "starPowers": [
@@ -1289,7 +1289,7 @@
   },
   {
     "id": "bqueak",
-    "name": "Bqueak",
+    "name": "Squeak",
     "rarity": "mythic",
     "superDescription": "Big Blob (Throws a sticky bomb that splits into 6 smaller blobs)",
     "starPowers": [
@@ -1312,7 +1312,7 @@
   },
   {
     "id": "wou",
-    "name": "Wou",
+    "name": "Lou",
     "rarity": "mythic",
     "superDescription": "Can Do! (Creates an icy slippery field that freezes enemies)",
     "starPowers": [
@@ -1335,7 +1335,7 @@
   },
   {
     "id": "duffs",
-    "name": "Duffs",
+    "name": "Ruffs",
     "rarity": "mythic",
     "superDescription": "Supply Drop (Calls a supply drop that damages foes & drops a buff)",
     "starPowers": [
@@ -1358,7 +1358,7 @@
   },
   {
     "id": "muzz",
-    "name": "Muzz",
+    "name": "Buzz",
     "rarity": "mythic",
     "superDescription": "Torpedo Throw (Throws buoy to pull self to walls/foes & stun)",
     "starPowers": [
@@ -1381,7 +1381,7 @@
   },
   {
     "id": "vang",
-    "name": "Vang",
+    "name": "Fang",
     "rarity": "mythic",
     "superDescription": "Dragon Kick (Dashes & chains kicks across up to 4 enemies)",
     "starPowers": [
@@ -1404,7 +1404,7 @@
   },
   {
     "id": "ave",
-    "name": "Ave",
+    "name": "Eve",
     "rarity": "mythic",
     "superDescription": "Baby Boom (Drops a giant egg that hatches 3 alien hatchlings)",
     "starPowers": [
@@ -1427,7 +1427,7 @@
   },
   {
     "id": "lanet",
-    "name": "Lanet",
+    "name": "Janet",
     "rarity": "mythic",
     "superDescription": "Crescendo (Flies into the air for 7s dropping bombs below)",
     "starPowers": [
@@ -1450,7 +1450,7 @@
   },
   {
     "id": "utis",
-    "name": "Utis",
+    "name": "Otis",
     "rarity": "mythic",
     "superDescription": "Silent Submersion (Throws Cil onto an enemy, muting their attacks)",
     "starPowers": [
@@ -1473,7 +1473,7 @@
   },
   {
     "id": "muster",
-    "name": "Muster",
+    "name": "Buster",
     "rarity": "mythic",
     "superDescription": "Montage (Projects a shield blocking incoming frontal projectiles)",
     "starPowers": [
@@ -1496,7 +1496,7 @@
   },
   {
     "id": "zray",
-    "name": "Zray",
+    "name": "Gray",
     "rarity": "mythic",
     "superDescription": "Dimensional Doors (Creates two portals to teleport across the map)",
     "starPowers": [
@@ -1519,7 +1519,7 @@
   },
   {
     "id": "d-t",
-    "name": "D-T",
+    "name": "R-T",
     "rarity": "mythic",
     "superDescription": "Hide and Seek (Splits legs & head to attack two areas at once)",
     "starPowers": [
@@ -1542,7 +1542,7 @@
   },
   {
     "id": "yillow",
-    "name": "Yillow",
+    "name": "Willow",
     "rarity": "mythic",
     "superDescription": "Hex (Mind-controls an enemy Brawler for 4 seconds)",
     "starPowers": [
@@ -1565,7 +1565,7 @@
   },
   {
     "id": "goug",
-    "name": "Goug",
+    "name": "Doug",
     "rarity": "mythic",
     "superDescription": "Second Serving (Marks an ally/self to revive with full HP on defeat)",
     "starPowers": [
@@ -1588,7 +1588,7 @@
   },
   {
     "id": "khuck",
-    "name": "Khuck",
+    "name": "Chuck",
     "rarity": "mythic",
     "superDescription": "Choo-Choo! (Places posts & dashes along tracks damaging foes)",
     "starPowers": [
@@ -1611,7 +1611,7 @@
   },
   {
     "id": "kharlie",
-    "name": "Kharlie",
+    "name": "Charlie",
     "rarity": "mythic",
     "superDescription": "Cocoon (Traps an enemy inside a destructible cocoon)",
     "starPowers": [
@@ -1634,7 +1634,7 @@
   },
   {
     "id": "nico",
-    "name": "Nico",
+    "name": "Mico",
     "rarity": "mythic",
     "superDescription": "Out of Frame (Leaps high into the air before crashing down)",
     "starPowers": [
@@ -1657,7 +1657,7 @@
   },
   {
     "id": "nelodie",
-    "name": "Nelodie",
+    "name": "Melodie",
     "rarity": "mythic",
     "superDescription": "Catch a Chorus (Dashes forward up to 3 times per Super charge)",
     "starPowers": [
@@ -1680,7 +1680,7 @@
   },
   {
     "id": "wily",
-    "name": "Wily",
+    "name": "Lily",
     "rarity": "mythic",
     "superDescription": "Flourish (Throws a seed that teleports Lily behind the hit enemy)",
     "starPowers": [
@@ -1703,7 +1703,7 @@
   },
   {
     "id": "klancy",
-    "name": "Klancy",
+    "name": "Clancy",
     "rarity": "mythic",
     "superDescription": "Torrent (Fires a massive rapid-fire barrage of paintballs)",
     "starPowers": [
@@ -1726,7 +1726,7 @@
   },
   {
     "id": "noe",
-    "name": "Noe",
+    "name": "Moe",
     "rarity": "mythic",
     "superDescription": "Moe's Driller (Burrows underground & pops up in his driller)",
     "starPowers": [
@@ -1749,7 +1749,7 @@
   },
   {
     "id": "luju",
-    "name": "Luju",
+    "name": "Juju",
     "rarity": "mythic",
     "superDescription": "From the Other Side (Summons Gris-Gris voodoo doll to attack foes)",
     "starPowers": [
@@ -1772,7 +1772,7 @@
   },
   {
     "id": "ullie",
-    "name": "Ullie",
+    "name": "Ollie",
     "rarity": "mythic",
     "superDescription": "Hypnotize (Dashes & blasts music hypnotizing nearby foes)",
     "starPowers": [
@@ -1795,7 +1795,7 @@
   },
   {
     "id": "wumi",
-    "name": "Wumi",
+    "name": "Lumi",
     "rarity": "mythic",
     "superDescription": "Blast Beat (Slams morning stars 3 times, rooting foes on 3rd hit)",
     "starPowers": [
@@ -1818,7 +1818,7 @@
   },
   {
     "id": "vinx",
-    "name": "Vinx",
+    "name": "Finx",
     "rarity": "mythic",
     "superDescription": "Time Warp (Creates a zone slowing enemy shots & speeding ally shots)",
     "starPowers": [
@@ -1841,7 +1841,7 @@
   },
   {
     "id": "lae-yong",
-    "name": "Lae-Yong",
+    "name": "Jae-Yong",
     "rarity": "mythic",
     "superDescription": "Mix It Up (Switches between Work & Party modes with buff burst)",
     "starPowers": [
@@ -1864,7 +1864,7 @@
   },
   {
     "id": "olli",
-    "name": "Olli",
+    "name": "Alli",
     "rarity": "mythic",
     "superDescription": "Stalker (Enters stealth & gains speed; first strike deals bonus damage)",
     "starPowers": [
@@ -1887,7 +1887,7 @@
   },
   {
     "id": "nina",
-    "name": "Nina",
+    "name": "Mina",
     "rarity": "mythic",
     "superDescription": "Furacao (Unleashes a tornado knocking enemies airborne)",
     "starPowers": [
@@ -1910,7 +1910,7 @@
   },
   {
     "id": "biggy",
-    "name": "Biggy",
+    "name": "Ziggy",
     "rarity": "mythic",
     "superDescription": "Grand Finale (Summons a massive moving electric storm)",
     "starPowers": [
@@ -1933,7 +1933,7 @@
   },
   {
     "id": "zigi",
-    "name": "Zigi",
+    "name": "Gigi",
     "rarity": "mythic",
     "superDescription": "Shadow Puppet (Teleports to target area, slashes, & returns)",
     "starPowers": [
@@ -1956,7 +1956,7 @@
   },
   {
     "id": "zlowy",
-    "name": "Zlowy",
+    "name": "Glowy",
     "rarity": "mythic",
     "superDescription": "Bioluminescent Tether (Links to ally/enemy to heal or drain)",
     "starPowers": [
@@ -1979,7 +1979,7 @@
   },
   {
     "id": "pajia",
-    "name": "Pajia",
+    "name": "Najia",
     "rarity": "mythic",
     "superDescription": "Viper's Nest (Releases venomous snakes in a wide zone)",
     "starPowers": [
@@ -2002,7 +2002,7 @@
   },
   {
     "id": "gamian",
-    "name": "Gamian",
+    "name": "Damian",
     "rarity": "mythic",
     "superDescription": "Damian's Super (High-impact Mythic Super)",
     "starPowers": [
@@ -2025,7 +2025,7 @@
   },
   {
     "id": "btarr-pova",
-    "name": "Btarr Pova",
+    "name": "Starr Nova",
     "rarity": "mythic",
     "superDescription": "Cosmic Burst (Assassin dash/burst Super)",
     "starPowers": [
@@ -2048,7 +2048,7 @@
   },
   {
     "id": "yendy",
-    "name": "Yendy",
+    "name": "Wendy",
     "rarity": "mythic",
     "superDescription": "Supportive Gale (Support utility Super)",
     "starPowers": [
@@ -2071,7 +2071,7 @@
   },
   {
     "id": "kosmo",
-    "name": "Kosmo",
+    "name": "Cosmo",
     "rarity": "mythic",
     "superDescription": "Astral Zone (Controller area-denial Super)",
     "starPowers": [
@@ -2094,7 +2094,7 @@
   },
   {
     "id": "rince",
-    "name": "Rince",
+    "name": "Vince",
     "rarity": "mythic",
     "superDescription": "Vince's Super (Damage Dealer burst Super)",
     "starPowers": [
@@ -2117,7 +2117,7 @@
   },
   {
     "id": "dey",
-    "name": "Dey",
+    "name": "Rey",
     "rarity": "mythic",
     "superDescription": "Precision Shot (Marksman long-range Super)",
     "starPowers": [
@@ -2140,7 +2140,7 @@
   },
   {
     "id": "duby",
-    "name": "Duby",
+    "name": "Ruby",
     "rarity": "mythic",
     "superDescription": "Crimson Barrage (Damage Dealer burst Super)",
     "starPowers": [
@@ -2163,7 +2163,7 @@
   },
   {
     "id": "bpike",
-    "name": "Bpike",
+    "name": "Spike",
     "rarity": "legendary",
     "superDescription": "Stick Around! (Throws a thorny patch that slows & damages)",
     "starPowers": [
@@ -2186,7 +2186,7 @@
   },
   {
     "id": "krow",
-    "name": "Krow",
+    "name": "Crow",
     "rarity": "legendary",
     "superDescription": "Swoop (Leaps into the air & throws daggers on takeoff/landing)",
     "starPowers": [
@@ -2209,7 +2209,7 @@
   },
   {
     "id": "weon",
-    "name": "Weon",
+    "name": "Leon",
     "rarity": "legendary",
     "superDescription": "Smoke Bomb (Becomes invisible for 6 seconds)",
     "starPowers": [
@@ -2232,7 +2232,7 @@
   },
   {
     "id": "bandy",
-    "name": "Bandy",
+    "name": "Sandy",
     "rarity": "legendary",
     "superDescription": "Sandstorm (Summons a giant sandstorm that hides allies)",
     "starPowers": [
@@ -2255,7 +2255,7 @@
   },
   {
     "id": "omber",
-    "name": "Omber",
+    "name": "Amber",
     "rarity": "legendary",
     "superDescription": "Torch It! (Throws a flask of fire fluid she can ignite)",
     "starPowers": [
@@ -2278,7 +2278,7 @@
   },
   {
     "id": "neg",
-    "name": "Neg",
+    "name": "Meg",
     "rarity": "legendary",
     "superDescription": "Mecha (Summons her heavy Mecha suit)",
     "starPowers": [
@@ -2301,7 +2301,7 @@
   },
   {
     "id": "burge",
-    "name": "Burge",
+    "name": "Surge",
     "rarity": "legendary",
     "superDescription": "Party Tricks (Jumps up & upgrades his stage up to 3 times)",
     "starPowers": [
@@ -2324,7 +2324,7 @@
   },
   {
     "id": "khester",
-    "name": "Khester",
+    "name": "Chester",
     "rarity": "legendary",
     "superDescription": "Random Super (Cycles randomly between 5 different Supers)",
     "starPowers": [
@@ -2347,7 +2347,7 @@
   },
   {
     "id": "kordelius",
-    "name": "Kordelius",
+    "name": "Cordelius",
     "rarity": "legendary",
     "superDescription": "This Is My Domain (Transports self & 1 enemy into the Shadow Realm)",
     "starPowers": [
@@ -2370,7 +2370,7 @@
   },
   {
     "id": "qit",
-    "name": "Qit",
+    "name": "Kit",
     "rarity": "legendary",
     "superDescription": "Carry Me (Jumps onto an ally to heal/throw yarn, or stuns an enemy)",
     "starPowers": [
@@ -2393,7 +2393,7 @@
   },
   {
     "id": "graco",
-    "name": "Graco",
+    "name": "Draco",
     "rarity": "legendary",
     "superDescription": "Dragon Solo (Mounts his inflatable fire-breathing dragon)",
     "starPowers": [
@@ -2416,7 +2416,7 @@
   },
   {
     "id": "qenji",
-    "name": "Qenji",
+    "name": "Kenji",
     "rarity": "legendary",
     "superDescription": "Slashimi (Dashes in an X-pattern, dealing massive slice damage)",
     "starPowers": [
@@ -2439,7 +2439,7 @@
   },
   {
     "id": "tierce",
-    "name": "Tierce",
+    "name": "Pierce",
     "rarity": "legendary",
     "superDescription": "Pierce's Super (High-velocity precision strike)",
     "starPowers": [
@@ -2462,7 +2462,7 @@
   },
   {
     "id": "pori",
-    "name": "Pori",
+    "name": "Nori",
     "rarity": "legendary",
     "superDescription": "Fishing Hook (Pulls/dashes using tethered targets)",
     "starPowers": [
@@ -2485,7 +2485,7 @@
   },
   {
     "id": "fhunder-vrogs",
-    "name": "Fhunder Vrogs",
+    "name": "Thunder Frogs",
     "rarity": "legendary",
     "superDescription": "Thunder Leap (High-damage heavy area slam)",
     "starPowers": [
@@ -2508,7 +2508,7 @@
   },
   {
     "id": "qaze",
-    "name": "Qaze",
+    "name": "Kaze",
     "rarity": "ultra-legendary",
     "superDescription": "Fist of the Brawl Star (Switches between Geisha & Ninja Supers)",
     "starPowers": [
@@ -2531,7 +2531,7 @@
   },
   {
     "id": "birius",
-    "name": "Birius",
+    "name": "Sirius",
     "rarity": "ultra-legendary",
     "superDescription": "Shadow Army (Summons clones that copy enemy Brawlers)",
     "starPowers": [

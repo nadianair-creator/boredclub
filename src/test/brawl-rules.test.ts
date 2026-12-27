@@ -123,8 +123,9 @@ describe('Coins and brawlers rules', () => {
 describe('111 spreadsheet fighters and adapted abilities', () => {
   it('replaces all fighters and preserves old account ids', () => {
     expect(brawlers).toHaveLength(111); expect(new Set(brawlers.map(item => item.id)).size).toBe(111);
-    expect(brawlers[0]).toMatchObject({ id: 'bolt', name: 'Bhelly' });
-    expect(brawlers[110]?.name).toBe('Birius');
+    expect(brawlers[0]).toMatchObject({ id: 'bolt', name: 'Shelly' });
+    expect(brawlers[1]).toMatchObject({ id: 'ember', name: 'Nita' });
+    expect(brawlers[110]?.name).toBe('Sirius');
     for (const fighter of brawlers) { expect(brawlerInput.safeParse({ brawler: fighter.id }).success).toBe(true); expect(fighter.starPowers).toHaveLength(2); expect(fighter.gadgets).toHaveLength(2); }
   });
   it('heals without exceeding max health and shields for four seconds', () => {

@@ -236,7 +236,7 @@ function BattleSection({ userId, player, chosen }: { userId: string | null; play
         <div className="arcade-fighter">
           <span className="arcade-power">POWER {chosen.power}</span>
           <BrawlerArt id={chosen.id} />
-          <strong>{picked?.name ?? 'Bhelly'}</strong>
+          <strong>{picked?.name ?? brawlers[0]?.name}</strong>
           <span>{picked ? attackNames[picked.attack] : 'Straight shot'}</span>
         </div>
         <div className="arcade-event-picker">
