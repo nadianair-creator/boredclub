@@ -19,4 +19,14 @@ describe('Game pictures recover from failed requests', () => {
     for (let attempt = 0; attempt < 3; attempt++) fireEvent.error(screen.getByRole('img'));
     expect(screen.queryByRole('img')).not.toBeInTheDocument();
   });
+  it('lets a visitor retry after all picture sources fail without opening the game', () => {
+    render(<a href="/games?play=drop-planets"><GameCover id="drop-planets" title="Drop Planets" /></a>);
+    for (let attempt = 0; attempt < 3; attempt++) fireEvent.error(screen.getByRole('img'));
+    const retry = screen.getByRole('button', { name: 'Retry Drop Planets picture' });
+    expect(fireEvent.click(retry)).toBe(false);
+    expect(screen.getByRole('img')).toHaveAttribute('src', 'https://img.gamepix.com/games/drop-planets/cover/drop-planets.png?w=320');
+    fireEvent.load(screen.getByRole('img'));
+    expect(screen.getByRole('img')).toBeVisible();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
 });

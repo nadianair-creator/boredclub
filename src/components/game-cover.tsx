@@ -9,6 +9,8 @@ export function GameCover({ id, title, priority = false }: { id: string; title: 
   const source = sources[attempt];
   return <span className="game-thumb">
     <Gamepad2 size={26} aria-hidden="true" />
+    {!source && <button type="button" className="soft-button" aria-label={`Retry ${title} picture`}
+      onClick={event => { event.preventDefault(); event.stopPropagation(); setAttempt(0); }}>Retry picture</button>}
     {source && <img key={source} src={source} alt={`${title} artwork`} width={320} height={180}
       loading={priority ? 'eager' : 'lazy'} fetchPriority={priority ? 'high' : 'auto'}
       referrerPolicy="no-referrer" onError={() => setAttempt(current => current + 1)} />}
