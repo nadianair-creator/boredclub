@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { useCoinEarning } from '@/hooks/use-player';
 import { createFileRoute, Link, useHydrated, type ErrorComponentProps } from '@tanstack/react-router';
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { Search, Maximize2, X, Gamepad2 } from 'lucide-react';
+import { Search, Maximize2, X } from 'lucide-react';
 import { SiteHeader, SiteFooter } from '@/components/site-header';
-import { gameCategories, gameCoverUrl, gamePlayUrl, totalGamePages, GAMES_PER_PAGE } from '@/lib/games';
+import { GameCover } from '@/components/game-cover';
+import { gameCategories, gamePlayUrl, totalGamePages, GAMES_PER_PAGE } from '@/lib/games';
 import { gamesQueryOptions, gameQueryOptions } from '@/lib/game-queries';
 
 const clampPage = (page: number | undefined) => Math.max(1, Math.min(500, Math.floor(page || 1)));
@@ -63,9 +64,9 @@ function GamesPage() {
         </nav>
         <p className="panel-hint" role="status">{list.total === 0 ? 'No games found. Try a different name or category.' : `Showing ${first}–${first + list.games.length - 1} of ${list.total} games${q ? ` for “${q}”` : ''}${category ? ` in ${category}` : ''}.`}</p>
         <div className="game-grid">
-          {list.games.map(game => (
+          {list.games.map((game, index) => (
             <Link key={game.id} to="/games" search={prev => ({ ...prev, play: game.id })} className={`game-card ${play === game.id ? 'playing' : ''}`} aria-label={`Play ${game.title}`}>
-              <span className="game-thumb"><Gamepad2 size={26} aria-hidden="true" /><img src={gameCoverUrl(game.id)} alt="" width={320} height={180} loading="lazy" referrerPolicy="no-referrer" onError={e => { e.currentTarget.style.display = 'none'; }} /></span>
+              <GameCover id={game.id} title={game.title} priority={index === 0} />
               <strong>{game.title}</strong><small>{game.category}</small>
             </Link>
           ))}
