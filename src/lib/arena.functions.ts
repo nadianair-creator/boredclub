@@ -1,7 +1,7 @@
 import { createServerFn } from '@tanstack/react-start';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
-import { starDropInput, practiceResultInput, abilityInput, battleIdInput, brawlerInput, earnInput, fighterPurchaseInput, leaderboardInput, nicknameInput, avatarInput } from './brawl';
-import { beginPractice, finishPractice, buyFighter, buyAbility, battleView, earnForPlaying, enterPlayer, joinQueue, leaveQueue, openDrop, renamePlayer, reportDefeat, setPlayerAvatar, topPlayers } from './arena.server';
+import { starDropInput, practiceResultInput, abilityInput, battleIdInput, brawlerInput, earnInput, fighterPurchaseInput, leaderboardInput, nicknameInput, avatarInput, profilePhotoInput } from './brawl';
+import { beginPractice, finishPractice, buyFighter, buyAbility, battleView, earnForPlaying, enterPlayer, joinQueue, leaveQueue, openDrop, renamePlayer, reportDefeat, setPlayerAvatar, setPlayerPhoto, topPlayers } from './arena.server';
 
 export const getLeaderboard = createServerFn({ method: 'GET' }).inputValidator(input => leaderboardInput.parse(input ?? {})).handler(async ({ data }) => topPlayers(data.by));
 export const enterArena = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => enterPlayer(context.userId));
@@ -11,6 +11,9 @@ export const setNickname = createServerFn({ method: 'POST' }).middleware([requir
 export const setProfilePicture = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
   .inputValidator(input => avatarInput.parse(input))
   .handler(async ({ data, context }) => setPlayerAvatar(context.userId, data.avatar));
+export const setProfilePhoto = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
+  .inputValidator(input => profilePhotoInput.parse(input))
+  .handler(async ({ data, context }) => setPlayerPhoto(context.userId, data.path));
 export const earnCoins = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
   .inputValidator(input => earnInput.parse(input))
   .handler(async ({ context }) => earnForPlaying(context.userId));

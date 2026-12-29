@@ -235,6 +235,8 @@ export const nicknameInput = z.object({ nickname: z.string().trim().regex(/^[A-Z
 export const eventIds = ['duel', 'storm', 'glass'] as const;
 /** Only a picture from the Arena's own set can be saved; anything else is refused. */
 export const avatarInput = z.object({ avatar: z.string().refine(id => avatarIds.includes(id), 'Unknown profile picture.') });
+/** The browser uploads first; the server checks this path belongs to the signed-in account. */
+export const profilePhotoInput = z.object({ path: z.string().regex(/^[0-9a-fA-F-]{36}\/avatar-[0-9a-fA-F-]{36}\.(jpg|png|webp)$/, 'Invalid profile photo.') });
 const abilitySlot = z.number().int().min(-1).max(1);
 export const abilityInput = z.object({ brawler: z.string().refine(isBrawlerId, 'Unknown brawler.'), kind: z.enum(['perk', 'gadget']), slot: z.number().int().min(0).max(1) });
 export const brawlerInput = z.object({ brawler: z.string().refine(isBrawlerId, 'Unknown brawler.'), event: z.enum(eventIds).default('duel'), perk: abilitySlot.default(-1), gadget: abilitySlot.default(-1) });
@@ -266,6 +268,6 @@ export function battleLoadout(abilities: OwnedAbility[], brawler: string, perk: 
   const allowed = (kind: OwnedAbility['kind'], slot: number) => (slot === 0 || slot === 1) && (practice || ownsAbility(abilities, brawler, kind, slot)) ? slot : -1;
   return { perk: allowed('perk', perk), gadget: allowed('gadget', gadget) };
 }
-export type PlayerState = { nickname: string; avatar: string | null; coins: number; fighterPoints: number; freeStarDrops: number; pointsDailyAwarded: boolean; totalEarned: number; wins: number; trophies: number; earnedToday: number; dailyAwarded: boolean; brawlers: PlayerBrawler[]; abilities: OwnedAbility[] };
+export type PlayerState = { nickname: string; avatar: string | null; avatarPhotoUrl: string | null; coins: number; fighterPoints: number; freeStarDrops: number; pointsDailyAwarded: boolean; totalEarned: number; wins: number; trophies: number; earnedToday: number; dailyAwarded: boolean; brawlers: PlayerBrawler[]; abilities: OwnedAbility[] };
 export type Fighter = { brawler: string; power: number; name: string; perk?: number; gadget?: number };
 export type BattleView = { id: string; status: 'waiting' | 'active' | 'done'; side: 'a' | 'b'; me: Fighter; rival: Fighter | null; winner: 'me' | 'rival' | null; reward: number; fighterPointsAwarded: number; starDropsAwarded: number; event: EventId; trophies: number };

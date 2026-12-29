@@ -2,10 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { createFileRoute, type ErrorComponentProps } from '@tanstack/react-router';
 import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
-import { Coins, Crosshair, Gift, LogOut, Star, Swords, Trophy } from 'lucide-react';
+import { Coins, Crosshair, Gift, ImagePlus, LogOut, Star, Swords, Trophy } from 'lucide-react';
 import { BrawlerArt } from '@/components/brawler-art';
 import { AvatarArt } from '@/components/avatar-art';
-import { AVATARS } from '@/lib/avatars';
+import { AVATARS, PROFILE_PHOTO_BUCKET, PROFILE_PHOTO_MAX_BYTES } from '@/lib/avatars';
 import { Button } from '@/components/ui/button';
 import { SiteHeader, SiteFooter } from '@/components/site-header';
 import { BattleArena, createBotTransport, createLiveTransport, type BattleResult } from '@/components/battle-arena';
@@ -13,7 +13,7 @@ import { usePlayer } from '@/hooks/use-player';
 import { lovable } from '@/integrations/lovable/index';
 import { supabase } from '@/integrations/supabase/client';
 import { leaderboardQueryOptions, playerKey } from '@/lib/arena-queries';
-import { completePractice, startPractice, cancelBattle, getBattle, joinBattle, loseBattle, openStarDrop, purchaseFighter, purchaseAbility, setNickname, setProfilePicture } from '@/lib/arena.functions';
+import { completePractice, startPractice, cancelBattle, getBattle, joinBattle, loseBattle, openStarDrop, purchaseFighter, purchaseAbility, setNickname, setProfilePhoto, setProfilePicture } from '@/lib/arena.functions';
 import { DAILY_POINTS, PLAY_POINTS, WIN_POINTS, fighterPrices } from '@/lib/brawl';
 import { ABILITY_COST, battleLoadout, ownsAbility, DAILY_EARN_CAP, DAILY_REWARD, EARN_AMOUNT, MAX_POWER, STARTER_BRAWLER, STAR_DROP_COST, TROPHY_LOSS, TROPHY_WIN, WIN_REWARD, abilityTitle, gadgetKind, gadgetNames, perkKind, perkNames, arenaEvents, attackNames, brawlerStats, brawlers, findBrawler, findEvent, mapForBattle, nicknameInput, rankFor, superNames, type Brawler, type BattleView, type EventId, type Fighter, type PlayerState } from '@/lib/brawl';
 
@@ -172,10 +172,26 @@ function PlayerPanel({ userId, player }: { userId: string; player: PlayerState }
   const [drop, setDrop] = useState('');
   const rename = useServerFn(setNickname);
   const pickAvatar = useServerFn(setProfilePicture);
+  const savePhoto = useServerFn(setProfilePhoto);
   const open = useServerFn(openStarDrop);
   const store = (next: PlayerState) => { queryClient.setQueryData(playerKey(userId), next); void queryClient.invalidateQueries({ queryKey: ['leaderboard'] }); };
   const renameMutation = useMutation({ mutationFn: rename, onSuccess: next => { store(next); setNameError(''); } });
   const avatarMutation = useMutation({ mutationFn: pickAvatar, onSuccess: next => store(next) });
+  const [photoError, setPhotoError] = useState('');
+  const photoMutation = useMutation({ mutationFn: savePhoto, onSuccess: next => { store(next); setPhotoError(''); } });
+  const uploadPhoto = async (file: File | undefined) => {
+    if (!file) return;
+    setPhotoError(''); photoMutation.reset();
+    const extension = file.type === 'image/jpeg' ? 'jpg' : file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : null;
+    if (!extension) { setPhotoError('Choose a JPG, PNG or WebP image.'); return; }
+    if (file.size < 1 || file.size > PROFILE_PHOTO_MAX_BYTES) { setPhotoError('Choose a photo up to 5 MB.'); return; }
+    const path = `${userId}/avatar-${crypto.randomUUID()}.${extension}`;
+    try {
+      const { error } = await supabase.storage.from(PROFILE_PHOTO_BUCKET).upload(path, file, { contentType: file.type, cacheControl: '3600' });
+      if (error) { setPhotoError('Could not upload that photo. Please try again.'); return; }
+      photoMutation.mutate({ data: { path } });
+    } catch { setPhotoError('Could not upload that photo. Please try again.'); }
+  };
   const dropMutation = useMutation({ mutationFn: open, onSuccess: result => { setDrop(result.message); if (result.ok) store(result.player); } });
   const signOut = async () => {
     await queryClient.cancelQueries({ queryKey: ['player'] });
@@ -185,8 +201,8 @@ function PlayerPanel({ userId, player }: { userId: string; player: PlayerState }
   return <>
     <section className="arena-panel arena-wallet" aria-label="Your coins">
       <div className="wallet-identity">
-        <AvatarArt id={player.avatar} size={56} className="wallet-avatar" />
-        <div className="wallet-identity-text"><strong>{player.nickname}</strong><span className="panel-hint">{player.avatar ? 'Your profile picture' : 'No profile picture yet — pick one below.'}</span></div>
+        <AvatarArt id={player.avatar} photo={player.avatarPhotoUrl} size={56} className="wallet-avatar" />
+        <div className="wallet-identity-text"><strong>{player.nickname}</strong><span className="panel-hint">{player.avatar || player.avatarPhotoUrl ? 'Your profile picture' : 'No profile picture yet — pick one below.'}</span></div>
       </div>
       <div className="wallet-stats">
         <p><Coins size={20} /> <strong aria-label="Coin balance">{player.coins}</strong> coins</p>
@@ -210,8 +226,13 @@ function PlayerPanel({ userId, player }: { userId: string; player: PlayerState }
       <div className="avatar-picker">
         <p className="panel-hint"><strong>Profile picture</strong> — pick one. It shows next to your name on the leaderboard.</p>
         <div className="avatar-grid" role="group" aria-label="Profile picture">
-          {AVATARS.map(item => <button key={item.id} type="button" className={`avatar-choice ${player.avatar === item.id ? 'selected' : ''}`} aria-pressed={player.avatar === item.id} aria-label={`${item.name} profile picture`} disabled={avatarMutation.isPending} onClick={() => { if (player.avatar !== item.id) avatarMutation.mutate({ data: { avatar: item.id } }); }}><AvatarArt id={item.id} size={44} /></button>)}
+          {AVATARS.map(item => <button key={item.id} type="button" className={`avatar-choice ${player.avatar === item.id ? 'selected' : ''}`} aria-pressed={player.avatar === item.id} aria-label={`${item.name} profile picture`} disabled={avatarMutation.isPending || photoMutation.isPending} onClick={() => { if (player.avatar !== item.id || player.avatarPhotoUrl) avatarMutation.mutate({ data: { avatar: item.id } }); }}><AvatarArt id={item.id} size={44} /></button>)}
         </div>
+        <div className="avatar-upload">
+          <label className="soft-button avatar-upload-button"><ImagePlus size={16} /> {photoMutation.isPending ? 'Saving photo…' : 'Upload a photo'}<input type="file" aria-label="Upload a profile photo" accept="image/jpeg,image/png,image/webp" disabled={avatarMutation.isPending || photoMutation.isPending} onChange={event => { const file = event.currentTarget.files?.[0]; event.currentTarget.value = ''; void uploadPhoto(file); }} /></label>
+          <p className="panel-hint">JPG, PNG or WebP, up to 5 MB. Choosing a cartoon replaces your photo.</p>
+        </div>
+        {(photoError || photoMutation.error) && <p role="alert" className="form-error">{photoError || 'Could not save your profile photo. Please try again.'}</p>}
         {avatarMutation.error && <p role="alert" className="form-error">Could not save your profile picture. Please try again.</p>}
       </div>
     </section>
@@ -337,6 +358,6 @@ function Leaderboard() {
     <p className="panel-hint">{by === 'coins' ? 'The top 20 players by coins collected so far. Spending coins on star drops doesn’t lower your place.' : 'The top 20 players by trophies won in live battles.'}</p>
     {data.error && <p role="alert" className="form-error">{data.error}</p>}
     {!data.error && data.rows.length === 0 && <p role="status" className="panel-hint">Nobody is on the board yet. Sign in and be the first!</p>}
-    {data.rows.length > 0 && <ol className="leaderboard">{data.rows.map((row, index) => <li key={`${index}-${row.nickname}`}><span className="leader-rank">{index + 1}</span><AvatarArt id={row.avatar} size={30} className="leader-avatar" /><span className="leader-name">{row.nickname}</span><span className="leader-wins">{by === 'coins' ? `${row.trophies} trophies` : `${rankFor(row.trophies).name} · ${row.wins} wins`}</span><strong>{by === 'coins' ? `${row.coins} coins` : `${row.trophies} trophies`}</strong></li>)}</ol>}
+    {data.rows.length > 0 && <ol className="leaderboard">{data.rows.map((row, index) => <li key={`${index}-${row.nickname}`}><span className="leader-rank">{index + 1}</span><AvatarArt id={row.avatar} photo={row.avatarPhotoUrl} size={30} className="leader-avatar" /><span className="leader-name">{row.nickname}</span><span className="leader-wins">{by === 'coins' ? `${row.trophies} trophies` : `${rankFor(row.trophies).name} · ${row.wins} wins`}</span><strong>{by === 'coins' ? `${row.coins} coins` : `${row.trophies} trophies`}</strong></li>)}</ol>}
   </section>;
 }

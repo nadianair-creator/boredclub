@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { ArrowRight, Check, Copy, LogOut, PlayCircle, Send, Sparkles } from 'lucide-react';
 import { SiteHeader, SiteFooter } from '@/components/site-header';
+import { AvatarArt } from '@/components/avatar-art';
 import { getMessages, sendMessage } from '@/lib/chat.functions';
 import { isRoomCode, newRoomCode, normalizeRoomCode, MAX_MESSAGE, MAX_NAME, ROOM_LENGTH } from '@/lib/chat';
 import { parseYouTubeId } from '@/lib/videos';
@@ -89,9 +90,12 @@ function Room({ room, name, onName }: { room: string; name: string; onName: (val
           const videoId = message.body.split(/\s+/).map(parseYouTubeIdFromWord).find(Boolean);
           return (
             <div key={message.id} className={`chat-message ${message.sender_name === name ? 'mine' : ''}`}>
-              <span className="chat-meta">{message.sender_name} · {new Date(message.created_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</span>
-              <p>{message.body}</p>
-              {videoId && <Link to="/videos" search={{ v: videoId }} className="chat-video"><PlayCircle size={15} /> Watch this video</Link>}
+              <AvatarArt id={message.avatar} photo={message.avatarPhotoUrl} size={36} className="chat-avatar" />
+              <div className="chat-message-content">
+                <span className="chat-meta">{message.sender_name} · {new Date(message.created_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</span>
+                <p>{message.body}</p>
+                {videoId && <Link to="/videos" search={{ v: videoId }} className="chat-video"><PlayCircle size={15} /> Watch this video</Link>}
+              </div>
             </div>
           );
         })}

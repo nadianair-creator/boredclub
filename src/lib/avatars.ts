@@ -16,6 +16,9 @@ export const AVATARS: Avatar[] = [
   { id: 'tiger', name: 'Tiger', bg: '#3a2020', fur: '#ffa53d', dark: '#241212', accent: '#fff4e6' },
 ];
 
+export const PROFILE_PHOTO_BUCKET = 'profile-pictures';
+export const PROFILE_PHOTO_MAX_BYTES = 5 * 1024 * 1024;
+
 const BY_ID = new Map(AVATARS.map(avatar => [avatar.id, avatar]));
 
 /** The picture with this key, or null when the key is unknown or nothing was chosen yet. */

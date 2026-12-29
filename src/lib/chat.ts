@@ -17,4 +17,4 @@ export const messageInput = z.object({
   name: z.string().trim().min(1).max(MAX_NAME),
   body: z.string().trim().min(1).max(MAX_MESSAGE),
 });
-export type ChatMessage = { id: string; sender_name: string; body: string; created_at: string };
+export type ChatMessage = { id: string; sender_name: string; body: string; created_at: string; avatar: string | null; avatarPhotoUrl: string | null };

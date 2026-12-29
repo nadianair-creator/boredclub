@@ -127,6 +127,13 @@
       "when": 1798575518568,
       "tag": "0017_player_profile_picture",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1798578580252,
+      "tag": "0018_profile_photo_uploads_and_chat_pictures",
+      "breakpoints": true
     }
   ]
 }

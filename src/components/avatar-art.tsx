@@ -1,8 +1,9 @@
 import { findAvatar, type Avatar } from '@/lib/avatars';
 
 /** A cartoon profile picture drawn from the chosen key. Unknown or missing keys fall back to a neutral face. */
-export function AvatarArt({ id, size = 40, className }: { id: string | null | undefined; size?: number; className?: string }) {
+export function AvatarArt({ id, photo, size = 40, className }: { id: string | null | undefined; photo?: string | null; size?: number; className?: string }) {
   const avatar = findAvatar(id);
+  if (photo) return <img src={photo} width={size} height={size} className={className} alt="Uploaded profile picture" loading="lazy" decoding="async" />;
   return (
     <svg viewBox="0 0 64 64" width={size} height={size} className={className} role="img" aria-label={avatar ? `${avatar.name} profile picture` : 'Profile picture'} focusable="false">
       <rect width="64" height="64" rx="16" fill={avatar?.bg ?? '#2a2140'} />

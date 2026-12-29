@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ABILITY_COST, abilityInput, avatarInput, battleLoadout, ARENA, activateAbility, activateGadget, combatState, helperShots, incomingDamage, withPerk, brawlerInput, DAILY_REWARD, STAR_DROP_COST, SUPER_CHARGE, TROPHY_LOSS, TROPHY_WIN, WIN_REWARD, arenaEvents, arenaMaps, attackShots, brawlerStats, brawlers, bulletAlive, bulletHits, chargeAfterHit, hiddenFrom, inStorm, mapForBattle, moveStep, nicknameInput, parseBattleMessage, rankFor, rollStarDrop, shotDamage, spawnPoint, superShots, timeUpResult, touchesWall } from '@/lib/brawl';
+import { ABILITY_COST, abilityInput, avatarInput, battleLoadout, ARENA, activateAbility, activateGadget, combatState, helperShots, incomingDamage, withPerk, brawlerInput, DAILY_REWARD, STAR_DROP_COST, SUPER_CHARGE, TROPHY_LOSS, TROPHY_WIN, WIN_REWARD, arenaEvents, arenaMaps, attackShots, brawlerStats, brawlers, bulletAlive, bulletHits, chargeAfterHit, hiddenFrom, inStorm, mapForBattle, moveStep, nicknameInput, profilePhotoInput, parseBattleMessage, rankFor, rollStarDrop, shotDamage, spawnPoint, superShots, timeUpResult, touchesWall } from '@/lib/brawl';
 import { AVATARS, avatarIds, findAvatar } from '@/lib/avatars';
 
 const sequence = (...values: number[]) => { let index = 0; return () => values[index++] ?? 0; };
@@ -21,6 +21,13 @@ describe('Coins and brawlers rules', () => {
     expect(avatarInput.safeParse({ avatar: '' }).success).toBe(false);
     expect(findAvatar('fox')?.name).toBe('Fox');
     expect(findAvatar(null)).toBeNull();
+  });
+  it('accepts only the private profile-photo path shape', () => {
+    const id = '123e4567-e89b-42d3-a456-426614174000';
+    expect(profilePhotoInput.safeParse({ path: `${id}/avatar-${id}.jpg` }).success).toBe(true);
+    expect(profilePhotoInput.safeParse({ path: `${id}/avatar-${id}.webp` }).success).toBe(true);
+    expect(profilePhotoInput.safeParse({ path: `${id}/avatar-${id}.gif` }).success).toBe(false);
+    expect(profilePhotoInput.safeParse({ path: `other/avatar-${id}.jpg` }).success).toBe(false);
   });
   it('rejects invalid purchase slots and gives older live join requests no paid abilities', () => {
     expect(abilityInput.safeParse({ brawler: 'bolt', kind: 'gadget', slot: 2 }).success).toBe(false);

@@ -111,6 +111,7 @@ export type Database = {
           created_at: string
           id: string
           room_code: string
+          sender_id: string | null
           sender_name: string
         }
         ComputedFields: never
@@ -119,6 +120,7 @@ export type Database = {
           created_at?: string
           id?: string
           room_code: string
+          sender_id?: string | null
           sender_name: string
         }
         Update: {
@@ -126,6 +128,7 @@ export type Database = {
           created_at?: string
           id?: string
           room_code?: string
+          sender_id?: string | null
           sender_name?: string
         }
         Relationships: []
@@ -271,6 +274,7 @@ export type Database = {
       players: {
         Row: {
           avatar: string | null
+          avatar_photo: string | null
           coins: number
           created_at: string
           earn_day: string | null
@@ -290,6 +294,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           avatar?: string | null
+          avatar_photo?: string | null
           coins?: number
           created_at?: string
           earn_day?: string | null
@@ -308,6 +313,7 @@ export type Database = {
         }
         Update: {
           avatar?: string | null
+          avatar_photo?: string | null
           coins?: number
           created_at?: string
           earn_day?: string | null
