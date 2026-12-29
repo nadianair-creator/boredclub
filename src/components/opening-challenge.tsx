@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowRight, Gamepad2, Play, Sparkles, Shuffle, Zap } from 'lucide-react';
 
-import { challenges, type StarterChoice } from '@/lib/starter';
-import { PersonalStarter } from '@/components/personal-starter';
+import { challenges } from '@/lib/starter';
 const openingPickKey = 'boredclub-opening-pick';
 
 function MiniGame({ game, onComplete }: { game: 'order' | 'pairs'; onComplete: () => void }) {
@@ -46,7 +45,6 @@ export function OpeningChallenge({ onEnter }: { onEnter: () => void }) {
   const [hits, setHits] = useState(0);
   const [spark, setSpark] = useState(4);
   const [videoStarted, setVideoStarted] = useState(false);
-  const [choiceEvent, setChoiceEvent] = useState<StarterChoice | null>(null);
   const seen = useRef(new Set<number>());
   const challenge = challenges[index] ?? challenges[0]!;
   useEffect(() => {
@@ -65,7 +63,6 @@ export function OpeningChallenge({ onEnter }: { onEnter: () => void }) {
   }, []);
   const selectChallenge = (nextIndex: number) => {
     seen.current.add(nextIndex);
-    setChoiceEvent({ index: nextIndex, choice: null });
     try { window.sessionStorage.setItem(openingPickKey, String(nextIndex)); } catch { /* keep the pick in memory */ }
     setIndex(nextIndex);
     setComplete(false);
@@ -98,7 +95,6 @@ export function OpeningChallenge({ onEnter }: { onEnter: () => void }) {
         <button disabled={!ready} aria-pressed={Boolean(challenge.videoId)} onClick={() => pickChallenge('videos')}><Play size={18} /> Videos</button>
         <button disabled={!ready} aria-pressed={!challenge.game && !challenge.videoId} onClick={() => pickChallenge('questions')}><Sparkles size={18} /> Questions</button>
       </div>
-      <PersonalStarter current={index} choiceEvent={choiceEvent} onPick={selectChallenge} />
       <div className="opening-question">
         <p className="opening-kind"><Sparkles size={15} /> {challenge.kind}</p>
         <h2>{ready ? challenge.question : 'Finding your challenge…'}</h2>
@@ -119,7 +115,6 @@ export function OpeningChallenge({ onEnter }: { onEnter: () => void }) {
           <button className="dark-button opening-enter" onClick={onEnter}>I’m ready to explore <ArrowRight size={18} /></button>
         </> : <>
           <div className="opening-choices">{challenge.choices.map((choice, choiceIndex) => <button key={choice} disabled={!ready} onClick={() => {
-            setChoiceEvent({ index, choice: choiceIndex });
             if (challenge.answer !== undefined && challenge.answer !== choiceIndex) { setWrong(true); return; }
             setComplete(true); setWrong(false);
           }}>{choice}<ArrowRight size={17} /></button>)}</div>
@@ -127,7 +122,7 @@ export function OpeningChallenge({ onEnter }: { onEnter: () => void }) {
         </>}
       </div>
       <div className="opening-actions"><button onClick={another} disabled={!ready}><Shuffle size={15} /> Another challenge</button><button onClick={onEnter}>Skip and explore <ArrowRight size={15} /></button></div>
-      <p className="opening-note">Just for fun. Signed-in choices help personalize your next pick.</p>
+      <p className="opening-note">Just for fun.</p>
     </section>
   </main>;
 }
