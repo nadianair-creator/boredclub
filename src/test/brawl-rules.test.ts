@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ABILITY_COST, abilityInput, battleLoadout, ARENA, activateAbility, activateGadget, combatState, helperShots, incomingDamage, withPerk, brawlerInput, DAILY_REWARD, STAR_DROP_COST, SUPER_CHARGE, TROPHY_LOSS, TROPHY_WIN, WIN_REWARD, arenaEvents, arenaMaps, attackShots, brawlerStats, brawlers, bulletAlive, bulletHits, chargeAfterHit, hiddenFrom, inStorm, mapForBattle, moveStep, nicknameInput, parseBattleMessage, rankFor, rollStarDrop, shotDamage, spawnPoint, superShots, timeUpResult, touchesWall } from '@/lib/brawl';
+import { ABILITY_COST, abilityInput, avatarInput, battleLoadout, ARENA, activateAbility, activateGadget, combatState, helperShots, incomingDamage, withPerk, brawlerInput, DAILY_REWARD, STAR_DROP_COST, SUPER_CHARGE, TROPHY_LOSS, TROPHY_WIN, WIN_REWARD, arenaEvents, arenaMaps, attackShots, brawlerStats, brawlers, bulletAlive, bulletHits, chargeAfterHit, hiddenFrom, inStorm, mapForBattle, moveStep, nicknameInput, parseBattleMessage, rankFor, rollStarDrop, shotDamage, spawnPoint, superShots, timeUpResult, touchesWall } from '@/lib/brawl';
+import { AVATARS, avatarIds, findAvatar } from '@/lib/avatars';
 
 const sequence = (...values: number[]) => { let index = 0; return () => values[index++] ?? 0; };
 describe('Coins and brawlers rules', () => {
@@ -12,6 +13,15 @@ describe('Coins and brawlers rules', () => {
     expect(battleLoadout(abilities, 'ember', 0, 1, false)).toEqual({ perk: -1, gadget: 1 });
   });
   it('no equipped star power leaves base stats unchanged', () => { const stats = brawlerStats('bolt', 1); expect(withPerk(stats, -1)).toEqual(stats); });
+  it('accepts only a profile picture from the Arena’s own set', () => {
+    expect(AVATARS.length).toBeGreaterThanOrEqual(12);
+    expect(avatarIds).toContain('fox');
+    expect(avatarInput.safeParse({ avatar: 'fox' }).success).toBe(true);
+    expect(avatarInput.safeParse({ avatar: 'not-a-picture' }).success).toBe(false);
+    expect(avatarInput.safeParse({ avatar: '' }).success).toBe(false);
+    expect(findAvatar('fox')?.name).toBe('Fox');
+    expect(findAvatar(null)).toBeNull();
+  });
   it('rejects invalid purchase slots and gives older live join requests no paid abilities', () => {
     expect(abilityInput.safeParse({ brawler: 'bolt', kind: 'gadget', slot: 2 }).success).toBe(false);
     expect(abilityInput.safeParse({ brawler: 'bolt', kind: 'perk', slot: -1 }).success).toBe(false);

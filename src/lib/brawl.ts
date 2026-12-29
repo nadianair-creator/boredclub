@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import roster from './fighter-roster.json';
+import { avatarIds } from './avatars';
 
 export const ARENA = { width: 800, height: 500, radius: 22, bulletRadius: 7, bulletSpeed: 520 };
 export const DAILY_REWARD = 50;
@@ -232,6 +233,8 @@ export function rollStarDrop(random: () => number): StarDropRoll {
 const blockedWords = ['fuck', 'shit', 'bitch', 'nigg', 'fag', 'cunt', 'rape', 'nazi', 'porn', 'sex'];
 export const nicknameInput = z.object({ nickname: z.string().trim().regex(/^[A-Za-z0-9 _-]{3,16}$/, 'Use 3–16 letters, numbers, spaces, - or _.').refine(value => !blockedWords.some(word => value.toLowerCase().replace(/[^a-z]/g, '').includes(word)), 'Please choose a friendlier nickname.') });
 export const eventIds = ['duel', 'storm', 'glass'] as const;
+/** Only a picture from the Arena's own set can be saved; anything else is refused. */
+export const avatarInput = z.object({ avatar: z.string().refine(id => avatarIds.includes(id), 'Unknown profile picture.') });
 const abilitySlot = z.number().int().min(-1).max(1);
 export const abilityInput = z.object({ brawler: z.string().refine(isBrawlerId, 'Unknown brawler.'), kind: z.enum(['perk', 'gadget']), slot: z.number().int().min(0).max(1) });
 export const brawlerInput = z.object({ brawler: z.string().refine(isBrawlerId, 'Unknown brawler.'), event: z.enum(eventIds).default('duel'), perk: abilitySlot.default(-1), gadget: abilitySlot.default(-1) });
@@ -263,6 +266,6 @@ export function battleLoadout(abilities: OwnedAbility[], brawler: string, perk: 
   const allowed = (kind: OwnedAbility['kind'], slot: number) => (slot === 0 || slot === 1) && (practice || ownsAbility(abilities, brawler, kind, slot)) ? slot : -1;
   return { perk: allowed('perk', perk), gadget: allowed('gadget', gadget) };
 }
-export type PlayerState = { nickname: string; coins: number; fighterPoints: number; freeStarDrops: number; pointsDailyAwarded: boolean; totalEarned: number; wins: number; trophies: number; earnedToday: number; dailyAwarded: boolean; brawlers: PlayerBrawler[]; abilities: OwnedAbility[] };
+export type PlayerState = { nickname: string; avatar: string | null; coins: number; fighterPoints: number; freeStarDrops: number; pointsDailyAwarded: boolean; totalEarned: number; wins: number; trophies: number; earnedToday: number; dailyAwarded: boolean; brawlers: PlayerBrawler[]; abilities: OwnedAbility[] };
 export type Fighter = { brawler: string; power: number; name: string; perk?: number; gadget?: number };
 export type BattleView = { id: string; status: 'waiting' | 'active' | 'done'; side: 'a' | 'b'; me: Fighter; rival: Fighter | null; winner: 'me' | 'rival' | null; reward: number; fighterPointsAwarded: number; starDropsAwarded: number; event: EventId; trophies: number };

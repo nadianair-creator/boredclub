@@ -4,6 +4,8 @@ import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from '@tansta
 import { useServerFn } from '@tanstack/react-start';
 import { Coins, Crosshair, Gift, LogOut, Star, Swords, Trophy } from 'lucide-react';
 import { BrawlerArt } from '@/components/brawler-art';
+import { AvatarArt } from '@/components/avatar-art';
+import { AVATARS } from '@/lib/avatars';
 import { Button } from '@/components/ui/button';
 import { SiteHeader, SiteFooter } from '@/components/site-header';
 import { BattleArena, createBotTransport, createLiveTransport, type BattleResult } from '@/components/battle-arena';
@@ -11,7 +13,7 @@ import { usePlayer } from '@/hooks/use-player';
 import { lovable } from '@/integrations/lovable/index';
 import { supabase } from '@/integrations/supabase/client';
 import { leaderboardQueryOptions, playerKey } from '@/lib/arena-queries';
-import { completePractice, startPractice, cancelBattle, getBattle, joinBattle, loseBattle, openStarDrop, purchaseFighter, purchaseAbility, setNickname } from '@/lib/arena.functions';
+import { completePractice, startPractice, cancelBattle, getBattle, joinBattle, loseBattle, openStarDrop, purchaseFighter, purchaseAbility, setNickname, setProfilePicture } from '@/lib/arena.functions';
 import { DAILY_POINTS, PLAY_POINTS, WIN_POINTS, fighterPrices } from '@/lib/brawl';
 import { ABILITY_COST, battleLoadout, ownsAbility, DAILY_EARN_CAP, DAILY_REWARD, EARN_AMOUNT, MAX_POWER, STARTER_BRAWLER, STAR_DROP_COST, TROPHY_LOSS, TROPHY_WIN, WIN_REWARD, abilityTitle, gadgetKind, gadgetNames, perkKind, perkNames, arenaEvents, attackNames, brawlerStats, brawlers, findBrawler, findEvent, mapForBattle, nicknameInput, rankFor, superNames, type Brawler, type BattleView, type EventId, type Fighter, type PlayerState } from '@/lib/brawl';
 
@@ -169,9 +171,11 @@ function PlayerPanel({ userId, player }: { userId: string; player: PlayerState }
   const [nameError, setNameError] = useState('');
   const [drop, setDrop] = useState('');
   const rename = useServerFn(setNickname);
+  const pickAvatar = useServerFn(setProfilePicture);
   const open = useServerFn(openStarDrop);
   const store = (next: PlayerState) => { queryClient.setQueryData(playerKey(userId), next); void queryClient.invalidateQueries({ queryKey: ['leaderboard'] }); };
   const renameMutation = useMutation({ mutationFn: rename, onSuccess: next => { store(next); setNameError(''); } });
+  const avatarMutation = useMutation({ mutationFn: pickAvatar, onSuccess: next => store(next) });
   const dropMutation = useMutation({ mutationFn: open, onSuccess: result => { setDrop(result.message); if (result.ok) store(result.player); } });
   const signOut = async () => {
     await queryClient.cancelQueries({ queryKey: ['player'] });
@@ -180,6 +184,10 @@ function PlayerPanel({ userId, player }: { userId: string; player: PlayerState }
   };
   return <>
     <section className="arena-panel arena-wallet" aria-label="Your coins">
+      <div className="wallet-identity">
+        <AvatarArt id={player.avatar} size={56} className="wallet-avatar" />
+        <div className="wallet-identity-text"><strong>{player.nickname}</strong><span className="panel-hint">{player.avatar ? 'Your profile picture' : 'No profile picture yet — pick one below.'}</span></div>
+      </div>
       <div className="wallet-stats">
         <p><Coins size={20} /> <strong aria-label="Coin balance">{player.coins}</strong> coins</p>
         <p><Star size={20} /> <strong>{player.fighterPoints.toLocaleString('en-US')}</strong> fighter points</p>
@@ -199,6 +207,13 @@ function PlayerPanel({ userId, player }: { userId: string; player: PlayerState }
       </form>
       <p className="panel-hint">Your nickname is shown on the leaderboard and to players you fight.</p>
       {(nameError || renameMutation.error) && <p role="alert" className="form-error">{nameError || 'Could not save that nickname. Please try again.'}</p>}
+      <div className="avatar-picker">
+        <p className="panel-hint"><strong>Profile picture</strong> — pick one. It shows next to your name on the leaderboard.</p>
+        <div className="avatar-grid" role="group" aria-label="Profile picture">
+          {AVATARS.map(item => <button key={item.id} type="button" className={`avatar-choice ${player.avatar === item.id ? 'selected' : ''}`} aria-pressed={player.avatar === item.id} aria-label={`${item.name} profile picture`} disabled={avatarMutation.isPending} onClick={() => { if (player.avatar !== item.id) avatarMutation.mutate({ data: { avatar: item.id } }); }}><AvatarArt id={item.id} size={44} /></button>)}
+        </div>
+        {avatarMutation.error && <p role="alert" className="form-error">Could not save your profile picture. Please try again.</p>}
+      </div>
     </section>
     <section className="arena-panel" aria-label="Star drops">
       <h3><Star size={18} /> Star drops</h3>
@@ -322,6 +337,6 @@ function Leaderboard() {
     <p className="panel-hint">{by === 'coins' ? 'The top 20 players by coins collected so far. Spending coins on star drops doesn’t lower your place.' : 'The top 20 players by trophies won in live battles.'}</p>
     {data.error && <p role="alert" className="form-error">{data.error}</p>}
     {!data.error && data.rows.length === 0 && <p role="status" className="panel-hint">Nobody is on the board yet. Sign in and be the first!</p>}
-    {data.rows.length > 0 && <ol className="leaderboard">{data.rows.map((row, index) => <li key={`${index}-${row.nickname}`}><span className="leader-rank">{index + 1}</span><span className="leader-name">{row.nickname}</span><span className="leader-wins">{by === 'coins' ? `${row.trophies} trophies` : `${rankFor(row.trophies).name} · ${row.wins} wins`}</span><strong>{by === 'coins' ? `${row.coins} coins` : `${row.trophies} trophies`}</strong></li>)}</ol>}
+    {data.rows.length > 0 && <ol className="leaderboard">{data.rows.map((row, index) => <li key={`${index}-${row.nickname}`}><span className="leader-rank">{index + 1}</span><AvatarArt id={row.avatar} size={30} className="leader-avatar" /><span className="leader-name">{row.nickname}</span><span className="leader-wins">{by === 'coins' ? `${row.trophies} trophies` : `${rankFor(row.trophies).name} · ${row.wins} wins`}</span><strong>{by === 'coins' ? `${row.coins} coins` : `${row.trophies} trophies`}</strong></li>)}</ol>}
   </section>;
 }

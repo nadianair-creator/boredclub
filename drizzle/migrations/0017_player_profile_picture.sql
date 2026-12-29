@@ -1,0 +1,2 @@
+ALTER TABLE public.players ADD COLUMN IF NOT EXISTS avatar text CHECK (avatar IS NULL OR char_length(avatar) BETWEEN 2 AND 24);
+COMMENT ON COLUMN public.players.avatar IS 'Chosen profile picture key, or null when the player has not picked one yet.';

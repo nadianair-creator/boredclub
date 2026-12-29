@@ -270,6 +270,7 @@ export type Database = {
       }
       players: {
         Row: {
+          avatar: string | null
           coins: number
           created_at: string
           earn_day: string | null
@@ -288,6 +289,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          avatar?: string | null
           coins?: number
           created_at?: string
           earn_day?: string | null
@@ -305,6 +307,7 @@ export type Database = {
           wins?: number
         }
         Update: {
+          avatar?: string | null
           coins?: number
           created_at?: string
           earn_day?: string | null

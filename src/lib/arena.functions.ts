@@ -1,13 +1,16 @@
 import { createServerFn } from '@tanstack/react-start';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
-import { starDropInput, practiceResultInput, abilityInput, battleIdInput, brawlerInput, earnInput, fighterPurchaseInput, leaderboardInput, nicknameInput } from './brawl';
-import { beginPractice, finishPractice, buyFighter, buyAbility, battleView, earnForPlaying, enterPlayer, joinQueue, leaveQueue, openDrop, renamePlayer, reportDefeat, topPlayers } from './arena.server';
+import { starDropInput, practiceResultInput, abilityInput, battleIdInput, brawlerInput, earnInput, fighterPurchaseInput, leaderboardInput, nicknameInput, avatarInput } from './brawl';
+import { beginPractice, finishPractice, buyFighter, buyAbility, battleView, earnForPlaying, enterPlayer, joinQueue, leaveQueue, openDrop, renamePlayer, reportDefeat, setPlayerAvatar, topPlayers } from './arena.server';
 
 export const getLeaderboard = createServerFn({ method: 'GET' }).inputValidator(input => leaderboardInput.parse(input ?? {})).handler(async ({ data }) => topPlayers(data.by));
 export const enterArena = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => enterPlayer(context.userId));
 export const setNickname = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
   .inputValidator(input => nicknameInput.parse(input))
   .handler(async ({ data, context }) => renamePlayer(context.userId, data.nickname));
+export const setProfilePicture = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
+  .inputValidator(input => avatarInput.parse(input))
+  .handler(async ({ data, context }) => setPlayerAvatar(context.userId, data.avatar));
 export const earnCoins = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
   .inputValidator(input => earnInput.parse(input))
   .handler(async ({ context }) => earnForPlaying(context.userId));
